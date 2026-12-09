@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext';
 import Home from './components/pages/Home/Home';
 // import GlobalStyles from './styles/GlobalStyles';
@@ -20,7 +20,9 @@ import AppLoadingScreen from './components/widgets/Loading/AppLoadingScreen';
 import { AuthContext } from './context/AuthContext';
 
 function AppRoutes() {
-	const { isBootstrapping } = useContext(AuthContext);
+	const { isBootstrapping, userToken } = useContext(AuthContext);
+	const requireAuth = (element) =>
+		userToken ? element : <Navigate to='/' replace />;
 
 	if (isBootstrapping) {
 		return <AppLoadingScreen />;
@@ -29,16 +31,16 @@ function AppRoutes() {
 	return (
 		<Routes>
 			<Route element={<Login />} path='/' />
-			<Route element={<Home />} path='/home' />
-			<Route element={<Profile />} path='/profile' />
+			<Route element={requireAuth(<Home />)} path='/home' />
+			<Route element={requireAuth(<Profile />)} path='/profile' />
 			<Route element={<Register />} path='/register' />
 			<Route element={<ForgotPassword />} path='/forgot-password' />
 			<Route element={<ResetPassword />} path='/reset-password/:token' />
-			<Route element={<DateList />} path='/date-list/:trainingId' />
-			<Route element={<Exercises />} path='/exercises/:trainingId/:date' />
-			<Route element={<ExerciseLibrary />} path='/exercise-library' />
-			<Route element={<Progress />} path='/progress' />
-			<Route element={<Goals />} path='/goals' />
+			<Route element={requireAuth(<DateList />)} path='/date-list/:trainingId' />
+			<Route element={requireAuth(<Exercises />)} path='/exercises/:trainingId/:date' />
+			<Route element={requireAuth(<ExerciseLibrary />)} path='/exercise-library' />
+			<Route element={requireAuth(<Progress />)} path='/progress' />
+			<Route element={requireAuth(<Goals />)} path='/goals' />
 		</Routes>
 	);
 }

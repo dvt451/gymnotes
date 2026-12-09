@@ -201,7 +201,6 @@ router.get('/previous-history', async (req, res) => {
 
 		const previousDates = await TrainingDate.find({
 			userId: req.userId,
-			trainingFileId: req.params.fileId,
 			date: { $lt: currentDate.date },
 		})
 			.select('_id date')
@@ -214,7 +213,6 @@ router.get('/previous-history', async (req, res) => {
 
 		const entries = await ExerciseEntry.find({
 			userId: req.userId,
-			trainingFileId: req.params.fileId,
 			trainingDateId: { $in: previousDates.map(({ _id }) => _id) },
 		})
 			.select('trainingDateId exerciseUserLibraryId weights comment')
