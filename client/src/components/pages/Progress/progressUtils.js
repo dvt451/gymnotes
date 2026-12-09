@@ -12,7 +12,14 @@ export const formatPercent = (value) => {
 
 export const formatDate = (value) => {
 	if (!value) return 'No data';
-	return new Date(value).toLocaleDateString();
+
+	const dateString = value instanceof Date
+		? value.toISOString().slice(0, 10)
+		: String(value).slice(0, 10);
+	const [year, month, day] = dateString.split('-').map(Number);
+	if (!year || !month || !day) return 'No data';
+
+	return new Date(year, month - 1, day).toLocaleDateString();
 };
 
 export const getValueStyle = (styles, value) => {

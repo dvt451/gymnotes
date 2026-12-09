@@ -8,6 +8,28 @@ export const createProgressStyles = (mainColor) => ({
 		gap: toRem(20),
 		paddingBottom: toRem(123),
 	},
+	viewTabs: {
+		display: 'grid',
+		gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+		gap: toRem(8),
+		padding: toRem(5),
+		backgroundColor: colors.labelBG,
+		borderRadius: toRem(12),
+	},
+	viewTab: {
+		padding: `${toRem(10)} ${toRem(12)}`,
+		backgroundColor: 'transparent',
+		color: colors.white,
+		border: '1px solid transparent',
+		borderRadius: toRem(8),
+		fontSize: toRem(15),
+		fontWeight: 600,
+		cursor: 'pointer',
+	},
+	viewTabActive: {
+		backgroundColor: mainColor || colors.green,
+		color: colors.black,
+	},
 	section: {
 		display: 'flex',
 		flexDirection: 'column',

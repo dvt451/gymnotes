@@ -21,51 +21,40 @@ const getValidWeights = (weights = []) =>
 		})
 		: [];
 
-const getMaxWeight = (weights = []) =>
-	getValidWeights(weights).reduce((max, item) => {
-		const nextWeight = Number(item?.weight);
-		return Math.max(max, nextWeight);
-	}, 0);
-
-const calculateProgressPercent = (startingWeight, currentWeight) => {
-	if (startingWeight <= 0) {
-		return currentWeight > 0 ? null : 0;
+const calculateProgressPercent = (lowestWeight, highestWeight) => {
+	if (lowestWeight <= 0) {
+		return null;
 	}
 
-	return roundValue(((currentWeight - startingWeight) / startingWeight) * 100);
+	return roundValue(((highestWeight - lowestWeight) / lowestWeight) * 100);
 };
 
 const createEmptySummary = () => ({
-	startingWeight: 0,
-	currentWeight: 0,
+	lowestWeight: 0,
+	highestWeight: 0,
 	addedWeight: 0,
-	progressPercent: 0,
+	progressPercentTotal: 0,
+	progressPercentCount: 0,
 	exercisesTracked: 0,
 });
 
 const finalizeSummary = (summary) => {
-	const startingWeight = roundValue(summary.startingWeight);
-	const currentWeight = roundValue(summary.currentWeight);
-	const addedWeight = roundValue(currentWeight - startingWeight);
+	const lowestWeight = roundValue(summary.lowestWeight);
+	const highestWeight = roundValue(summary.highestWeight);
+	const addedWeight = roundValue(highestWeight - lowestWeight);
+	const progressPercent = summary.progressPercentCount > 0
+		? roundValue(summary.progressPercentTotal / summary.progressPercentCount)
+		: summary.exercisesTracked === 0
+			? 0
+			: null;
 
 	return {
-		startingWeight,
-		currentWeight,
+		lowestWeight,
+		highestWeight,
 		addedWeight,
-		progressPercent: calculateProgressPercent(startingWeight, currentWeight),
+		progressPercent,
 		exercisesTracked: summary.exercisesTracked,
 	};
-};
-
-const getCalendarDays = (firstDate, lastDate) => {
-	if (!firstDate || !lastDate) return 0;
-
-	const start = new Date(firstDate);
-	const end = new Date(lastDate);
-	start.setHours(0, 0, 0, 0);
-	end.setHours(0, 0, 0, 0);
-
-	return Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
 };
 
 const normalizeDateValue = (value) => {
@@ -82,6 +71,17 @@ const normalizeDateValue = (value) => {
 
 	const normalized = new Date(Date.UTC(year, month - 1, day));
 	return normalized.toISOString().slice(0, 10);
+};
+
+const getCalendarDays = (firstDate, lastDate) => {
+	if (!firstDate || !lastDate) return 0;
+
+	const start = new Date(`${normalizeDateValue(firstDate)}T00:00:00.000Z`);
+	const end = new Date(`${normalizeDateValue(lastDate)}T00:00:00.000Z`);
+
+	if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
+
+	return Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
 };
 
 const isDateWithinRange = (value, startDate, endDate) => {
@@ -164,14 +164,21 @@ router.get('/', async (req, res) => {
 			const exerciseId = entry?.exerciseUserLibraryId?.toString();
 			const trainingDateId = entry?.trainingDateId?.toString();
 			const trainingDate = trainingDateMap.get(trainingDateId);
-			const entryDate = trainingDate?.date;
+			const entryDate = normalizeDateValue(trainingDate?.date);
 
 			if (!exerciseId || !entryDate) continue;
 
 			weightedTrainingDateIds.add(trainingDateId);
 
 			const libraryExercise = libraryMap.get(exerciseId);
-			const entryWeight = getMaxWeight(entry?.weights);
+			const validEntryWeights = getValidWeights(entry?.weights).map((item) =>
+				Number(item.weight)
+			);
+			const entryWeight = validEntryWeights.reduce((max, weight) => Math.max(max, weight), 0);
+			const entryLowestWeight = validEntryWeights.reduce(
+				(min, weight) => Math.min(min, weight),
+				Number.POSITIVE_INFINITY
+			);
 			const muscleGroup = normalizeMuscleGroup(
 				libraryExercise?.muscleGroup,
 				allMuscleGroups
@@ -182,21 +189,12 @@ router.get('/', async (req, res) => {
 				exerciseId,
 				name: libraryExercise?.name || 'Unknown Exercise',
 				muscleGroup: muscleGroup || DEFAULT_MUSCLE_GROUP,
-				firstDate: entryDate,
-				lastDate: entryDate,
-				startingWeight: entryWeight,
-				currentWeight: entryWeight,
+				lowestWeight: entryLowestWeight,
+				highestWeight: entryWeight,
 			};
 
-			if (entryDate < nextExercise.firstDate) {
-				nextExercise.firstDate = entryDate;
-				nextExercise.startingWeight = entryWeight;
-			}
-
-			if (entryDate > nextExercise.lastDate) {
-				nextExercise.lastDate = entryDate;
-				nextExercise.currentWeight = entryWeight;
-			}
+			nextExercise.lowestWeight = Math.min(nextExercise.lowestWeight, entryLowestWeight);
+			nextExercise.highestWeight = Math.max(nextExercise.highestWeight, entryWeight);
 
 			exerciseProgressMap.set(exerciseId, nextExercise);
 		}
@@ -204,8 +202,11 @@ router.get('/', async (req, res) => {
 		const trainingDates = filteredTrainingDates.filter((item) =>
 			weightedTrainingDateIds.has(item._id.toString())
 		);
-		const periodFirstDate = trainingDates[0]?.date || null;
-		const periodLastDate = trainingDates[trainingDates.length - 1]?.date || null;
+		const trainingDayKeys = [...new Set(
+			trainingDates.map((item) => normalizeDateValue(item.date)).filter(Boolean)
+		)].sort();
+		const periodFirstDate = trainingDayKeys[0] || null;
+		const periodLastDate = trainingDayKeys[trainingDayKeys.length - 1] || null;
 		const trainingFileIds = new Set(
 			trainingDates
 				.map((item) => item?.trainingFileId?.toString())
@@ -214,12 +215,13 @@ router.get('/', async (req, res) => {
 
 		const exercises = Array.from(exerciseProgressMap.values())
 			.map((item) => ({
-				...item,
-				addedWeight: roundValue(item.currentWeight - item.startingWeight),
-				progressPercent: calculateProgressPercent(
-					item.startingWeight,
-					item.currentWeight
-				),
+				exerciseId: item.exerciseId,
+				name: item.name,
+				muscleGroup: item.muscleGroup,
+				lowestWeight: item.lowestWeight,
+				highestWeight: item.highestWeight,
+				addedWeight: roundValue(item.highestWeight - item.lowestWeight),
+				progressPercent: calculateProgressPercent(item.lowestWeight, item.highestWeight),
 			}))
 			.sort((left, right) => left.name.localeCompare(right.name));
 
@@ -229,15 +231,23 @@ router.get('/', async (req, res) => {
 		);
 
 		for (const exercise of exercises) {
-			overallSummary.startingWeight += exercise.startingWeight;
-			overallSummary.currentWeight += exercise.currentWeight;
+			overallSummary.lowestWeight += exercise.lowestWeight;
+			overallSummary.highestWeight += exercise.highestWeight;
 			overallSummary.exercisesTracked += 1;
+			if (exercise.progressPercent !== null) {
+				overallSummary.progressPercentTotal += exercise.progressPercent;
+				overallSummary.progressPercentCount += 1;
+			}
 
 			const groupSummary =
 				muscleGroupSummaries.get(exercise.muscleGroup) || createEmptySummary();
-			groupSummary.startingWeight += exercise.startingWeight;
-			groupSummary.currentWeight += exercise.currentWeight;
+			groupSummary.lowestWeight += exercise.lowestWeight;
+			groupSummary.highestWeight += exercise.highestWeight;
 			groupSummary.exercisesTracked += 1;
+			if (exercise.progressPercent !== null) {
+				groupSummary.progressPercentTotal += exercise.progressPercent;
+				groupSummary.progressPercentCount += 1;
+			}
 			muscleGroupSummaries.set(exercise.muscleGroup, groupSummary);
 		}
 
@@ -246,7 +256,7 @@ router.get('/', async (req, res) => {
 			period: {
 				firstDate: periodFirstDate,
 				lastDate: periodLastDate,
-				trainingDays: trainingDates.length,
+				trainingDays: trainingDayKeys.length,
 				calendarDays: getCalendarDays(periodFirstDate, periodLastDate),
 				trainingFiles: trainingFileIds.size,
 				trackedExercises: exercises.length,

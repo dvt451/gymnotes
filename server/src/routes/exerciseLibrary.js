@@ -125,6 +125,65 @@ router.get('/muscle-groups', async (req, res) => {
 	}
 });
 
+router.get('/:exerciseId/history', async (req, res) => {
+	try {
+		const { exerciseId } = req.params;
+		if (!mongoose.isValidObjectId(exerciseId)) {
+			return res.status(400).json({ message: 'Invalid exercise id' });
+		}
+
+		const exercise = await ExerciseUserLibrary.findOne({
+			_id: exerciseId,
+			userId: req.userId,
+		}).select('_id');
+
+		if (!exercise) {
+			return res.status(404).json({ message: 'Exercise not found' });
+		}
+
+		const entries = await ExerciseEntry.find({
+			userId: req.userId,
+			exerciseUserLibraryId: exercise._id,
+		})
+			.select('trainingDateId weights createdAt')
+			.populate({
+				path: 'trainingDateId',
+				match: { userId: req.userId },
+				select: 'date',
+			})
+			.sort({ createdAt: 1, _id: 1 })
+			.lean();
+
+		const historyByDate = new Map();
+		for (const entry of entries) {
+			const trainingDate = entry.trainingDateId;
+			const weights = Array.isArray(entry.weights) ? entry.weights : [];
+			if (!trainingDate?.date || weights.length === 0) continue;
+
+			const date = trainingDate.date instanceof Date
+				? trainingDate.date.toISOString().slice(0, 10)
+				: String(trainingDate.date).slice(0, 10);
+			const dateHistory = historyByDate.get(date) || { date, weights: [] };
+			dateHistory.weights.push(
+				...weights.map((weight) => ({
+					weight: weight.weight,
+					sets: Array.isArray(weight.sets) ? weight.sets : [],
+				}))
+			);
+			historyByDate.set(date, dateHistory);
+		}
+
+		res.json({
+			history: [...historyByDate.values()].sort((left, right) =>
+				right.date.localeCompare(left.date)
+			),
+		});
+	} catch (err) {
+		console.error('Failed to load exercise history:', err);
+		res.status(500).json({ message: 'Failed to load exercise history' });
+	}
+});
+
 router.post('/muscle-groups', async (req, res) => {
 	try {
 		const rawName = req.body?.name;

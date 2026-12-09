@@ -20,6 +20,7 @@ export default function Progress() {
 	const [progress, setProgress] = useState(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState('');
+	const [activeSection, setActiveSection] = useState('overall');
 	const [datePickerVisible, setDatePickerVisible] = useState(false);
 	const [datePickerMode, setDatePickerMode] = useState('start');
 	const [selectedStartDate, setSelectedStartDate] = useState('');
@@ -150,10 +151,36 @@ export default function Progress() {
 				<Header />
 				<main style={progressStyles.main}>
 					<section style={progressStyles.section}>
+						<div style={progressStyles.viewTabs} role="group" aria-label="Progress sections">
+							<button
+								type="button"
+								aria-pressed={activeSection === 'overall'}
+								onClick={() => setActiveSection('overall')}
+								style={{
+									...progressStyles.viewTab,
+									...(activeSection === 'overall' ? progressStyles.viewTabActive : {}),
+								}}
+							>
+								Overall statistics
+							</button>
+							<button
+								type="button"
+								aria-pressed={activeSection === 'exercises'}
+								onClick={() => setActiveSection('exercises')}
+								style={{
+									...progressStyles.viewTab,
+									...(activeSection === 'exercises' ? progressStyles.viewTabActive : {}),
+								}}
+							>
+								Exercise list statistics
+							</button>
+						</div>
 						<ProgressDateRangeSection
 							appliedEndDate={appliedEndDate}
 							appliedStartDate={appliedStartDate}
 							commonStyle={commonStyle}
+							firstCountedDate={period?.firstDate}
+							lastCountedDate={period?.lastDate}
 							onApplyRange={handleApplyRange}
 							onOpenDatePicker={openDatePicker}
 							onResetRange={handleResetRange}
@@ -163,44 +190,61 @@ export default function Progress() {
 							selectedStartDate={selectedStartDate}
 						/>
 						{isLoading ? (
-							<>
-								<div style={progressStyles.card}>
-									<SectionSkeleton
-										showHeader={false}
-										lines={2}
-										lineHeight={24}
-										lineGap={12}
-									/>
-									<div
-										style={{
-											display: 'grid',
-											gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-											gap: '18px',
-											alignItems: 'start',
-										}}
-									>
-										<div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-											<div
-												className="ui-skeleton"
-												style={{ width: '220px', height: '220px', borderRadius: '50%', alignSelf: 'center' }}
-											></div>
+							activeSection === 'overall' ? (
+								<>
+									<div style={progressStyles.card}>
+										<SectionSkeleton
+											showHeader={false}
+											lines={2}
+											lineHeight={24}
+											lineGap={12}
+										/>
+										<div
+											style={{
+												display: 'grid',
+												gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+												gap: '18px',
+												alignItems: 'start',
+											}}
+										>
+											<div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+												<div
+													className="ui-skeleton"
+													style={{ width: '220px', height: '220px', borderRadius: '50%', alignSelf: 'center' }}
+												></div>
+												<SectionSkeleton
+													showHeader={false}
+													cards={4}
+													cardHeight={16}
+													cardGap={10}
+												/>
+											</div>
 											<SectionSkeleton
 												showHeader={false}
 												cards={4}
-												cardHeight={16}
+												columns={2}
+												cardHeight={92}
 												cardGap={10}
+											/>
+										</div>
+									</div>
+									<div style={progressStyles.section}>
+										<div style={{ ...progressStyles.exerciseGroupCard, ...progressStyles.titleHeader }}>
+											<SectionSkeleton
+												showHeader={false}
+												lines={1}
+												lineHeight={24}
 											/>
 										</div>
 										<SectionSkeleton
 											showHeader={false}
-											cards={4}
-											columns={2}
-											cardHeight={92}
-											cardGap={10}
+											cards={3}
+											cardHeight={132}
+											cardGap={12}
 										/>
 									</div>
-								</div>
-
+								</>
+							) : (
 								<div style={progressStyles.section}>
 									<div style={{ ...progressStyles.exerciseGroupCard, ...progressStyles.titleHeader }}>
 										<SectionSkeleton
@@ -217,23 +261,7 @@ export default function Progress() {
 										cardGap={12}
 									/>
 								</div>
-
-								<div style={progressStyles.section}>
-									<div style={{ ...progressStyles.exerciseGroupCard, ...progressStyles.titleHeader }}>
-										<SectionSkeleton
-											showHeader={false}
-											lines={1}
-											lineHeight={24}
-										/>
-									</div>
-									<SectionSkeleton
-										showHeader={false}
-										cards={3}
-										cardHeight={132}
-										cardGap={12}
-									/>
-								</div>
-							</>
+							)
 						) : error ? (
 							<div style={progressStyles.statusCard}>
 								<p style={progressStyles.statusText}>{error}</p>
@@ -245,24 +273,27 @@ export default function Progress() {
 								</p>
 							</div>
 						) : (
-							<>
-								<OverallProgressSection
-									overall={overall}
-									period={period}
-									progressStyles={progressStyles}
-									muscleGroups={muscleGroups}
-								/>
-								<MuscleGroupStatisticsSection
-									commonStyle={commonStyle}
-									muscleGroups={muscleGroups}
-									progressStyles={progressStyles}
-								/>
+							activeSection === 'overall' ? (
+								<>
+									<OverallProgressSection
+										overall={overall}
+										period={period}
+										progressStyles={progressStyles}
+										muscleGroups={muscleGroups}
+									/>
+									<MuscleGroupStatisticsSection
+										commonStyle={commonStyle}
+										muscleGroups={muscleGroups}
+										progressStyles={progressStyles}
+									/>
+								</>
+							) : (
 								<ExerciseStatisticsSection
 									commonStyle={commonStyle}
 									exercises={exercises}
 									progressStyles={progressStyles}
 								/>
-							</>
+							)
 						)}
 						<DatePickerModal
 							visible={datePickerVisible}

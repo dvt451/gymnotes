@@ -6,6 +6,9 @@ import ProgressEllipseVisual from './ProgressEllipseVisual';
 import { colors } from '../../../styles/commonStyle';
 import { createPopupStyle } from '../../widgets/popupStyle';
 import { GlobalContext } from '../../../context/GlobalContext';
+import { AuthContext } from '../../../context/AuthContext';
+import ExerciseHistoryModal from '../Exercises/ExerciseItem/ExerciseHistoryModal';
+import { FaHistory } from 'react-icons/fa';
 
 export default function ExerciseStatisticsSection({
 	commonStyle,
@@ -13,7 +16,9 @@ export default function ExerciseStatisticsSection({
 	progressStyles,
 }) {
 	const { mainColor } = useContext(GlobalContext);
+	const { BASE_URL } = useContext(AuthContext);
 	const [searchValue, setSearchValue] = useState('');
+	const [selectedExercise, setSelectedExercise] = useState(null);
 	const popupStyle = createPopupStyle(mainColor);
 	const groupedExercises = useMemo(() => {
 		const normalizedQuery = searchValue.trim().toLowerCase();
@@ -76,12 +81,36 @@ export default function ExerciseStatisticsSection({
 									<div style={progressStyles.exerciseStatLayout}>
 										<div style={progressStyles.exerciseStatHeader}>
 											<div style={progressStyles.exerciseStatNameBlock}>
-												<h3 style={progressStyles.muscleGroupName}>{exercise.name}</h3>
+												<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+													<h3 style={{ ...progressStyles.muscleGroupName, margin: 0 }}>{exercise.name}</h3>
+													<button
+														type="button"
+														onClick={() => setSelectedExercise(exercise)}
+														style={{
+															background: 'transparent',
+															border: 'none',
+															color: '#00C8FF',
+															cursor: 'pointer',
+															padding: '6px',
+															fontSize: '16px',
+															display: 'flex',
+															alignItems: 'center',
+															justifyContent: 'center',
+															flexShrink: 0,
+														}}
+														aria-label={`View ${exercise.name} history`}
+														title="Exercise history"
+													>
+														<FaHistory />
+													</button>
+												</div>
 												<p style={progressStyles.subtitle}>{exercise.muscleGroup}</p>
 											</div>
 										</div>
 										<p style={progressStyles.exerciseRange}>
-											<span style={{ color: colors.blueLight }}>{formatWeight(exercise.startingWeight)}</span> - <span style={{ color: colors.green }}>{formatWeight(exercise.currentWeight)}</span>
+											<span style={{ color: colors.blueLight }}>{formatWeight(exercise.lowestWeight)}</span>
+											{' · '}
+											<span style={{ color: colors.green }}>{formatWeight(exercise.highestWeight)}</span>
 										</p>
 										<div style={progressStyles.exerciseVisualBlock}>
 											<ProgressEllipseVisual
@@ -101,6 +130,13 @@ export default function ExerciseStatisticsSection({
 					</div>
 				))}
 			</div>
+			<ExerciseHistoryModal
+				isOpen={Boolean(selectedExercise)}
+				onClose={() => setSelectedExercise(null)}
+				exerciseId={selectedExercise?.exerciseId}
+				exerciseName={selectedExercise?.name || ''}
+				BASE_URL={BASE_URL}
+			/>
 			{groupedEntries.length === 0 && (
 				<div style={progressStyles.statusCard}>
 					<p style={progressStyles.statusText}>

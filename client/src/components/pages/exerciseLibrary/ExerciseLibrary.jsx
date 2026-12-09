@@ -15,6 +15,7 @@ import RenameMuscleGroupPopup from './RenameMuscleGroupPopup';
 import { useExerciseLibraryManager } from './useExerciseLibraryManager';
 import Gradient from '../../widgets/Gradient';
 import SectionSkeleton from '../../widgets/Loading/SectionSkeleton';
+import ExerciseHistoryModal from '../Exercises/ExerciseItem/ExerciseHistoryModal';
 
 export default function ExerciseLibrary() {
 	const { mainColor } = useContext(GlobalContext);
@@ -23,6 +24,7 @@ export default function ExerciseLibrary() {
 	const commonStyle = createCommonStyle(mainColor);
 	const popupStyle = createPopupStyle(mainColor);
 	const [exercisePendingDeletion, setExercisePendingDeletion] = useState(null);
+	const [historyExercise, setHistoryExercise] = useState(null);
 	const {
 		allMuscleGroupSections,
 		closeRenameModal,
@@ -142,6 +144,7 @@ export default function ExerciseLibrary() {
 								isLoading={isLoading}
 								onRequestDeleteExercise={setExercisePendingDeletion}
 								onRenameExercise={openRenameModal}
+								onViewExerciseHistory={setHistoryExercise}
 								renamingExerciseId={renamingExerciseId}
 								styles={styles}
 								userExercises={userExercises}
@@ -182,6 +185,13 @@ export default function ExerciseLibrary() {
 					renameError={renameMuscleGroupError}
 					renameValue={renameMuscleGroupValue}
 					styles={styles}
+				/>
+				<ExerciseHistoryModal
+					isOpen={Boolean(historyExercise)}
+					onClose={() => setHistoryExercise(null)}
+					exerciseId={historyExercise?._id || historyExercise?.id}
+					exerciseName={historyExercise?.name || ''}
+					BASE_URL={BASE_URL}
 				/>
 				<Popup
 					isOpen={Boolean(exercisePendingDeletion)}

@@ -3,10 +3,12 @@ import { GlobalContext } from '../../../context/GlobalContext';
 import { createExercisesStyles } from './ExersicesStyles';
 import { FaTrash } from 'react-icons/fa';
 import { FaPen } from 'react-icons/fa';
+import { FaHistory } from 'react-icons/fa';
 
 export default function ExerciseLibraryItem({
 	name,
 	muscleGroup,
+	onViewHistory,
 	onRename,
 	onDelete,
 	isRenaming = false,
@@ -21,6 +23,15 @@ export default function ExerciseLibraryItem({
 				<div style={styles.exerciseContent}>
 					<div style={styles.exerciseTitle}>{name}</div>
 					<div style={styles.muscleGroupBadge}>{muscleGroup}</div>
+					<button
+						type="button"
+						onClick={onViewHistory}
+						style={{ ...styles.deleteExerciseBtn, color: '#00C8FF' }}
+						aria-label={`View ${name} history`}
+						title="Exercise history"
+					>
+						<FaHistory />
+					</button>
 				</div>
 				<div style={styles.exerciseActions}>
 					{typeof onRename === 'function' && (

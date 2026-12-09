@@ -10,6 +10,7 @@ export default function ExerciseLibraryListSection({
 	isLoading,
 	onRequestDeleteExercise,
 	onRenameExercise,
+	onViewExerciseHistory,
 	renamingExerciseId,
 	styles,
 	userExercises,
@@ -146,6 +147,7 @@ export default function ExerciseLibraryListSection({
 								key={item._id || item.id || item.name}
 								name={item.name}
 								muscleGroup={item.muscleGroup}
+								onViewHistory={() => onViewExerciseHistory(item)}
 								onRename={() => onRenameExercise(item)}
 								onDelete={() => onRequestDeleteExercise(item)}
 								isRenaming={renamingExerciseId === String(item._id || item.id)}

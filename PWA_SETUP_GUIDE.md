@@ -61,9 +61,9 @@ Once deployed to production:
 - Edge: Click install icon in address bar
 
 ## Current Offline Support:
-✅ Static files (HTML, CSS, JS) cached automatically  
-✅ API requests cached with network-first strategy  
-✅ Works with no internet connection  
+✅ Static files (HTML, CSS, JS) cached automatically
+✅ API requests always use the network and are not cached
+⚠️ Exercise data requires an internet connection
 
 ## Next Steps (Optional):
 

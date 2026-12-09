@@ -57,15 +57,8 @@ export default defineConfig({
 				globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
 				runtimeCaching: [
 					{
-						urlPattern: /^https:\/\/api\./,
+						urlPattern: /\/api\//,
 						handler: 'NetworkOnly'
-					},
-					{
-						urlPattern: /^https:\/\//,
-						handler: 'StaleWhileRevalidate',
-						options: {
-							cacheName: 'external-cache'
-						}
 					}
 				]
 			}

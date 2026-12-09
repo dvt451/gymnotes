@@ -13,6 +13,8 @@ import { normalizeExerciseMuscleGroup } from '../../exerciseLibrary/muscleGroups
 import ExerciseItemMove from './ExerciseItemMove';
 import ExerciseCurrentCommentSection from './ExerciseCurrentCommentSection';
 import PreviousData from './PreviousData';
+import ExerciseHistoryModal from './ExerciseHistoryModal';
+import { FaHistory } from 'react-icons/fa';
 
 export default function ExerciseItem({
 	item,
@@ -46,6 +48,7 @@ export default function ExerciseItem({
 	);
 	const [renameError, setRenameError] = useState('');
 	const [isRenaming, setIsRenaming] = useState(false);
+	const [showHistory, setShowHistory] = useState(false);
 	const popupStyle = createPopupStyle(mainColor);
 
 	const toggleExpand = (e) => {
@@ -129,11 +132,44 @@ export default function ExerciseItem({
 					<span style={styles.exerciseNumber}>{index + 1}</span>
 					<div
 						style={{
-							...styles.exerciseTitle,
-							...(isExpanded && styles.exerciseTitleActive),
+							display: 'flex',
+							alignItems: 'center',
+							flex: 1,
+							gap: '8px',
 						}}
 					>
-						{item.name}
+						<div
+							style={{
+								...styles.exerciseTitle,
+								...(isExpanded && styles.exerciseTitleActive),
+							}}
+						>
+							{item.name}
+						</div>
+						<button
+							type="button"
+							onClick={(event) => {
+								event.stopPropagation();
+								setShowHistory(true);
+							}}
+							style={{
+								background: 'transparent',
+								border: 'none',
+								color: '#00C8FF',
+								cursor: 'pointer',
+								padding: '6px',
+								fontSize: '16px',
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								flexShrink: 0,
+							}}
+							aria-label={`View ${item.name} history`}
+							title="Exercise history"
+							disabled={!item.exerciseUserLibraryId}
+						>
+							<FaHistory />
+						</button>
 					</div>
 
 
@@ -239,6 +275,13 @@ export default function ExerciseItem({
 						</button>
 					</div>
 				</Popup>
+				<ExerciseHistoryModal
+					isOpen={showHistory}
+					onClose={() => setShowHistory(false)}
+					exerciseId={item.exerciseUserLibraryId}
+					exerciseName={item.name}
+					BASE_URL={BASE_URL}
+				/>
 			</div>
 			{editState && isReordering && (
 				<ExerciseItemMove
