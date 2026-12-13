@@ -30,6 +30,7 @@ export default defineConfig({
 		react(),
 		adminRouteFallback,
 		VitePWA({
+			injectRegister: 'script-defer',
 			registerType: 'autoUpdate',
 			includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
 			manifest: {
@@ -69,6 +70,8 @@ export default defineConfig({
 				]
 			},
 			workbox: {
+				skipWaiting: true,
+				clientsClaim: true,
 				globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
 				navigateFallbackDenylist: [/^\/admin(?:\/|$)/],
 				runtimeCaching: [

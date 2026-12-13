@@ -55,6 +55,7 @@ function AppRoutes() {
 function App() {
 
 	return (
+		
 		<div className="wrapper">
 			{/* <GlobalStyles /> */}
 			<div className="app-content-layer" style={{

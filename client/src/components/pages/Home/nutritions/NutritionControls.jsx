@@ -32,7 +32,7 @@ export default function NutritionControls({
 				</span>
 				{editState ?
 					<FaPen aria-hidden="true" style={{ width: '24px', height: '24px', color: colors.orange }} />
-					: <img src="/img/icons/edit.png" alt="Edit icon" style={commonStyle.EditIcon} />
+					: <img src="/img/icons/edit.png" alt="Edit icon" width={20} height={20} style={commonStyle.EditIcon} />
 				}
 			</button>
 		</div>

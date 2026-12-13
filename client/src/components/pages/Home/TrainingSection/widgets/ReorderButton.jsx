@@ -31,7 +31,7 @@ export default function ReorderButton({
 					</span>
 					{state.isReordering ?
 						<img src="/img/icons/editblue.png" alt="Edit icon" style={commonStyle.EditIcon} />
-						: <img src="/img/icons/edit.png" alt="Edit icon" style={commonStyle.EditIcon} />
+						: <img src="/img/icons/edit.png" alt="Edit icon" width={20} height={20} style={commonStyle.EditIcon} />
 					}
 				</button>
 			</div>
