@@ -1,5 +1,6 @@
 import {
 	formatPercent,
+	getProgressTone,
 	getProgressVisualValue,
 } from './progressUtils';
 
@@ -29,6 +30,8 @@ export default function MuscleGroupProgressBarsSection({
 						<strong
 							style={{
 								...progressStyles.progressBarSectionValue,
+								...getProgressTone(progressStyles, group.progressPercent),
+								backgroundColor: 'transparent',
 							}}
 						>
 							{formatPercent(group.progressPercent)}

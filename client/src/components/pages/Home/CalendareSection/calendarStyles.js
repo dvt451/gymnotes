@@ -23,7 +23,7 @@ export const createCalendarStyles = (mainColor) => ({
 		gap: toRem(12),
 	},
 	previewEyebrow: {
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		letterSpacing: '0.08em',
 		textTransform: 'uppercase',
 		color: 'var(--app-muted-text-color, #aeb8c7)',
@@ -39,7 +39,7 @@ export const createCalendarStyles = (mainColor) => ({
 		borderRadius: toRem(999),
 		backgroundColor: `${mainColor || colors.green}22`,
 		color: mainColor || colors.green,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		fontWeight: 700,
 		whiteSpace: 'nowrap',
 	},
@@ -64,7 +64,7 @@ export const createCalendarStyles = (mainColor) => ({
 		padding: `${toRem(8)} ${toRem(8)}`,
 	},
 	weekDayLabel: {
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		textTransform: 'uppercase',
 		letterSpacing: '0.08em',
 		color: 'var(--app-muted-text-color, #aeb8c7)',
@@ -85,7 +85,7 @@ export const createCalendarStyles = (mainColor) => ({
 		boxShadow: `0 0 12px ${(colors.blueLight)}aa`,
 	},
 	statusText: {
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		color: 'var(--app-muted-text-color, #aeb8c7)',
 		margin: 0,
 	},
@@ -117,7 +117,7 @@ export const createCalendarStyles = (mainColor) => ({
 		margin: 0,
 	},
 	modalSubtitle: {
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		color: 'var(--app-muted-text-color, #aeb8c7)',
 		margin: `${toRem(4)} 0 0`,
 	},
@@ -161,7 +161,7 @@ export const createCalendarStyles = (mainColor) => ({
 	},
 	weekdayCell: {
 		textAlign: 'center',
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		fontWeight: 700,
 		textTransform: 'uppercase',
 		letterSpacing: '0.08em',
@@ -187,11 +187,11 @@ export const createCalendarStyles = (mainColor) => ({
 		fontWeight: 700,
 	},
 	monthDayText: {
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		color: 'var(--app-muted-text-color, #aeb8c7)',
 	},
 	trainingPill: {
-		fontSize: toRem(10),
+		fontSize: toRem(13),
 		fontWeight: 700,
 		textTransform: 'uppercase',
 		letterSpacing: '0.08em',
@@ -201,7 +201,7 @@ export const createCalendarStyles = (mainColor) => ({
 		borderRadius: toRem(999),
 	},
 	emptyState: {
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		color: 'var(--app-muted-text-color, #aeb8c7)',
 		margin: 0,
 	},

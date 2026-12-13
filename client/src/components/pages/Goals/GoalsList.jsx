@@ -3,7 +3,7 @@ import GoalCard from './GoalCard';
 import { GlobalContext } from '../../../context/GlobalContext';
 import { createGoalsStyles } from './GoalsStyles';
 
-export default function GoalsList({ goals, isLoading, onDelete, onUpdateGoal, editState }) {
+export default function GoalsList({ goals, isLoading, onDelete, onUpdateGoal, onUpdateWeight, editState, isFiltered }) {
 	const { mainColor } = useContext(GlobalContext);
 	const goalsStyles = useMemo(() => createGoalsStyles(mainColor), [mainColor]);
 
@@ -21,7 +21,7 @@ export default function GoalsList({ goals, isLoading, onDelete, onUpdateGoal, ed
 		return (
 			<div style={goalsStyles.statusCard}>
 				<p style={goalsStyles.statusText}>
-					No goals yet. Add your first target to start tracking achievements.
+					{isFiltered ? 'No goals match this filter.' : 'No goals yet. Add your first target to start tracking achievements.'}
 				</p>
 			</div>
 		);
@@ -30,7 +30,7 @@ export default function GoalsList({ goals, isLoading, onDelete, onUpdateGoal, ed
 	return (
 		<div style={goalsStyles.goalGrid}>
 			{goals.map((goal) => (
-				<GoalCard editState={editState} key={goal._id} goal={goal} onDelete={onDelete} onUpdateGoal={onUpdateGoal} />
+				<GoalCard editState={editState} key={goal._id} goal={goal} onDelete={onDelete} onUpdateGoal={onUpdateGoal} onUpdateWeight={onUpdateWeight} />
 			))}
 		</div>
 	);

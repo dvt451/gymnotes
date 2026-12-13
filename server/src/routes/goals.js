@@ -2,6 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import ExerciseUserLibrary from '../models/ExerciseUserLibrary.js';
 import Goal from '../models/Goal.js';
+import User from '../models/User.js';
 import { authMiddleware } from '../middleware/auth.js';
 import {
 	buildGoalProgress,
@@ -22,8 +23,9 @@ const parsePositiveNumber = (value) => {
 	return Number.isFinite(numberValue) && numberValue >= 0 ? numberValue : null;
 };
 
-const buildGoalResponse = (goal, entries) => {
-	const progress = buildGoalProgress(goal, entries);
+const buildGoalResponse = (goal, entries, userWeight) => {
+	const effectiveGoal = parseGoalType(goal.goalType) === 'weight' ? { ...goal, currentValue: userWeight } : goal;
+	const progress = buildGoalProgress(effectiveGoal, entries);
 	return {
 		_id: goal._id,
 		goalType: parseGoalType(goal.goalType),
@@ -33,7 +35,8 @@ const buildGoalResponse = (goal, entries) => {
 		measurementUnit: goal.measurementUnit || '',
 		targetWeight: goal.targetWeight ?? null,
 		targetValue: goal.targetValue ?? null,
-		currentValue: goal.currentValue ?? null,
+		currentValue: effectiveGoal.currentValue ?? null,
+		startingValue: goal.startingValue ?? null,
 		targetSets: goal.targetSets,
 		targetReps: goal.targetReps,
 		isCompleted: Boolean(goal.isCompleted),
@@ -48,8 +51,10 @@ router.get('/', async (req, res) => {
 	try {
 		const goals = await Goal.find({ userId: req.userId }).sort({ createdAt: -1 }).lean();
 		const entries = await loadUserExerciseEntries(req.userId);
+		const user = await User.findById(req.userId).select('weight').lean();
+		if (!user) return res.status(404).json({ message: 'User not found' });
 
-		const mappedGoals = goals.map((goal) => buildGoalResponse(goal, entries));
+		const mappedGoals = goals.map((goal) => buildGoalResponse(goal, entries, user.weight));
 		res.json({ success: true, goals: mappedGoals });
 	} catch (err) {
 		res.status(500).json({ success: false, message: 'Failed to load goals' });
@@ -131,8 +136,8 @@ router.post('/', async (req, res) => {
 				return res.status(400).json({ message: 'Body part is required' });
 			}
 
-			if (!['kg', 'cm'].includes(measurementUnit)) {
-				return res.status(400).json({ message: 'Measurement type is required' });
+			if (measurementUnit !== 'cm') {
+				return res.status(400).json({ message: 'Body measurements must be in cm' });
 			}
 
 			if (!Number.isFinite(targetValue) || targetValue <= 0) {
@@ -162,6 +167,32 @@ router.post('/', async (req, res) => {
 			return res.status(201).json({ success: true, goal: mappedGoal });
 		}
 
+		if (goalType === 'weight') {
+			const targetValue = parsePositiveNumber(req.body.targetValue);
+			if (!Number.isFinite(targetValue) || targetValue <= 0) {
+				return res.status(400).json({ message: 'Target weight must be a positive number' });
+			}
+			const user = await User.findById(req.userId).select('weight').lean();
+			if (!user) return res.status(404).json({ message: 'User not found' });
+			if (!Number.isFinite(user.weight) || user.weight <= 0) {
+				return res.status(400).json({ message: 'Set your current profile weight before creating a weight goal' });
+			}
+			await Goal.init();
+			if (await Goal.exists({ userId: req.userId, goalType: 'weight' })) {
+				return res.status(409).json({ message: 'You already have a body weight goal' });
+			}
+			const goal = await Goal.create({
+				userId: req.userId,
+				goalType: 'weight',
+				exerciseName: 'Body weight',
+				measurementUnit: 'kg',
+				startingValue: user.weight,
+				targetValue,
+				notes,
+			});
+			return res.status(201).json({ success: true, goal: buildGoalResponse(goal.toObject(), [], user.weight) });
+		}
+
 		const skillName = normalizeString(req.body.skillName || exerciseName);
 		if (!skillName) {
 			return res.status(400).json({ message: 'Skill or trick name is required' });
@@ -186,6 +217,9 @@ router.post('/', async (req, res) => {
 		}
 		return res.status(201).json({ success: true, goal: mappedGoal });
 	} catch (err) {
+		if (err.code === 11000 && parseGoalType(req.body.goalType) === 'weight') {
+			return res.status(409).json({ message: 'You already have a body weight goal' });
+		}
 		res.status(500).json({ success: false, message: 'Failed to create goal' });
 	}
 });
@@ -204,7 +238,22 @@ router.patch('/:goalId', async (req, res) => {
 
 		const goalType = parseGoalType(goal.goalType);
 		const wasAchieved = buildGoalProgress(goal.toObject()).isAchieved;
-		if (goalType === 'body') {
+		let userWeight;
+		if (goalType === 'weight') {
+			const targetValue = parsePositiveNumber(req.body.targetValue);
+			if (!Number.isFinite(targetValue) || targetValue <= 0) {
+				return res.status(400).json({ message: 'Target weight must be a positive number' });
+			}
+			const user = await User.findById(req.userId).select('weight').lean();
+			if (!user) return res.status(404).json({ message: 'User not found' });
+			if (!Number.isFinite(user.weight) || user.weight <= 0) {
+				return res.status(400).json({ message: 'Set your current profile weight first' });
+			}
+			userWeight = user.weight;
+			goal.startingValue = userWeight;
+			goal.targetValue = targetValue;
+			await goal.save();
+		} else if (goalType === 'body') {
 			const currentValue = parseNumber(req.body.currentValue, null);
 			if (currentValue === null) {
 				return res.status(400).json({ message: 'Current value is required' });
@@ -219,7 +268,7 @@ router.patch('/:goalId', async (req, res) => {
 		}
 
 		const entries = await loadUserExerciseEntries(req.userId);
-		const updatedGoal = buildGoalResponse(goal.toObject(), entries);
+		const updatedGoal = buildGoalResponse(goal.toObject(), entries, userWeight);
 		if (!wasAchieved && updatedGoal.progress.isAchieved) {
 			const goalName = updatedGoal.bodyPart || updatedGoal.exerciseName;
 			await createAutomaticNotification(req.userId, `Goal achieved: ${goalName}.`, 'goal');

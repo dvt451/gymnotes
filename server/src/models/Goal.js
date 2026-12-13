@@ -10,7 +10,7 @@ const goalSchema = new mongoose.Schema(
 		},
 		goalType: {
 			type: String,
-			enum: ['exercise', 'body', 'skill'],
+			enum: ['exercise', 'body', 'skill', 'weight'],
 			default: 'exercise',
 			index: true,
 		},
@@ -48,6 +48,10 @@ const goalSchema = new mongoose.Schema(
 			type: Number,
 			default: null,
 		},
+		startingValue: {
+			type: Number,
+			default: null,
+		},
 		targetSets: {
 			type: Number,
 			default: 1,
@@ -73,5 +77,6 @@ const goalSchema = new mongoose.Schema(
 );
 
 goalSchema.index({ userId: 1, exerciseName: 1 });
+goalSchema.index({ userId: 1, goalType: 1 }, { unique: true, partialFilterExpression: { goalType: 'weight' } });
 
 export default mongoose.model('Goal', goalSchema);

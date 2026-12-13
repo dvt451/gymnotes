@@ -234,7 +234,11 @@ export default function NutritionGoalsSheet({
 										aria-label={`${option.label} icon`}
 										aria-pressed={newNutritionIcon === option.id}
 									>
-										<NutritionIcon aria-hidden="true" />
+										{option.src ? (
+											<img src={option.src} alt="" style={nutritionsStyle.nutritionItemImg} />
+										) : (
+											<NutritionIcon aria-hidden="true" />
+										)}
 									</button>
 								);
 							})}

@@ -236,7 +236,7 @@ export default function Timer() {
 						border: '1px solid color-mix(in srgb, var(--green, #92E33C) 35%, transparent)',
 						backgroundColor: 'color-mix(in srgb, var(--green, #92E33C) 15%, var(--app-card-color, #11161d))',
 						color: localColors.neonGreen,
-						fontSize: '14px',
+						fontSize: '17px',
 					}}
 				>
 					{isRunning ? <FaPause aria-hidden="true" /> : <FaPlay aria-hidden="true" />}
@@ -262,7 +262,7 @@ export default function Timer() {
 				>
 					<span style={{
 						color: localColors.textMuted,
-						fontSize: '11px',
+						fontSize: '14px',
 						fontWeight: 600,
 						lineHeight: 1.1,
 						textTransform: 'uppercase',
@@ -291,7 +291,7 @@ export default function Timer() {
 						border: '1px solid var(--app-border-color, #252b34)',
 						backgroundColor: 'var(--app-control-color, #1a2028)',
 						color: localColors.textLight,
-						fontSize: '12px',
+						fontSize: '15px',
 						fontWeight: 600,
 						opacity: currentTime <= 15 ? 0.45 : 1,
 					}}
@@ -311,7 +311,7 @@ export default function Timer() {
 						border: '1px solid var(--app-border-color, #252b34)',
 						backgroundColor: 'var(--app-control-color, #1a2028)',
 						color: localColors.textLight,
-						fontSize: '12px',
+						fontSize: '15px',
 						fontWeight: 600,
 						opacity: currentTime >= 5999 ? 0.45 : 1,
 					}}
@@ -376,7 +376,7 @@ export default function Timer() {
 					}}>
 						<div style={{
 							color: localColors.textMuted,
-							fontSize: '0.8rem',
+							fontSize: '0.9875rem',
 							fontWeight: 500,
 							textTransform: 'uppercase',
 							letterSpacing: '1px',

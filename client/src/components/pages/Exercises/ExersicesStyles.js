@@ -182,7 +182,7 @@ export const createExercisesStyles = (mainColor) => ({
 		borderRadius: toRem(15),
 		backgroundColor: 'var(--app-card-color, #11161d)',
 		color: 'var(--app-text-color, #ffffff)',
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		fontWeight: '600',
 		display: 'flex',
 		alignItems: 'center',
@@ -240,13 +240,13 @@ export const createExercisesStyles = (mainColor) => ({
 		borderRadius: toRem(11),
 		backgroundColor: 'color-mix(in srgb, var(--blueLight) 10%, var(--app-card-color, #1a212a))',
 		color: 'var(--blueLight)',
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		cursor: 'pointer',
 		flexShrink: 0,
 	},
 
 	exerciseNumber: {
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		fontWeight: '700',
 		width: toRem(22),
 		height: toRem(22),
@@ -261,7 +261,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 
 	exerciseTitle: {
-		fontSize: toRem(15),
+		fontSize: toRem(18),
 		fontWeight: '700',
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
 		backgroundColor: 'transparent',
@@ -327,7 +327,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 	exerciseCommentTitle: {
 		marginBottom: toRem(4),
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		fontWeight: '600',
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
 	},
@@ -344,7 +344,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 
 	exerciseCommentText: {
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		lineHeight: 1.4,
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
 		whiteSpace: 'pre-wrap',
@@ -352,7 +352,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 
 	exerciseCommentPlaceholder: {
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		lineHeight: 1.4,
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
 		opacity: 0.3,
@@ -367,7 +367,7 @@ export const createExercisesStyles = (mainColor) => ({
 		backgroundColor: 'var(--app-card-color, #11161d)',
 		border: '1px solid var(--app-border-color, #343c47)',
 		borderRadius: toRem(11),
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		lineHeight: 1.3,
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
 		boxSizing: 'border-box',
@@ -410,12 +410,12 @@ export const createExercisesStyles = (mainColor) => ({
 		borderRadius: toRem(8),
 		backgroundColor: `color-mix(in srgb, ${mainColor || colors.green} 13%, transparent)`,
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
-		fontSize: toRem(15),
+		fontSize: toRem(18),
 		flexShrink: 0,
 	},
 	exerciseCommentAddLabel: {
 		flex: 1,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		fontWeight: 600,
 	},
 	exerciseCommentAddPlus: {
@@ -439,7 +439,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 
 	exercisePreviousCommentText: {
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		lineHeight: 1.4,
 		whiteSpace: 'pre-wrap',
 		wordBreak: 'break-word',
@@ -449,13 +449,13 @@ export const createExercisesStyles = (mainColor) => ({
 	exerciseCommentError: {
 		margin: 0,
 		color: colors.red,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 	},
 
 	noWeights: {
 		textAlign: 'center',
 		color: 'color-mix(in srgb, var(--app-exercise-item-text-color, #ffffff) 68%, var(--app-exercise-item-color, #0e1319))',
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		padding: toRem(15),
 		fontStyle: 'italic',
 	},
@@ -475,7 +475,7 @@ export const createExercisesStyles = (mainColor) => ({
 		borderRadius: toRem(7),
 		backgroundColor: 'color-mix(in srgb, var(--blueLight) 10%, var(--app-exercise-item-color, #0e1319))',
 		color: 'var(--blueLight)',
-		fontSize: toRem(10),
+		fontSize: toRem(13),
 		lineHeight: 1.4,
 		gap: toRem(5),
 		flexWrap: 'wrap',
@@ -515,21 +515,21 @@ export const createExercisesStyles = (mainColor) => ({
 		display: 'flex',
 		alignItems: 'baseline',
 		gap: toRem(3),
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		fontWeight: '700',
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
 		whiteSpace: 'nowrap',
 	},
 
 	weightUnit: {
-		fontSize: toRem(9),
+		fontSize: toRem(12),
 		fontWeight: '500',
 		color: 'color-mix(in srgb, var(--app-exercise-item-text-color, #ffffff) 58%, var(--app-exercise-item-color, #0e1319))',
 	},
 
 	weightEditHint: {
 		color: colors.blueLight,
-		fontSize: toRem(8),
+		fontSize: toRem(11),
 		lineHeight: 1,
 	},
 
@@ -542,7 +542,7 @@ export const createExercisesStyles = (mainColor) => ({
 	// ========== СТИЛИ ДЛЯ КОМПОНЕНТА REPS/SETS ==========
 	setText: {
 		color: 'var(--app-exercise-item-text-color, #ffffff)',
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 	},
 	prevWeightHeader: {
 		display: 'flex',
@@ -563,7 +563,7 @@ export const createExercisesStyles = (mainColor) => ({
 		backgroundColor: 'transparent',
 		border: 'none',
 		color: colors.red,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		cursor: 'pointer',
 		width: toRem(24),
 		height: toRem(24),
@@ -630,7 +630,7 @@ export const createExercisesStyles = (mainColor) => ({
 		border: '1px solid color-mix(in srgb, var(--orange) 65%, var(--app-border-color, #ffffff))',
 		borderRadius: toRem(10),
 		width: 'fit-content',
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		color: 'var(--orange)',
 		fontWeight: '600',
 	},
@@ -646,7 +646,7 @@ export const createExercisesStyles = (mainColor) => ({
 		backgroundColor: colors.control,
 		border: `1px solid ${colors.inputBorder}`,
 		borderRadius: toRem(6),
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		color: colors.text,
 		marginRight: toRem(10),
 		'&:focus': {
@@ -661,7 +661,7 @@ export const createExercisesStyles = (mainColor) => ({
 		color: colors.accentText,
 		padding: `${toRem(10)} ${toRem(16)}`,
 		borderRadius: toRem(6),
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		fontWeight: '600',
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',

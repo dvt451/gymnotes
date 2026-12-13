@@ -20,7 +20,7 @@ function TrainingControls({
 			aria-pressed={editState}
 		>
 			{editState ? 'Done' : 'Edit'}
-			<FaPen aria-hidden="true" style={{ fontSize: '10px' }} />
+			<FaPen aria-hidden="true" style={{ fontSize: '13px' }} />
 		</button>
 	);
 }

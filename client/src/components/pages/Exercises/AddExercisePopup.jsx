@@ -294,12 +294,12 @@ export default function AddExercisePopup({
 			ariaLabel="Add an exercise"
 		>
 			<h2 style={popupStyle.title}>Add an exercise</h2>
-			<p style={{ margin: '-6px 0 2px', color: '#9aa5b2', fontSize: '14px', lineHeight: 1.45 }}>
+			<p style={{ margin: '-6px 0 2px', color: '#9aa5b2', fontSize: '17px', lineHeight: 1.45 }}>
 				Choose an exercise from your library or create a new one for this workout.
 			</p>
 
 			<form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-				<label htmlFor="new-exercise-name" style={{ display: 'flex', flexDirection: 'column', gap: '7px', color: '#c7d1db', fontSize: '13px', fontWeight: 600 }}>
+				<label htmlFor="new-exercise-name" style={{ display: 'flex', flexDirection: 'column', gap: '7px', color: '#c7d1db', fontSize: '16px', fontWeight: 600 }}>
 					Exercise name
 					<input
 						id="new-exercise-name"
@@ -318,7 +318,7 @@ export default function AddExercisePopup({
 				</label>
 
 				{shouldCreateExercise && (
-					<label style={{ display: 'flex', flexDirection: 'column', gap: '7px', color: '#c7d1db', fontSize: '13px', fontWeight: 600 }}>
+					<label style={{ display: 'flex', flexDirection: 'column', gap: '7px', color: '#c7d1db', fontSize: '16px', fontWeight: 600 }}>
 						Muscle group
 						<MuscleGroupSelect
 							style={popupStyle.popupInput}
@@ -330,7 +330,7 @@ export default function AddExercisePopup({
 				)}
 
 				{exactMatch && (
-					<p role="status" style={{ margin: 0, color: exactMatchAlreadyInDay ? '#ffb2b2' : '#9aa5b2', fontSize: '13px' }}>
+					<p role="status" style={{ margin: 0, color: exactMatchAlreadyInDay ? '#ffb2b2' : '#9aa5b2', fontSize: '16px' }}>
 						{exactMatchAlreadyInDay
 							? 'This exercise is already in the workout.'
 							: `Already in your library: ${exactMatch.name}. Add it to this workout.`}
@@ -338,37 +338,37 @@ export default function AddExercisePopup({
 				)}
 
 				{modalError && (
-					<p role="alert" style={{ margin: 0, color: '#ff9b9b', fontSize: '13px', lineHeight: 1.4 }}>
+					<p role="alert" style={{ margin: 0, color: '#ff9b9b', fontSize: '16px', lineHeight: 1.4 }}>
 						{modalError}
 					</p>
 				)}
 
 				<section style={popupStyle.popupLibraryBlock} aria-label="Exercise library">
 					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-						<h3 style={{ ...popupStyle.title, fontSize: '15px' }}>Your library</h3>
-						<span style={{ color: '#7b849c', fontSize: '12px' }}>
+						<h3 style={{ ...popupStyle.title, fontSize: '18px' }}>Your library</h3>
+						<span style={{ color: '#7b849c', fontSize: '15px' }}>
 							{isLoadingLibrary ? 'Loading' : filteredExistingExercises.length}
 						</span>
 					</div>
 
 					{isLoadingLibrary ? (
-						<div role="status" style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '14px 0', color: '#9aa5b2', fontSize: '13px' }}>
+						<div role="status" style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '14px 0', color: '#9aa5b2', fontSize: '16px' }}>
 							<InlineSpinner size={16} thickness={2} color={mainColor || '#92E33C'} />
 							Loading your exercise library…
 						</div>
 					) : libraryError ? (
 						<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', paddingTop: '10px' }}>
-							<p role="alert" style={{ margin: 0, color: '#ff9b9b', fontSize: '13px' }}>{libraryError}</p>
+							<p role="alert" style={{ margin: 0, color: '#ff9b9b', fontSize: '16px' }}>{libraryError}</p>
 							<button type="button" onClick={loadUserLibrary} style={popupStyle.libraryRetryButton}>
 								Retry
 							</button>
 						</div>
 					) : userExercises.length === 0 ? (
-						<p style={{ margin: '10px 0 0', color: '#9aa5b2', fontSize: '13px' }}>
+						<p style={{ margin: '10px 0 0', color: '#9aa5b2', fontSize: '16px' }}>
 							Your library is empty. Create an exercise to get started.
 						</p>
 					) : filteredExistingExercises.length === 0 ? (
-						<p style={{ margin: '10px 0 0', color: '#9aa5b2', fontSize: '13px' }}>
+						<p style={{ margin: '10px 0 0', color: '#9aa5b2', fontSize: '16px' }}>
 							No matching exercises. You can create “{normalizedInput}”.
 						</p>
 					) : (
@@ -393,11 +393,11 @@ export default function AddExercisePopup({
 									>
 										<span style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
 											<span>{item.name}</span>
-											<span style={{ color: '#7b849c', fontSize: '11px', fontWeight: 400 }}>
+											<span style={{ color: '#7b849c', fontSize: '14px', fontWeight: 400 }}>
 												{normalizeExerciseMuscleGroup(item.muscleGroup)}
 											</span>
 										</span>
-										<span style={{ flexShrink: 0, color: alreadyInDay ? '#7b849c' : mainColor || '#92E33C', fontSize: '12px' }}>
+										<span style={{ flexShrink: 0, color: alreadyInDay ? '#7b849c' : mainColor || '#92E33C', fontSize: '15px' }}>
 											{alreadyInDay ? 'Added' : '+ Add'}
 										</span>
 									</button>

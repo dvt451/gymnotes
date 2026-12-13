@@ -180,7 +180,7 @@ code {
 	border-radius: 999px;
 	background: rgba(199, 107, 66, 0.14);
 	color: var(--admin-accent-deep);
-	font-size: 0.76rem;
+	font-size: 0.9475rem;
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -199,7 +199,7 @@ code {
 
 .admin-login-feature p {
 	margin: 8px 0 0;
-	font-size: 0.95rem;
+	font-size: 1.1375rem;
 	opacity: 0.86;
 }
 
@@ -240,7 +240,7 @@ code {
 	margin: 0 0 10px;
 	text-transform: uppercase;
 	letter-spacing: 0.18em;
-	font-size: 0.78rem;
+	font-size: 0.9675rem;
 	font-weight: 800;
 	color: var(--admin-accent-deep);
 }
@@ -286,7 +286,7 @@ code {
 	padding: 0 14px;
 	background: var(--admin-panel);
 	color: var(--admin-muted);
-	font-size: 0.92rem;
+	font-size: 1.1075rem;
 }
 
 .admin-google-auth {
@@ -301,7 +301,7 @@ code {
 .admin-google-auth-note {
 	margin: 0;
 	color: var(--admin-muted);
-	font-size: 0.92rem;
+	font-size: 1.1075rem;
 	text-align: center;
 }
 
@@ -313,7 +313,7 @@ code {
 .admin-field span,
 .admin-search span,
 .admin-filter span {
-	font-size: 0.9rem;
+	font-size: 1.0875rem;
 	font-weight: 700;
 	color: var(--admin-muted);
 }
@@ -332,7 +332,7 @@ code {
 	background: rgba(255, 255, 255, 0.88);
 	padding: 14px 16px;
 	color: var(--admin-ink);
-	font-size: 0.98rem;
+	font-size: 1.1675rem;
 	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.64);
 	transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
@@ -365,7 +365,7 @@ code {
 	background: rgba(255, 255, 255, 0.88);
 	padding: 14px 16px;
 	color: var(--admin-ink);
-	font-size: 0.98rem;
+	font-size: 1.1675rem;
 }
 
 .admin-notification-form textarea {
@@ -388,7 +388,7 @@ code {
 
 .admin-notification-category span {
 	color: var(--admin-muted);
-	font-size: 0.9rem;
+	font-size: 1.0875rem;
 }
 
 .admin-notification-character-count {
@@ -419,7 +419,7 @@ code {
 	padding: 8px 12px;
 	background: rgba(199, 107, 66, 0.14);
 	color: var(--admin-accent-deep);
-	font-size: 0.86rem;
+	font-size: 1.0475rem;
 	font-weight: 800;
 	line-height: 1;
 	transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease;
@@ -433,7 +433,7 @@ code {
 	border: 0;
 	border-radius: 999px;
 	padding: 13px 20px;
-	font-size: 0.95rem;
+	font-size: 1.1375rem;
 	font-weight: 700;
 	letter-spacing: 0.01em;
 	transition:
@@ -591,7 +591,7 @@ code {
 	border-radius: 999px;
 	background: rgba(199, 107, 66, 0.12);
 	color: var(--admin-accent-deep);
-	font-size: 0.84rem;
+	font-size: 1.0275rem;
 	font-weight: 700;
 }
 
@@ -682,11 +682,11 @@ code {
 }
 
 .admin-navigation-link strong {
-	font-size: 0.98rem;
+	font-size: 1.1675rem;
 }
 
 .admin-navigation-link small {
-	font-size: 0.82rem;
+	font-size: 1.0075rem;
 	color: currentColor;
 	opacity: 0.84;
 }
@@ -765,7 +765,7 @@ code {
 .admin-highlight-label,
 .admin-metric-label {
 	display: block;
-	font-size: 0.92rem;
+	font-size: 1.1075rem;
 	color: var(--admin-muted);
 }
 
@@ -786,7 +786,7 @@ code {
 .admin-highlight-description {
 	margin: 12px 0 0;
 	color: var(--admin-muted);
-	font-size: 0.94rem;
+	font-size: 1.1275rem;
 }
 
 .admin-metric-grid {
@@ -893,7 +893,7 @@ code {
 }
 
 .admin-file-trigger-copy small {
-	font-size: 0.88rem;
+	font-size: 1.0675rem;
 	color: var(--admin-muted);
 }
 
@@ -903,7 +903,7 @@ code {
 	border-radius: 999px;
 	background: rgba(199, 107, 66, 0.14);
 	color: var(--admin-accent-deep);
-	font-size: 0.88rem;
+	font-size: 1.0675rem;
 	font-weight: 800;
 }
 
@@ -948,7 +948,7 @@ code {
 	background: rgba(31, 24, 19, 0.06);
 	border: 1px solid rgba(31, 24, 19, 0.08);
 	color: var(--admin-muted);
-	font-size: 0.8rem;
+	font-size: 0.9875rem;
 	font-weight: 800;
 	white-space: nowrap;
 }
@@ -984,7 +984,7 @@ code {
 
 .admin-permission-item span {
 	color: var(--admin-ink);
-	font-size: 0.94rem;
+	font-size: 1.1275rem;
 }
 
 .admin-permission-item input {
@@ -1008,7 +1008,7 @@ code {
 
 .admin-toolbar-copy p {
 	margin: 0;
-	font-size: 0.95rem;
+	font-size: 1.1375rem;
 	line-height: 1.65;
 }
 
@@ -1068,7 +1068,7 @@ code {
 	position: sticky;
 	top: 0;
 	z-index: 1;
-	font-size: 0.82rem;
+	font-size: 1.0075rem;
 	text-transform: uppercase;
 	letter-spacing: 0.1em;
 	color: var(--admin-muted);
@@ -1095,7 +1095,7 @@ code {
 
 .admin-user-cell span {
 	color: var(--admin-muted);
-	font-size: 0.95rem;
+	font-size: 1.1375rem;
 }
 
 .admin-user-note {
@@ -1114,7 +1114,7 @@ code {
 	justify-content: center;
 	padding: 7px 12px;
 	border-radius: 999px;
-	font-size: 0.82rem;
+	font-size: 1.0075rem;
 	font-weight: 700;
 	line-height: 1;
 	border: 1px solid transparent;
@@ -1166,7 +1166,7 @@ code {
 
 .admin-pagination-label {
 	color: var(--admin-muted);
-	font-size: 0.98rem;
+	font-size: 1.1675rem;
 	text-align: center;
 }
 
@@ -1228,12 +1228,12 @@ code {
 }
 
 .admin-detail-permission-copy strong {
-	font-size: 0.96rem;
+	font-size: 1.1475rem;
 }
 
 .admin-detail-permission-copy small {
 	color: var(--admin-muted);
-	font-size: 0.88rem;
+	font-size: 1.0675rem;
 }
 
 .admin-log-header {
@@ -1251,7 +1251,7 @@ code {
 
 .admin-log-meta {
 	margin: 0;
-	font-size: 0.94rem;
+	font-size: 1.1275rem;
 }
 
 .admin-log-context {
@@ -1263,7 +1263,7 @@ code {
 
 .admin-log-meta-label {
 	display: block;
-	font-size: 0.76rem;
+	font-size: 0.9475rem;
 	font-weight: 800;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -1274,25 +1274,25 @@ code {
 	display: block;
 	margin-top: 4px;
 	color: var(--admin-ink);
-	font-size: 0.98rem;
+	font-size: 1.1675rem;
 }
 
 .admin-log-details {
 	margin: 12px 0 0;
-	font-size: 0.96rem;
+	font-size: 1.1475rem;
 	line-height: 1.6;
 }
 
 .admin-empty-state {
 	padding: 20px;
-	font-size: 0.98rem;
+	font-size: 1.1675rem;
 }
 
 .admin-message {
 	padding: 16px 18px;
 	border-radius: 18px;
 	border: 1px solid transparent;
-	font-size: 0.98rem;
+	font-size: 1.1675rem;
 	font-weight: 600;
 	box-shadow: var(--admin-shadow-soft);
 }
@@ -1454,7 +1454,7 @@ code {
 
 .admin-support-search span {
 	color: var(--admin-muted);
-	font-size: 0.9rem;
+	font-size: 1.0875rem;
 	font-weight: 700;
 }
 
@@ -1465,7 +1465,7 @@ code {
 	background: rgba(255, 255, 255, 0.88);
 	padding: 10px 12px;
 	color: var(--admin-ink);
-	font-size: 0.9rem;
+	font-size: 1.0875rem;
 }
 
 .admin-support-search input:focus {
@@ -1505,7 +1505,7 @@ code {
 	border-radius: 999px;
 	background: var(--admin-accent-soft);
 	color: var(--admin-accent-deep);
-	font-size: 0.72rem;
+	font-size: 0.9075rem;
 	font-weight: 700;
 }
 
@@ -1513,13 +1513,13 @@ code {
 .admin-support-conversation time,
 .admin-support-message-meta time {
 	color: var(--admin-muted);
-	font-size: 0.78rem;
+	font-size: 0.9675rem;
 }
 
 .admin-support-preview {
 	overflow: hidden;
 	color: var(--admin-muted);
-	font-size: 0.86rem;
+	font-size: 1.0475rem;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
@@ -1594,7 +1594,7 @@ code {
 
 .admin-support-reply-footer {
 	color: var(--admin-muted);
-	font-size: 0.82rem;
+	font-size: 1.0075rem;
 }
 
 .admin-support-empty {

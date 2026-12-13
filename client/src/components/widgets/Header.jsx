@@ -15,6 +15,7 @@ export default function Header() {
 	const { user = {} } = useContext(AuthContext);
 	const {
 		unreadNotificationCount,
+		markAllNotificationsRead,
 		setShowBurgerMenu,
 	} = useContext(GlobalContext);
 	const location = useLocation();
@@ -103,6 +104,7 @@ export default function Header() {
 							aria-expanded={isNotificationPopoverOpen}
 							aria-controls="notification-popover"
 							onClick={() => {
+								if (!isNotificationPopoverOpen) markAllNotificationsRead();
 								setIsNotificationPopoverOpen((current) => !current);
 								setShowBurgerMenu(false);
 							}}

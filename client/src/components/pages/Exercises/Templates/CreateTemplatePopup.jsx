@@ -52,7 +52,7 @@ export default function CreateTemplatePopup({
 		backgroundColor: colors.red,
 		color: 'var(--app-text-color, #fff)',
 		borderRadius: '8px',
-		fontSize: '14px',
+		fontSize: '17px',
 	};
 	const normalizedInput = normalizeExerciseName(newExerciseName);
 	const shouldCreateExercise = Boolean(normalizedInput) && !exactMatch;

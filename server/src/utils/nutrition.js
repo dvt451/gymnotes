@@ -1,5 +1,5 @@
 export const NUTRITION_TYPES = ['water', 'meal', 'protein', 'vitamin'];
-export const NUTRITION_ICON_KEYS = ['activity', 'droplet', 'coffee', 'heart', 'sun', 'zap'];
+export const NUTRITION_ICON_KEYS = [...NUTRITION_TYPES, 'activity', 'droplet', 'coffee', 'heart', 'sun', 'zap'];
 
 export const DEFAULT_NUTRITION_GOALS = {
 	water: 8,

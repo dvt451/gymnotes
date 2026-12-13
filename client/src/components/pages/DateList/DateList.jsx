@@ -159,7 +159,7 @@ export default function DateList() {
 								>
 									<FiPlus aria-hidden="true" style={{ fontSize: '18px' }} />
 									{todayExists ? 'Today added' : 'Add today'}
-									<span style={{ fontSize: '11px', fontWeight: 500, opacity: 0.75 }}>
+									<span style={{ fontSize: '14px', fontWeight: 500, opacity: 0.75 }}>
 										({new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date())})
 									</span>
 								</button>

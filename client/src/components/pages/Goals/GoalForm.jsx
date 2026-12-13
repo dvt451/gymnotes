@@ -11,6 +11,7 @@ export default function GoalForm({
 	libraryExercises,
 	libraryLoading,
 	libraryError,
+	hasWeightGoal,
 	error,
 	isSubmitting,
 	onInputChange,
@@ -48,7 +49,8 @@ export default function GoalForm({
     style={popupStyle.popupInput}
     options={[
         { value: 'exercise', label: 'Exercise' },
-        { value: 'body', label: 'Body' },
+        { value: 'body', label: 'Body measurement (cm)' },
+        ...(!hasWeightGoal ? [{ value: 'weight', label: 'Body weight' }] : []),
         { value: 'skill', label: 'Tricks & Skills' },
     ]}
     onChange={(value) =>
@@ -161,7 +163,6 @@ export default function GoalForm({
 
 				{goalType === 'body' && (
 					<>
-						<div style={goalsStyles.formRow}>
 							<div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
 								<label style={goalsStyles.metaLabel}>Body part</label>
 								<input
@@ -173,28 +174,8 @@ export default function GoalForm({
 									style={popupStyle.popupInput}
 								/>
 							</div>
-							<div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-								<label style={goalsStyles.metaLabel}>Measurement</label>
-								<Select
-    value={formState.measurementUnit}
-    style={popupStyle.popupInput}
-    options={[
-        { value: 'kg', label: 'kg' },
-        { value: 'cm', label: 'cm' },
-    ]}
-    onChange={(value) =>
-        onInputChange({
-            target: {
-                name: 'measurementUnit',
-                value,
-            },
-        })
-    }
-/>
-							</div>
-						</div>
 						<div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-							<label style={goalsStyles.metaLabel}>Target value</label>
+							<label style={goalsStyles.metaLabel}>Target measurement (cm)</label>
 							<input
 								name="targetValue"
 								type="text"
@@ -211,6 +192,20 @@ export default function GoalForm({
 								style={popupStyle.popupInput}
 							/>
 						</div>
+					</>
+				)}
+
+				{goalType === 'weight' && (
+					<>
+						<label style={goalsStyles.metaLabel}>Current weight (kg)
+							<input name="currentWeight" type="number" min="0.1" step="any" value={formState.currentWeight}
+								onChange={onInputChange} style={popupStyle.popupInput} required />
+						</label>
+						<label style={goalsStyles.metaLabel}>Target weight (kg)
+							<input name="targetValue" type="number" min="0.1" step="any" value={formState.targetValue}
+								onChange={onInputChange} style={popupStyle.popupInput} required />
+						</label>
+						<p style={goalsStyles.metaLabel}>Current weight also updates your profile.</p>
 					</>
 				)}
 

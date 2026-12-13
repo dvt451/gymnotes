@@ -4,12 +4,14 @@
 	right: 16px;
 	z-index: 2000;
 	width: min(360px, calc(100vw - 32px));
+	box-sizing: border-box;
 	padding: 16px;
-	border: 1px solid rgba(255, 255, 255, 0.16);
+	border: 1px solid var(--app-border-color, #252b34);
+	border-left: 4px solid var(--green, #92e33c);
 	border-radius: 14px;
-	background: #202630;
-	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
-	color: #f3f5f8;
+	background: var(--app-card-color, #11161d);
+	box-shadow: var(--app-shadow, 0 12px 36px rgba(0, 0, 0, 0.4));
+	color: var(--app-text-color, #f3f5f8);
 	animation: notification-toast-enter 180ms ease-out;
 }
 
@@ -25,7 +27,7 @@
 	height: 28px;
 	border: 0;
 	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.1);
+	background: var(--app-control-color, #202630);
 	color: inherit;
 	cursor: pointer;
 	font-size: 20px;
@@ -39,8 +41,14 @@
 }
 
 .notification-toast a {
-	color: var(--green);
-	font-size: 13px;
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 0 12px;
+	border-radius: 9px;
+	background: var(--green, #92e33c);
+	color: var(--app-accent-text-color, #11171e);
+	font-size: 16px;
 	font-weight: 700;
 	text-decoration: none;
 }

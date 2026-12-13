@@ -182,7 +182,7 @@
 .profile-section-heading p {
 	margin-top: 4px;
 	color: var(--app-muted-text-color, #aeb9bd);
-	font-size: 14px;
+	font-size: 17px;
 }
 
 .profile-preference-grid {
@@ -201,7 +201,7 @@
 	gap: 14px;
 	padding: 3px 12px;
 	color: var(--app-text-color, #f2f5f2);
-	font-size: 15px;
+	font-size: 18px;
 }
 
 .profile-preference-item + .profile-preference-item {
@@ -250,6 +250,7 @@
 .profile-toggle:focus-visible,
 .profile-hero-edit:focus-visible,
 .profile-color-input:focus-visible,
+.profile-color-settings-toggle:focus-visible,
 .profile-restore-button:focus-visible,
 .profile-security-trigger:focus-visible,
 .profile-logout-button:focus-visible {
@@ -288,7 +289,7 @@
 
 .profile-app-ui-link-copy small {
 	color: var(--app-muted-text-color, #aeb8c7);
-	font-size: 13px;
+	font-size: 16px;
 }
 
 .profile-app-ui-link-arrow {
@@ -317,7 +318,7 @@
 .profile-color-schemes-heading p {
 	margin-top: 3px;
 	color: var(--app-muted-text-color, #aeb9bd);
-	font-size: 13px;
+	font-size: 16px;
 }
 
 .profile-scheme-groups {
@@ -333,7 +334,7 @@
 .profile-scheme-group-title {
 	margin: 0;
 	color: var(--app-muted-text-color, #aeb8c7);
-	font-size: 11px;
+	font-size: 14px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -447,10 +448,53 @@
 
 .profile-scheme-name {
 	overflow: hidden;
-	font-size: 13px;
+	font-size: 16px;
 	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.profile-color-settings-toggle {
+	display: flex;
+	width: 100%;
+	min-height: 48px;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--app-border-color, #252b34);
+	border-radius: 14px;
+	background: var(--app-control-color, #202630);
+	color: var(--app-text-color, #f8fafc);
+	font-weight: 650;
+	text-align: left;
+}
+
+.profile-color-settings-toggle:hover {
+	background: var(--app-raised-color, #1a2028);
+}
+
+.profile-color-settings-chevron {
+	margin-left: auto;
+	transition: transform 160ms ease;
+}
+
+.profile-color-settings-toggle[aria-expanded="true"] .profile-color-settings-chevron {
+	transform: rotate(180deg);
+}
+
+.profile-color-settings-heading {
+	margin: 16px 0 12px;
+}
+
+.profile-color-settings-heading h3 {
+	font-size: 16px;
+	font-weight: 650;
+}
+
+.profile-color-settings-heading p {
+	margin-top: 3px;
+	color: var(--app-muted-text-color, #aeb8c7);
+	font-size: 16px;
 }
 
 .profile-color-grid {
@@ -491,7 +535,7 @@
 	min-width: 0;
 	flex: 1;
 	overflow: hidden;
-	font-size: 14px;
+	font-size: 17px;
 	font-weight: 500;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -596,7 +640,7 @@
 }
 
 .profile-app-ui-link-copy small {
-	font-size: 12px;
+	font-size: 15px;
 }
 
 .profile-security-copy {
@@ -612,7 +656,7 @@
 
 .profile-security-copy small {
 	color: var(--app-muted-text-color, #aeb9bd);
-	font-size: 14px;
+	font-size: 17px;
 }
 
 .profile-security-chevron {
@@ -638,14 +682,14 @@
 	flex-direction: column;
 	gap: 6px;
 	color: var(--app-text-color, #f4f7f3);
-	font-size: 14px;
+	font-size: 17px;
 	font-weight: 600;
 }
 
 .profile-password-help {
 	margin: 0;
 	color: var(--app-muted-text-color, #aeb9bd);
-	font-size: 13px;
+	font-size: 16px;
 }
 
 .profile-password-input {
@@ -746,11 +790,11 @@
 	}
 
 	.profile-detail-label {
-		font-size: 13px;
+		font-size: 16px;
 	}
 
 	.profile-detail-value {
-		font-size: 15px;
+		font-size: 18px;
 	}
 
 	.profile-detail-edit {
@@ -759,14 +803,14 @@
 
 	.profile-edit-input {
 		padding: 5px 6px;
-		font-size: 13px;
+		font-size: 16px;
 	}
 
 	.profile-action-icon {
 		width: 26px;
 		height: 26px;
 		flex-basis: 26px;
-		font-size: 12px;
+		font-size: 15px;
 	}
 
 	.profile-hero-edit {
@@ -795,7 +839,7 @@
 
 	.profile-section-heading p,
 	.profile-security-copy small {
-		font-size: 12px;
+		font-size: 15px;
 	}
 
 	.profile-preference-grid {
@@ -805,7 +849,7 @@
 	.profile-preference-item {
 		gap: 8px;
 		padding: 3px 7px;
-		font-size: 13px;
+		font-size: 16px;
 	}
 
 	.profile-preference-icon {
@@ -847,7 +891,7 @@
 	}
 
 	.profile-color-label {
-		font-size: 12px;
+		font-size: 15px;
 	}
 
 	.profile-color-palette {

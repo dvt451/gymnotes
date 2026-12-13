@@ -129,7 +129,7 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 					{/* Timer indicator below time */}
 					<div style={{
 						color: isFinished ? localColors.neonYellow : localColors.neonGreen,
-						fontSize: `10px`,
+						fontSize: `13px`,
 						textTransform: 'uppercase',
 						letterSpacing: '2px',
 						fontWeight: 600,

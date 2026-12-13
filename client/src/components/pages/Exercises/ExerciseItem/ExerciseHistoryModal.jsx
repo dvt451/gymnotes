@@ -112,7 +112,7 @@ export default function ExerciseHistoryModal({
 						display: 'block',
 						marginBottom: toRem(3),
 						color: colors.mutedText,
-						fontSize: toRem(10),
+						fontSize: toRem(13),
 						fontWeight: 700,
 						letterSpacing: '0.08em',
 						textTransform: 'uppercase',
@@ -198,7 +198,7 @@ export default function ExerciseHistoryModal({
 									minWidth: 0,
 									margin: 0,
 									color: colors.blueLight,
-									fontSize: toRem(14),
+									fontSize: toRem(17),
 									fontWeight: 700,
 								}}>
 									{formatHistoryDate(day.date)}
@@ -209,7 +209,7 @@ export default function ExerciseHistoryModal({
 									borderRadius: '999px',
 									backgroundColor: colors.control,
 									color: colors.mutedText,
-									fontSize: toRem(10),
+									fontSize: toRem(13),
 									fontWeight: 600,
 									whiteSpace: 'nowrap',
 								}}>
@@ -250,7 +250,7 @@ export default function ExerciseHistoryModal({
 														<span style={{
 															alignSelf: 'center',
 															color: colors.mutedText,
-															fontSize: toRem(12),
+															fontSize: toRem(15),
 														}}>
 															No reps recorded
 														</span>
@@ -261,7 +261,7 @@ export default function ExerciseHistoryModal({
 									})}
 								</div>
 							) : (
-								<span style={{ color: colors.mutedText, fontSize: toRem(12) }}>No weights recorded</span>
+								<span style={{ color: colors.mutedText, fontSize: toRem(15) }}>No weights recorded</span>
 							)}
 						</section>
 						);

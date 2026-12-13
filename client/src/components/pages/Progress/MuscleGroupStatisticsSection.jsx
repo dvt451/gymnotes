@@ -1,41 +1,45 @@
 import React from 'react';
-import ProgressStatItem from './ProgressStatItem';
 import {
 	formatPercent,
 	getValueStyle,
 } from './progressUtils';
 
 export default function MuscleGroupStatisticsSection({
-	commonStyle,
 	muscleGroups = [],
 	progressStyles,
 }) {
+	const sortedGroups = [...muscleGroups].sort(
+		(left, right) => Number(right.exercisesTracked > 0) - Number(left.exercisesTracked > 0)
+	);
 
 	return (
-		<div style={progressStyles.section}>
-			<div style={{ ...commonStyle.titleHeader, ...progressStyles.exerciseGroupCard, ...progressStyles.titleHeader }}>
-				<h2 style={commonStyle.title}>Muscle group statistics</h2>
+		<section style={progressStyles.section}>
+			<div style={progressStyles.muscleStatsHeader}>
+				<h2 style={progressStyles.muscleStatsTitle}>Muscle group statistics</h2>
+				<span style={progressStyles.muscleStatsCount}>All ({muscleGroups.length})</span>
 			</div>
 			<div style={progressStyles.muscleGroupGrid}>
-				{muscleGroups.map((group) => (
-					<div key={group.muscleGroup} style={progressStyles.muscleGroupCard}>
+				{sortedGroups.map((group) => (
+					<div key={group.muscleGroup} style={{
+						...progressStyles.muscleGroupCard,
+						...(group.progressPercent > 0 ? progressStyles.muscleGroupCardPositive : {}),
+					}}>
 						<div>
-							<h3 style={progressStyles.muscleGroupName}>{group.muscleGroup}</h3>
+							<div style={progressStyles.muscleStatsCardHeader}>
+								<h3 style={progressStyles.muscleGroupName}>{group.muscleGroup}</h3>
+								{group.exercisesTracked > 0 && <span style={progressStyles.muscleStatsDot} aria-hidden="true" />}
+							</div>
 							<p style={progressStyles.subtitle}>
 								{group.exercisesTracked} exercise{group.exercisesTracked === 1 ? '' : 's'} tracked
 							</p>
 						</div>
-						<div style={progressStyles.statsGrid}>
-							<ProgressStatItem
-								label="Progress"
-								value={formatPercent(group.progressPercent)}
-								valueStyle={getValueStyle(progressStyles, group.progressPercent)}
-								styles={progressStyles}
-							/>
+						<div style={progressStyles.muscleStatsValue}>
+							<span style={progressStyles.statLabel}>Progress</span>
+							<strong style={getValueStyle(progressStyles, group.progressPercent)}>{formatPercent(group.progressPercent)}</strong>
 						</div>
 					</div>
 				))}
 			</div>
-		</div>
+		</section>
 	);
 }

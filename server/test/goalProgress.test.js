@@ -2,6 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildGoalProgress } from '../src/utils/goalProgress.js';
 
+test('body weight progress handles loss, gain, overshooting and moving away', () => {
+	const weight = { goalType: 'weight', startingValue: 80, targetValue: 70 };
+	assert.equal(buildGoalProgress({ ...weight, currentValue: 75 }).progressPercent, 50);
+	assert.equal(buildGoalProgress({ ...weight, currentValue: 69 }).isAchieved, true);
+	assert.equal(buildGoalProgress({ ...weight, currentValue: 85 }).progressPercent, 0);
+	const gain = { goalType: 'weight', startingValue: 70, targetValue: 80 };
+	assert.equal(buildGoalProgress({ ...gain, currentValue: 75 }).progressPercent, 50);
+	assert.equal(buildGoalProgress({ ...gain, currentValue: 81 }).isAchieved, true);
+	assert.equal(buildGoalProgress({ ...gain, currentValue: null }).isAchieved, false);
+});
+
 test('body goal progress is capped and achieved when its target is reached', () => {
 	const progress = buildGoalProgress({
 		goalType: 'body',

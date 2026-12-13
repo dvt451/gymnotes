@@ -166,7 +166,7 @@ export default function DateItem({
 					This removes the workout and its recorded exercises. This action cannot be undone.
 				</p>
 				{deleteError && (
-					<p role="alert" style={{ margin: 0, color: colors.red, fontSize: '13px' }}>
+					<p role="alert" style={{ margin: 0, color: colors.red, fontSize: '16px' }}>
 						{deleteError}
 					</p>
 				)}

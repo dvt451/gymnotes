@@ -41,7 +41,7 @@ export const createFooterStyle = (mainColor) => ({
 		fontSize: toRem(26),
 	},
 	footerLinkText: {
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		lineHeight: 1.2,
 	},
 	footerActiveIndicator: {

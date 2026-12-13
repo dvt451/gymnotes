@@ -6,8 +6,8 @@ import { GlobalContext } from '../../../context/GlobalContext';
 import { createCommonStyle } from '../../../styles/commonStyle';
 import { createProgressStyles } from './ProgressStyles';
 import OverallProgressSection from './OverallProgressSection';
-import MuscleGroupStatisticsSection from './MuscleGroupStatisticsSection';
 import ExerciseStatisticsSection from './ExerciseStatisticsSection';
+import MuscleGroupStatisticsSection from './MuscleGroupStatisticsSection';
 import ProgressDateRangeSection from './ProgressDateRangeSection';
 import SectionSkeleton from '../../widgets/Loading/SectionSkeleton';
 import DatePickerModal from '../DateList/DatePickerModal';
@@ -41,7 +41,7 @@ export default function Progress() {
 		return `${year}-${month}-${day}`;
 	};
 
-	const loadProgress = useCallback((startDate = appliedStartDate, endDate = appliedEndDate) => {
+	const loadProgress = useCallback((startDate, endDate) => {
 		const requestId = ++requestRef.current;
 		let isCancelled = false;
 
@@ -85,11 +85,11 @@ export default function Progress() {
 		return () => {
 			isCancelled = true;
 		};
-	}, [BASE_URL, getToken, appliedStartDate, appliedEndDate]);
+	}, [BASE_URL, getToken]);
 
 	useEffect(() => {
-		return loadProgress();
-	}, [loadProgress]);
+		return loadProgress(appliedStartDate, appliedEndDate);
+	}, [loadProgress, appliedStartDate, appliedEndDate]);
 
 	const openDatePicker = (mode) => {
 		setDatePickerMode(mode);
@@ -126,7 +126,7 @@ export default function Progress() {
 		}
 		setAppliedStartDate(selectedStartDate);
 		setAppliedEndDate(selectedEndDate);
-		loadProgress(selectedStartDate, selectedEndDate);
+		setPickerError('');
 	};
 
 	const handleResetRange = () => {
@@ -135,7 +135,24 @@ export default function Progress() {
 		setAppliedStartDate('');
 		setAppliedEndDate('');
 		setPickerError('');
-		loadProgress('', '');
+	};
+
+	const handleQuickRange = (dayCount) => {
+		const endDateValue = formatDateValue(period?.lastDate || new Date());
+		const endDate = new Date(`${endDateValue}T00:00:00`);
+		if (Number.isNaN(endDate.getTime())) {
+			setPickerError('Unable to determine the end date for this range');
+			return;
+		}
+
+		const startDate = new Date(endDate);
+		startDate.setDate(startDate.getDate() - dayCount + 1);
+		const startDateValue = formatDateValue(startDate);
+		setSelectedStartDate(startDateValue);
+		setSelectedEndDate(endDateValue);
+		setAppliedStartDate(startDateValue);
+		setAppliedEndDate(endDateValue);
+		setPickerError('');
 	};
 
 	const period = progress?.period;
@@ -170,23 +187,26 @@ export default function Progress() {
 									...(activeSection === 'exercises' ? progressStyles.viewTabActive : {}),
 								}}
 							>
-								Exercise list statistics
+								Exercise list
 							</button>
 						</div>
-						<ProgressDateRangeSection
-							appliedEndDate={appliedEndDate}
-							appliedStartDate={appliedStartDate}
-							commonStyle={commonStyle}
-							firstCountedDate={period?.firstDate}
-							lastCountedDate={period?.lastDate}
-							onApplyRange={handleApplyRange}
-							onOpenDatePicker={openDatePicker}
-							onResetRange={handleResetRange}
-							pickerError={pickerError}
-							progressStyles={progressStyles}
-							selectedEndDate={selectedEndDate}
-							selectedStartDate={selectedStartDate}
-						/>
+						{activeSection === 'overall' && (
+							<ProgressDateRangeSection
+								appliedEndDate={appliedEndDate}
+								appliedStartDate={appliedStartDate}
+								commonStyle={commonStyle}
+								firstCountedDate={period?.firstDate}
+								lastCountedDate={period?.lastDate}
+								onApplyRange={handleApplyRange}
+								onOpenDatePicker={openDatePicker}
+								onResetRange={handleResetRange}
+								onSelectQuickRange={handleQuickRange}
+								pickerError={pickerError}
+								progressStyles={progressStyles}
+								selectedEndDate={selectedEndDate}
+								selectedStartDate={selectedStartDate}
+							/>
+						)}
 						{isLoading ? (
 							activeSection === 'overall' ? (
 								<>
@@ -276,11 +296,12 @@ export default function Progress() {
 									<OverallProgressSection
 										overall={overall}
 										period={period}
+										startDate={appliedStartDate || period.firstDate}
+										endDate={appliedEndDate || period.lastDate}
 										progressStyles={progressStyles}
 										muscleGroups={muscleGroups}
 									/>
 									<MuscleGroupStatisticsSection
-										commonStyle={commonStyle}
 										muscleGroups={muscleGroups}
 										progressStyles={progressStyles}
 									/>

@@ -17,7 +17,7 @@ export default function NutritionControls({
 			aria-label="Edit daily nutrition targets"
 		>
 			Edit
-			<FaPen aria-hidden="true" style={{ fontSize: '10px' }} />
+			<FaPen aria-hidden="true" style={{ fontSize: '13px' }} />
 		</button>
 	)
 }

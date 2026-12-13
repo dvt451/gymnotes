@@ -37,7 +37,7 @@ export const dateItemStyles = {
 
 	// Бейдж "Сегодня"
 	todayBadge: {
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		fontWeight: 'bold',
 		padding: `${toRem(2)} ${toRem(8)}`,
 		backgroundColor: colors.card,
@@ -48,7 +48,7 @@ export const dateItemStyles = {
 
 	// Счетчик упражнений (если нужно добавить)
 	exercisesCount: {
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		color: colors.blueLight,
 		opacity: 0.8,
 		marginLeft: 'auto',

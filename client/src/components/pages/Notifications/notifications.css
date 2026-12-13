@@ -32,7 +32,7 @@
 
 .notifications-eyebrow {
 	color: var(--green) !important;
-	font-size: 12px;
+	font-size: 15px;
 	font-weight: 700;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
@@ -74,7 +74,7 @@
 
 .notification-group h3 span {
 	color: var(--app-muted-text-color, #aeb8c7);
-	font-size: 13px;
+	font-size: 16px;
 }
 
 .notification-list {
@@ -116,12 +116,12 @@
 
 .notification-card-heading time {
 	color: var(--app-muted-text-color, #aeb8c7);
-	font-size: 12px;
+	font-size: 15px;
 	text-align: right;
 }
 
 .notification-category {
-	font-size: 12px;
+	font-size: 15px;
 	font-weight: 700;
 }
 

@@ -39,7 +39,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		backgroundColor: 'transparent',
 		border: 'none',
 		color: colors.green,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		cursor: 'pointer',
 		padding: `${toRem(6)} ${toRem(12)}`,
 		borderRadius: toRem(6),
@@ -81,7 +81,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		color: colors.text,
 		padding: `${toRem(10)} ${toRem(14)}`,
 		borderRadius: toRem(15),
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',
 		textAlign: 'center',
@@ -169,7 +169,7 @@ export const createTemplatesStyles = (mainColor) => ({
 
 	modalEyebrow: {
 		color: colors.mutedText,
-		fontSize: toRem(10),
+		fontSize: toRem(13),
 		fontWeight: 700,
 		letterSpacing: '0.08em',
 		textTransform: 'uppercase',
@@ -178,7 +178,7 @@ export const createTemplatesStyles = (mainColor) => ({
 	modalDescription: {
 		margin: 0,
 		color: colors.mutedText,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		lineHeight: 1.35,
 	},
 
@@ -194,7 +194,7 @@ export const createTemplatesStyles = (mainColor) => ({
 
 	modalFieldLabel: {
 		color: colors.mutedText,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		fontWeight: 650,
 	},
 
@@ -215,7 +215,7 @@ export const createTemplatesStyles = (mainColor) => ({
 	modalSectionTitle: {
 		margin: 0,
 		color: colors.text,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		fontWeight: 700,
 	},
 
@@ -225,7 +225,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		borderRadius: '999px',
 		backgroundColor: colors.control,
 		color: colors.mutedText,
-		fontSize: toRem(10),
+		fontSize: toRem(13),
 		fontWeight: 600,
 		whiteSpace: 'nowrap',
 	},
@@ -251,7 +251,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		borderRadius: toRem(12),
 		backgroundColor: 'var(--app-exercise-item-color, #0e1319)',
 		color: colors.exerciseText,
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		fontWeight: 600,
 		textAlign: 'left',
 		cursor: 'pointer',
@@ -260,7 +260,7 @@ export const createTemplatesStyles = (mainColor) => ({
 	modalLibraryButtonIcon: {
 		flexShrink: 0,
 		color: mainColor || colors.green,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 	},
 
 	modalEmptyState: {
@@ -269,7 +269,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		border: `1px dashed ${colors.border}`,
 		borderRadius: toRem(12),
 		color: colors.mutedText,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		textAlign: 'center',
 	},
 
@@ -310,7 +310,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		borderRadius: '50%',
 		backgroundColor: mainColor || colors.green,
 		color: colors.accentText,
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		fontWeight: 700,
 	},
 
@@ -319,7 +319,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		minWidth: 0,
 		overflow: 'hidden',
 		color: colors.exerciseText,
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		fontWeight: 650,
 		textOverflow: 'ellipsis',
 		whiteSpace: 'nowrap',
@@ -352,7 +352,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		flex: '1 1 100px',
 		padding: `${toRem(10)} ${toRem(12)}`,
 		borderRadius: toRem(12),
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		fontWeight: 700,
 		cursor: 'pointer',
 	},
@@ -383,7 +383,7 @@ export const createTemplatesStyles = (mainColor) => ({
 
 	exerciseName: {
 		color: colors.text,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		fontWeight: '500',
 	},
 
@@ -461,7 +461,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		fontSize: '20px',
 	},
 	notificationMessage: {
-		fontSize: '14px',
+		fontSize: '17px',
 		fontWeight: '500',
 	}
 });

@@ -23,7 +23,7 @@ export const createHomeStyle = (mainColor) => ({
 	sectionTitle: {
 		margin: 0,
 		color: 'var(--app-text-color, #ffffff)',
-		fontSize: toRem(14),
+		fontSize: toRem(20),
 		fontWeight: 700,
 	},
 	sectionHeader: {
@@ -43,7 +43,7 @@ export const createHomeStyle = (mainColor) => ({
 		borderRadius: toRem(9),
 		backgroundColor: 'var(--app-control-color, #202630)',
 		color: 'var(--app-text-color, #ffffff)',
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		fontWeight: 600,
 		cursor: 'pointer',
 	},
@@ -74,14 +74,14 @@ export const createHomeStyle = (mainColor) => ({
 	},
 	trainingCardName: {
 		margin: 0,
-		fontSize: toRem(15),
+		fontSize: toRem(18),
 		fontWeight: 700,
 		lineHeight: 1.2,
 	},
 	trainingCardDescription: {
 		margin: 0,
 		color: 'var(--app-muted-text-color, #aeb8c7)',
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 		lineHeight: 1.3,
 	},
 	trainingCardAddButton: {
@@ -118,7 +118,7 @@ export const createHomeStyle = (mainColor) => ({
 		borderRadius: toRem(8),
 		backgroundColor: 'var(--app-card-color, #11161d)',
 		color: 'var(--blueLight)',
-		fontSize: toRem(10),
+		fontSize: toRem(13),
 		fontWeight: 600,
 		whiteSpace: 'nowrap',
 	},
@@ -128,7 +128,7 @@ export const createHomeStyle = (mainColor) => ({
 	},
 	editBadge: {
 		color: colors.orange,
-		fontSize: toRem(11),
+		fontSize: toRem(14),
 	},
 	emptyState: {
 		padding: `${toRem(14)} ${toRem(8)}`,
@@ -137,6 +137,6 @@ export const createHomeStyle = (mainColor) => ({
 	emptyStateText: {
 		margin: 0,
 		color: 'var(--app-muted-text-color, #9aa5b2)',
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 	}
 });

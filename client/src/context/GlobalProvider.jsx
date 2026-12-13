@@ -2,6 +2,7 @@
 import React, { lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AuthContext } from './AuthContext';
 import { GlobalContext } from './GlobalContext';
+import { markKnownNotificationsRead } from './notificationUtils';
 
 const NotificationToast = lazy(() => import('../components/widgets/NotificationToast'));
 
@@ -127,6 +128,8 @@ export const GlobalProvider = ({ children }) => {
 	const [toastNotification, setToastNotification] = useState(null)
 	const dismissToast = useCallback(() => setToastNotification(null), [])
 	const seenServerNotificationsRef = useRef({ token: '', ids: new Set() })
+	const notificationsGenerationRef = useRef(0)
+	const [notificationsRefreshVersion, setNotificationsRefreshVersion] = useState(0)
 	const [serverNotificationState, setServerNotificationState] = useState({
 		token: '',
 		items: [],
@@ -290,6 +293,7 @@ export const GlobalProvider = ({ children }) => {
 		}
 
 		let active = true;
+		const generation = notificationsGenerationRef.current;
 		const loadNotifications = async () => {
 			const response = await fetch(`${BASE_URL}/api/notifications`, {
 				headers: { Authorization: `Bearer ${userToken}` },
@@ -298,7 +302,7 @@ export const GlobalProvider = ({ children }) => {
 			if (!response.ok) {
 				throw new Error(data.message || 'Failed to load notifications');
 			}
-			if (active) {
+			if (active && generation === notificationsGenerationRef.current) {
 				const incomingNotifications = data.notifications || [];
 				const seen = seenServerNotificationsRef.current;
 				if (seen.token === userToken) {
@@ -323,7 +327,7 @@ export const GlobalProvider = ({ children }) => {
 
 		loadNotifications().catch((error) => {
 			console.error('Unable to load server notifications:', error);
-			if (active) {
+			if (active && generation === notificationsGenerationRef.current) {
 				setServerNotificationState((current) => ({
 					token: userToken,
 					items: current.token === userToken ? current.items : [],
@@ -334,7 +338,7 @@ export const GlobalProvider = ({ children }) => {
 		const intervalId = window.setInterval(() => {
 			loadNotifications().catch((error) => {
 				console.error('Unable to refresh server notifications:', error);
-				if (active) {
+				if (active && generation === notificationsGenerationRef.current) {
 					setServerNotificationState((current) => ({
 						token: userToken,
 						items: current.token === userToken ? current.items : [],
@@ -348,7 +352,7 @@ export const GlobalProvider = ({ children }) => {
 			active = false;
 			window.clearInterval(intervalId);
 		};
-	}, [BASE_URL, userToken])
+	}, [BASE_URL, userToken, notificationsRefreshVersion])
 
 	const serverNotifications = serverNotificationState.token === userToken
 		? serverNotificationState.items
@@ -451,18 +455,27 @@ export const GlobalProvider = ({ children }) => {
 	}
 
 	const markAllNotificationsRead = async () => {
+		const serverIds = new Set(serverNotifications.filter(({ read }) => !read).map(({ id }) => id));
+		const localIds = new Set(localNotifications.filter(({ read }) => !read).map(({ id }) => id));
 		try {
 			if (userToken) {
 				await requestNotificationChange('/read-all', 'PATCH');
 			}
+			if (userToken !== currentUserTokenRef.current) return;
+			if (userToken) notificationsGenerationRef.current += 1;
 			setServerNotificationState((current) => ({
 				...current,
-				items: current.items.map((notification) => ({ ...notification, read: true })),
+				items: current.token === userToken
+					? markKnownNotificationsRead(current.items, serverIds)
+					: current.items,
 			}));
-			setLocalNotifications((current) => current.map((notification) => ({ ...notification, read: true })));
+			setLocalNotifications((current) => markKnownNotificationsRead(current, localIds));
+			if (userToken) setNotificationsRefreshVersion((current) => current + 1);
 		} catch (error) {
 			console.error('Unable to mark all notifications as read:', error);
-			addNotification('Unable to update notifications. Please try again.', 'error');
+			if (userToken === currentUserTokenRef.current) {
+				addNotification('Unable to update notifications. Please try again.', 'error');
+			}
 		}
 	}
 

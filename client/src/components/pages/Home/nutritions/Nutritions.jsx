@@ -1,10 +1,6 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { createNutritionsStyle } from './nutritionsStyle';
 import { colors } from '../../../../styles/commonStyle';
-import nutritionBottle from '/img/nutritions/bottle.png';
-import nutritionMeal from '/img/nutritions/meal.png';
-import nutritionProtein from '/img/nutritions/protein.png';
-import nutritionVitamin from '/img/nutritions/vitamin.png';
 import { getToken } from '../../../utils/getToken';
 import { AuthContext } from '../../../../context/AuthContext';
 import NutritionControls from './NutritionControls';
@@ -22,10 +18,10 @@ const DEFAULT_NUTRITION_GOALS = {
 };
 
 const FIXED_NUTRITION_ITEMS = [
-	{ type: 'water', img: nutritionBottle, text: 'Water' },
-	{ type: 'meal', img: nutritionMeal, text: 'Meal' },
-	{ type: 'protein', img: nutritionProtein, text: 'Protein' },
-	{ type: 'vitamin', img: nutritionVitamin, text: 'Vitamin' },
+	{ type: 'water', img: NUTRITION_ICON_MAP.water.src, text: 'Water' },
+	{ type: 'meal', img: NUTRITION_ICON_MAP.meal.src, text: 'Meal' },
+	{ type: 'protein', img: NUTRITION_ICON_MAP.protein.src, text: 'Protein' },
+	{ type: 'vitamin', img: NUTRITION_ICON_MAP.vitamin.src, text: 'Vitamin' },
 ];
 
 export default function Nutritions() {
@@ -226,13 +222,15 @@ export default function Nutritions() {
 						const count = nutritions[item.type] ?? customNutritions.find(
 							(customItem) => customItem._id === item.type
 						)?.count ?? 0;
-						const NutritionIcon = NUTRITION_ICON_MAP[item.icon] || NUTRITION_ICON_MAP.activity;
+						const icon = NUTRITION_ICON_MAP[item.icon] || NUTRITION_ICON_MAP.activity;
+						const NutritionIcon = icon.Icon;
+						const image = item.img || icon.src;
 
 						return (
 							<div key={item.type} style={nutritionsStyle.nutritionItem}>
 								<div style={nutritionsStyle.nutritionItemHeader}>
-									{item.img ? (
-										<img src={item.img} alt="" style={nutritionsStyle.nutritionItemImg} />
+									{image ? (
+										<img src={image} alt="" style={nutritionsStyle.nutritionItemImg} />
 									) : (
 										<NutritionIcon
 											aria-hidden="true"
@@ -243,7 +241,7 @@ export default function Nutritions() {
 										/>
 									)}
 									<div style={nutritionsStyle.nutritionItemText}>
-										<span>{item.text}</span>
+										<span style={nutritionsStyle.nutritionItemName}>{item.text}</span>
 										<span style={nutritionsStyle.nutritionGoal}>Goal: {item.goal}</span>
 									</div>
 									<div style={nutritionsStyle.nutritionItemNumber}>{count}</div>

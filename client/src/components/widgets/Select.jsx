@@ -159,7 +159,7 @@ export default function Select({
 							borderBottom: '1px solid var(--app-border-color, rgba(255,255,255,0.1))',
 							backgroundColor: 'var(--app-control-color, rgba(255,255,255,0.05))',
 							color: 'var(--app-text-color, #fff)',
-							fontSize: '14px',
+							fontSize: '17px',
 							boxSizing: 'border-box',
 							outline: 'none',
 						}}
@@ -173,7 +173,7 @@ export default function Select({
 							padding: '12px',
 							textAlign: 'center',
 							color: 'var(--app-muted-text-color, rgba(255,255,255,0.5))',
-							fontSize: '14px',
+							fontSize: '17px',
 						}}
 					>
 						{searchable && searchQuery ? 'No results found' : 'No options available'}

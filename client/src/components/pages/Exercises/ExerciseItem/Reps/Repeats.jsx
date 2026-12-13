@@ -263,7 +263,7 @@ export default function Repeats({
 											borderRadius: '12px',
 											border: `1px solid ${mainColor}`,
 											textAlign: 'center',
-											fontSize: '14px',
+											fontSize: '17px',
 											backgroundColor: colors.control,
 											color: colors.text,
 											boxSizing: 'border-box',

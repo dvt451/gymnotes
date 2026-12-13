@@ -226,7 +226,7 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 										borderRadius: '8px',
 										border: `1px solid ${mainColor}`,
 										textAlign: 'center',
-										fontSize: '14px',
+										fontSize: '17px',
 										backgroundColor: colors.control,
 										color: colors.text
 									}}

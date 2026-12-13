@@ -51,7 +51,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 	muscleGroupCardTitle: {
 		color: colors.text,
-		fontSize: toRem(15),
+		fontSize: toRem(18),
 	},
 	muscleGroupEditButton: {
 		border: 'none',
@@ -68,7 +68,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 	muscleGroupCardCount: {
 		color: colors.blueLight,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		fontWeight: '700',
 		textTransform: 'uppercase',
 		letterSpacing: '0.04em',
@@ -110,7 +110,7 @@ export const createExercisesStyles = (mainColor) => ({
 	},
 	exerciseGroupCount: {
 		color: colors.blueLight,
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		fontWeight: '600',
 		textTransform: 'uppercase',
 		letterSpacing: '0.04em',
@@ -349,7 +349,7 @@ export const createExercisesStyles = (mainColor) => ({
 		border: `1px solid color-mix(in srgb, ${colors.blueLight} 35%, transparent)`,
 		borderRadius: toRem(999),
 		color: colors.blueLight,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		fontWeight: '700',
 		padding: `${toRem(4)} ${toRem(10)}`,
 		marginLeft: toRem(4),
@@ -377,7 +377,7 @@ export const createExercisesStyles = (mainColor) => ({
 	noWeights: {
 		textAlign: 'center',
 		color: colors.gray,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		padding: toRem(15),
 		fontStyle: 'italic',
 	},
@@ -412,14 +412,14 @@ export const createExercisesStyles = (mainColor) => ({
 	// ========== СТИЛИ ДЛЯ КОМПОНЕНТА REPS/SETS ==========
 	setText: {
 		color: colors.text,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 	},
 
 	deleteBtn: {
 		backgroundColor: 'transparent',
 		border: 'none',
 		color: colors.red,
-		fontSize: toRem(12),
+		fontSize: toRem(15),
 		cursor: 'pointer',
 		width: toRem(24),
 		height: toRem(24),
@@ -447,7 +447,7 @@ export const createExercisesStyles = (mainColor) => ({
 	addSetBtn: {
 		border: `1px solid ${mainColor || colors.green}`,
 		color: colors.accentText,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		padding: `${toRem(5)} ${toRem(10)}`,
 		borderRadius: toRem(6),
 		cursor: 'pointer',
@@ -458,7 +458,7 @@ export const createExercisesStyles = (mainColor) => ({
 	addWeightBtn: {
 		border: `1px dashed ${colors.blueLight}`,
 		color: colors.blueText,
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		padding: `${toRem(5)} ${toRem(10)}`,
 		borderRadius: toRem(6),
 		cursor: 'pointer',
@@ -478,7 +478,7 @@ export const createExercisesStyles = (mainColor) => ({
 		backgroundColor: colors.control,
 		border: `1px solid ${colors.inputBorder}`,
 		borderRadius: toRem(6),
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		color: colors.text,
 		marginRight: toRem(10),
 		'&:focus': {
@@ -493,7 +493,7 @@ export const createExercisesStyles = (mainColor) => ({
 		color: colors.accentText,
 		padding: `${toRem(10)} ${toRem(16)}`,
 		borderRadius: toRem(6),
-		fontSize: toRem(14),
+		fontSize: toRem(17),
 		fontWeight: '600',
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',

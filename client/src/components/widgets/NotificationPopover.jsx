@@ -19,10 +19,11 @@ export default function NotificationPopover({ onClose, onNavigate }) {
 	const {
 		notifications,
 		notificationsLoading,
+		notificationsError,
 		unreadNotificationCount,
 		markNotificationRead,
 	} = useContext(GlobalContext)
-	const newNotifications = notifications.filter(({ read }) => !read).slice(0, 5)
+	const recentNotifications = notifications.slice(0, 5)
 
 	return (
 		<div
@@ -32,30 +33,37 @@ export default function NotificationPopover({ onClose, onNavigate }) {
 			style={headerStyle.notificationPopover}
 		>
 			<div style={headerStyle.notificationPopoverHeading}>
-				<strong>New notifications</strong>
-				<span>{unreadNotificationCount}</span>
+				<strong>Recent notifications</strong>
+				<span style={headerStyle.notificationPopoverCount}>{unreadNotificationCount} unread</span>
 			</div>
-			{newNotifications.length > 0 ? (
+			{notificationsError && (
+				<p role="alert" style={headerStyle.notificationPopoverError}>
+					Unable to refresh notifications: {notificationsError}
+				</p>
+			)}
+			{recentNotifications.length > 0 ? (
 				<div style={headerStyle.notificationPopoverList}>
-					{newNotifications.map((notification) => (
-						<button
-							key={notification.id}
-							type="button"
-							style={headerStyle.notificationPopoverItem}
-							onClick={() => markNotificationRead(notification.id)}
-						>
-							<span style={headerStyle.notificationPopoverDate}>
-								{formatNotificationDate(notification.createdAt)}
-							</span>
-							<span style={headerStyle.notificationPopoverMessage}>
-								{notification.message}
-							</span>
-						</button>
-					))}
+					{recentNotifications.map((notification) => {
+						const Item = notification.read ? 'div' : 'button'
+						return (
+							<Item
+								key={notification.id}
+								{...(notification.read ? {} : { type: 'button', onClick: () => markNotificationRead(notification.id) })}
+								style={{ ...headerStyle.notificationPopoverItem, cursor: notification.read ? 'default' : 'pointer' }}
+							>
+								<span style={headerStyle.notificationPopoverDate}>
+									{formatNotificationDate(notification.createdAt)}
+								</span>
+								<span style={headerStyle.notificationPopoverMessage}>
+									{notification.message}
+								</span>
+							</Item>
+						)
+					})}
 				</div>
 			) : (
 				<p style={headerStyle.notificationPopoverEmpty}>
-					{notificationsLoading ? 'Loading notifications...' : "You're all caught up."}
+					{notificationsLoading ? 'Loading notifications...' : 'No notifications yet.'}
 				</p>
 			)}
 			<Link

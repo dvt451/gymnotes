@@ -13,7 +13,7 @@ const StyledButton = styled.button`
 	color: var(--app-text-color, #1a1a1a);
 	border: 1px solid var(--app-border-color, #d5d9df);
 	border-radius: 6px;
-	font-size: 14px;
+	font-size: 17px;
 	font-weight: 600;
 	cursor: pointer;
 	display: flex;

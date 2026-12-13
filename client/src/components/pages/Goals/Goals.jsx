@@ -4,12 +4,12 @@ import Footer from '../../widgets/Footer';
 import { AuthContext } from '../../../context/AuthContext';
 import { GlobalContext } from '../../../context/GlobalContext';
 import { createGoalsStyles } from './GoalsStyles';
-import { toRem } from '../../../styles/commonStyle';
 import GoalForm from './GoalForm';
 import GoalsList from './GoalsList';
 import GoalProgress from './GoalProgress';
 import Popup from '../../widgets/Popup';
-import EditButton from '../Exercises/EditButton';
+import { getGoalStatus, isNearGoal } from './goalStatus';
+import { FaPen } from 'react-icons/fa';
 
 const initialFormState = {
 	goalType: 'exercise',
@@ -17,14 +17,16 @@ const initialFormState = {
 	targetWeight: '',
 	targetReps: '1',
 	bodyPart: '',
-	measurementUnit: 'kg',
+	measurementUnit: 'cm',
 	targetValue: '',
+	currentWeight: '',
 	skillName: '',
 	notes: '',
 };
 
 export default function Goals() {
-	const { BASE_URL, getToken } = useContext(AuthContext);
+	const { BASE_URL, user, setUser } = useContext(AuthContext);
+	const getToken = useCallback(() => localStorage.getItem('token'), []);
 	const { mainColor } = useContext(GlobalContext);
 	const goalsStyles = useMemo(() => createGoalsStyles(mainColor), [mainColor]);
 	const [goals, setGoals] = useState([]);
@@ -37,6 +39,26 @@ export default function Goals() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [newGoalPopUpState, setNewGoalPopUpState] = useState(false);
 	const [editState, setEditState] = useState(false);
+	const [filter, setFilter] = useState('all');
+	const hasWeightGoal = goals.some((goal) => goal.goalType === 'weight');
+	const filteredGoals = goals.filter((goal) => {
+		if (filter === 'near') return isNearGoal(goal);
+		if (filter === 'all') return true;
+		return getGoalStatus(goal) === filter;
+	});
+
+	const saveProfileWeight = async (value) => {
+		const weight = Number(String(value).trim().replace(',', '.'));
+		if (!Number.isFinite(weight) || weight <= 0) throw new Error('Enter a valid current weight.');
+		const response = await fetch(`${BASE_URL}/api/auth/profile`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken?.()}` },
+			body: JSON.stringify({ weight }),
+		});
+		const data = await response.json();
+		if (!response.ok) throw new Error(data.message || 'Failed to update current weight');
+		return data.user;
+	};
 	const loadGoals = useCallback(async () => {
 		setIsLoading(true);
 		setError('');
@@ -139,6 +161,18 @@ export default function Goals() {
 			}
 		}
 
+		if (goalType === 'weight') {
+			if (hasWeightGoal) {
+				setError('You already have a body weight goal.');
+				return;
+			}
+			if (!Number.isFinite(Number(formState.currentWeight)) || Number(formState.currentWeight) <= 0 ||
+				!Number.isFinite(Number(formState.targetValue)) || Number(formState.targetValue) <= 0) {
+				setError('Enter valid current and target weights.');
+				return;
+			}
+		}
+
 		if (goalType === 'skill') {
 			if (!String(formState.skillName).trim()) {
 				setError('Skill or trick name is required.');
@@ -161,7 +195,9 @@ export default function Goals() {
 			payload.targetSets = 1;
 		} else if (goalType === 'body') {
 			payload.bodyPart = formState.bodyPart;
-			payload.measurementUnit = formState.measurementUnit;
+			payload.measurementUnit = 'cm';
+			payload.targetValue = Number(formState.targetValue);
+		} else if (goalType === 'weight') {
 			payload.targetValue = Number(formState.targetValue);
 		} else {
 			payload.skillName = formState.skillName;
@@ -170,7 +206,11 @@ export default function Goals() {
 		setIsSubmitting(true);
 		setError('');
 
+		let updatedProfile;
 		try {
+			if (goalType === 'weight' && Number(formState.currentWeight) !== Number(user?.user?.weight)) {
+				updatedProfile = await saveProfileWeight(formState.currentWeight);
+			}
 			const token = getToken?.();
 			const response = await fetch(`${BASE_URL}/api/goals`, {
 				method: 'POST',
@@ -191,8 +231,9 @@ export default function Goals() {
 			setFormState(initialFormState);
 			setNewGoalPopUpState(false);
 		} catch (err) {
-			setError(err.message || 'Failed to create goal');
+			setError(`${err.message || 'Failed to create goal'}${updatedProfile ? ' Your profile weight was updated.' : ''}`);
 		} finally {
+			if (updatedProfile) setUser((previous) => ({ ...previous, user: { ...previous.user, ...updatedProfile } }));
 			setIsSubmitting(false);
 		}
 	};
@@ -244,40 +285,63 @@ export default function Goals() {
 		}
 	};
 
+	const handleUpdateWeight = async (value) => {
+		try {
+			setError('');
+			const updatedProfile = await saveProfileWeight(value);
+			setUser((previous) => ({ ...previous, user: { ...previous.user, ...updatedProfile } }));
+			await loadGoals();
+		} catch (err) {
+			setError(err.message || 'Failed to update current weight');
+			throw err;
+		}
+	};
+
 	return (
 		<>
 			<div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
 				<Header />
 				<main style={goalsStyles.page}>
 					<section style={goalsStyles.section}>
-						{/* Page Header */}
-						<div style={{ ...goalsStyles.pageHeader }}>
-							<h2>Achivments</h2>
-
+						<div style={goalsStyles.pageHeader}>
+							<div>
+								<h1 style={goalsStyles.pageTitle}>My Goals</h1>
+								<p style={goalsStyles.pageSubtitle}>
+									{isLoading ? 'Loading goals...' : `${goals.length} ${goals.length === 1 ? 'goal' : 'goals'}`}
+								</p>
+							</div>
+							<div style={goalsStyles.pageHeaderActions}>
+								{!isLoading && goals.length > 0 && (
+									<button type="button" style={goalsStyles.editButton} aria-pressed={editState} onClick={() => setEditState((current) => !current)}>
+										<FaPen aria-hidden="true" /> {editState ? 'Done editing' : 'Edit goals'}
+									</button>
+								)}
+								<button type="button" style={goalsStyles.addButton} onClick={() => {
+									setError('');
+									setFormState({ ...initialFormState, currentWeight: user?.user?.weight?.toString() || '' });
+									setNewGoalPopUpState(true);
+								}}>+ New Goal</button>
+							</div>
 						</div>
-						{/* Goal Progress */}
 						<GoalProgress goals={goals} />
-
-						<h3 style={{ ...goalsStyles.goalProgressTitle, marginTop: toRem(15) }}>My Goals</h3>
-
-						{/* Goals List */}
+						<div style={goalsStyles.filterRow} role="group" aria-label="Filter goals">
+							{[['all', 'All'], ['in-progress', 'In Progress'], ['near', 'Near Goal'], ['completed', 'Completed']].map(([value, label]) => (
+								<button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+									title={value === 'near' ? 'Within 5 kg of the target' : undefined}
+									style={{ ...goalsStyles.filterButton, ...(filter === value ? goalsStyles.filterButtonActive : {}) }}>
+									{label}
+								</button>
+							))}
+						</div>
+						{error && !newGoalPopUpState && <p role="alert" style={goalsStyles.errorText}>{error}</p>}
 						<GoalsList
-							goals={goals}
+							goals={filteredGoals}
 							isLoading={isLoading}
 							onDelete={handleDelete}
 							onUpdateGoal={handleUpdateGoal}
+							onUpdateWeight={handleUpdateWeight}
 							editState={editState}
-						/>
-						<button
-							type="button"
-							style={goalsStyles.addButton}
-							onClick={() => setNewGoalPopUpState(true)}
-						>
-							+	Add New Goal
-						</button>
-						<EditButton
-							editState={editState}
-							setEditState={setEditState}
+							isFiltered={filter !== 'all'}
 						/>
 					</section>
 					<Popup isOpen={newGoalPopUpState} onClose={() => setNewGoalPopUpState(false)}>
@@ -287,6 +351,7 @@ export default function Goals() {
 							libraryExercises={libraryExercises}
 							libraryLoading={libraryLoading}
 							libraryError={libraryError}
+							hasWeightGoal={hasWeightGoal}
 							error={error}
 							isSubmitting={isSubmitting}
 							onInputChange={handleInputChange}

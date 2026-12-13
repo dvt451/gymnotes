@@ -121,10 +121,10 @@ export default function PrevWeights({
 									flex: '1.75rem 0 0',
 									backgroundColor: 'color-mix(in srgb, var(--blueLight) 19%, transparent)',
 								}}>
-									<BiMessageDetail style={{ fontSize: toRem(15) }} />
+									<BiMessageDetail style={{ fontSize: toRem(18) }} />
 								</span>
 								<div>
-									<p style={{ ...styles.exerciseCommentTitle, fontSize: toRem(11) }}>Previous note</p>
+									<p style={{ ...styles.exerciseCommentTitle, fontSize: toRem(14) }}>Previous note</p>
 									<span style={styles.exercisePreviousCommentText}>{normalizedComment}</span>
 								</div>
 							</div>

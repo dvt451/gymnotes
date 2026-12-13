@@ -9,11 +9,24 @@ export const parseNumber = (value, fallback = 0) => {
 
 export const parseGoalType = (value) => {
 	const goalType = normalizeString(value).toLowerCase();
-	return goalType === 'body' || goalType === 'skill' ? goalType : 'exercise';
+	return ['body', 'skill', 'weight'].includes(goalType) ? goalType : 'exercise';
 };
 
 export const buildGoalProgress = (goal, entries = []) => {
 	const goalType = parseGoalType(goal.goalType);
+
+	if (goalType === 'weight') {
+		const targetValue = parseNumber(goal.targetValue, 0);
+		const startingValue = parseNumber(goal.startingValue, 0);
+		const currentValue = parseNumber(goal.currentValue, 0);
+		const distance = Math.abs(targetValue - startingValue);
+		const isAchieved = targetValue > 0 && currentValue > 0 && startingValue > 0 &&
+			(startingValue <= targetValue ? currentValue >= targetValue : currentValue <= targetValue);
+		const progressPercent = isAchieved ? 100 : distance > 0 && currentValue > 0
+			? Math.max(0, Math.min(100, Math.round(((distance - Math.abs(targetValue - currentValue)) / distance) * 100)))
+			: 0;
+		return { goalType, targetValue, startingValue, currentValue, progressPercent, isAchieved };
+	}
 
 	if (goalType === 'body') {
 		const targetValue = parseNumber(goal.targetValue, 0);

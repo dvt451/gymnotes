@@ -1,5 +1,6 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { FaRedoAlt } from 'react-icons/fa';
+import { FiChevronDown, FiSliders } from 'react-icons/fi';
 import { GlobalContext } from '../../../context/GlobalContext';
 
 const accentPresets = [
@@ -73,23 +74,23 @@ const colorSchemes = [
 		},
 	},
 	{
-		name: 'Forest',
+		name: 'Vice Sunset',
 		mode: 'dark',
 		colors: {
-			mainColor: '#a3e635',
-			blueLight: '#5eead4',
-			orange: '#fbbf24',
-			backgroundColor: '#101c17',
-			labelColor: '#17271f',
-			exerciseItemColor: '#14241b',
-			cardColor: '#13231b',
-			raisedColor: '#17271f',
-			controlColor: '#1e3026',
-			borderColor: '#2d4335',
-			textColor: '#eff8f0',
-			mutedTextColor: '#a9bdaf',
-			navigationColor: '#0c1712',
-			navigationTextColor: '#eff8f0',
+			mainColor: '#ff70b8',
+			blueLight: '#5edff6',
+			orange: '#ffae67',
+			backgroundColor: '#171020',
+			labelColor: '#301e39',
+			exerciseItemColor: '#281a31',
+			cardColor: '#24172d',
+			raisedColor: '#301e39',
+			controlColor: '#3b2845',
+			borderColor: '#5b3e64',
+			textColor: '#fff2f8',
+			mutedTextColor: '#d1bbd3',
+			navigationColor: '#201329',
+			navigationTextColor: '#fff2f8',
 		},
 	},
 	{
@@ -207,6 +208,7 @@ const colorOptions = [
 ];
 
 export default function ProfileMainColorSelector() {
+	const [showColorSettings, setShowColorSettings] = useState(false);
 	const {
 		mainColor,
 		blueLight,
@@ -250,7 +252,7 @@ export default function ProfileMainColorSelector() {
 			<section className="profile-color-schemes" aria-labelledby="profile-color-schemes-title">
 				<div className="profile-color-schemes-heading">
 					<h3 id="profile-color-schemes-title">Color packs</h3>
-					<p>Choose a preset, then fine-tune individual colors below.</p>
+					<p>Choose a preset or customize individual colors.</p>
 				</div>
 				<div className="profile-scheme-groups">
 					{colorSchemeGroups.map((group) => (
@@ -310,36 +312,53 @@ export default function ProfileMainColorSelector() {
 					))}
 				</div>
 			</section>
-			<div className="profile-color-grid">
-				{colorOptions.map(({ key, label, presets }) => (
-					<div className="profile-color-option" key={key}>
-						<div className="profile-color-option-header">
-							<span className="profile-color-label">{label}</span>
-							<input
-								className="profile-color-input"
-								type="color"
-								value={selectedColors[key]}
-								onChange={(event) => updateAppColor(key, event.target.value)}
-								aria-label={`Choose a custom ${label.toLowerCase()}`}
-								title={`Choose a custom ${label.toLowerCase()}`}
-							/>
-						</div>
-						<div className="profile-color-palette" role="group" aria-label={`${label} presets`}>
-							{presets.map(({ name, value }) => (
-								<button
-									className={`profile-color-preset${selectedColors[key]?.toLowerCase() === value ? ' is-selected' : ''}`}
-									key={value}
-									type="button"
-									style={{ '--preset-color': value }}
-									onClick={() => updateAppColor(key, value)}
-									aria-label={`${name} ${label.toLowerCase()}`}
-									aria-pressed={selectedColors[key]?.toLowerCase() === value}
-									title={name}
+			<button
+				type="button"
+				className="profile-color-settings-toggle"
+				aria-expanded={showColorSettings}
+				aria-controls="profile-individual-colors"
+				onClick={() => setShowColorSettings((current) => !current)}
+			>
+				<FiSliders aria-hidden="true" />
+				<span>More color settings</span>
+				<FiChevronDown className="profile-color-settings-chevron" aria-hidden="true" />
+			</button>
+			<div id="profile-individual-colors" hidden={!showColorSettings}>
+				<div className="profile-color-settings-heading">
+					<h3>Individual colors</h3>
+					<p>Choose a preset or pick a custom color for each element.</p>
+				</div>
+				<div className="profile-color-grid">
+					{colorOptions.map(({ key, label, presets }) => (
+						<div className="profile-color-option" key={key}>
+							<div className="profile-color-option-header">
+								<span className="profile-color-label">{label}</span>
+								<input
+									className="profile-color-input"
+									type="color"
+									value={selectedColors[key]}
+									onChange={(event) => updateAppColor(key, event.target.value)}
+									aria-label={`Choose a custom ${label.toLowerCase()}`}
+									title={`Choose a custom ${label.toLowerCase()}`}
 								/>
-							))}
+							</div>
+							<div className="profile-color-palette" role="group" aria-label={`${label} presets`}>
+								{presets.map(({ name, value }) => (
+									<button
+										className={`profile-color-preset${selectedColors[key]?.toLowerCase() === value ? ' is-selected' : ''}`}
+										key={`${name}-${value}`}
+										type="button"
+										style={{ '--preset-color': value }}
+										onClick={() => updateAppColor(key, value)}
+										aria-label={`${name} ${label.toLowerCase()}`}
+										aria-pressed={selectedColors[key]?.toLowerCase() === value}
+										title={name}
+									/>
+								))}
+							</div>
 						</div>
-					</div>
-				))}
+					))}
+				</div>
 			</div>
 			<button
 				type="button"

@@ -19,7 +19,7 @@ export const formatDate = (value) => {
 	const [year, month, day] = dateString.split('-').map(Number);
 	if (!year || !month || !day) return 'No data';
 
-	return new Date(year, month - 1, day).toLocaleDateString();
+	return `${`${day}`.padStart(2, '0')}.${`${month}`.padStart(2, '0')}.${year}`;
 };
 
 export const getValueStyle = (styles, value) => {

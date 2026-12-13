@@ -116,10 +116,10 @@ export default function CreateExerciseButton({
 					<h3 style={popupStyle.title}>Library</h3>
 					<div style={popupStyle.libraryList}>
 						{existingExercises.length === 0 && (
-							<span style={{ color: colors.mutedText, fontSize: '14px' }}>Empty</span>
+							<span style={{ color: colors.mutedText, fontSize: '17px' }}>Empty</span>
 						)}
 						{existingExercises.length > 0 && filteredExercises.length === 0 && (
-							<span style={{ color: colors.mutedText, fontSize: '14px' }}>No matches found</span>
+							<span style={{ color: colors.mutedText, fontSize: '17px' }}>No matches found</span>
 						)}
 						{filteredExercises.map((item) => (
 							<button

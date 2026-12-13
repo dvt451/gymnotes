@@ -1,224 +1,132 @@
+import React, { useState } from 'react';
+import {
+	BsArrowCounterclockwise,
+	BsCalendar3,
+	BsChevronDown,
+	BsChevronUp,
+} from 'react-icons/bs';
 
-import React from 'react';
-import { BsCalendar3, BsArrowRight, BsArrowCounterclockwise } from 'react-icons/bs';
+const formatCompactDate = (value) => {
+	if (!value) return 'No data';
+	const [year, month, day] = String(value).slice(0, 10).split('-');
+	if (!year || !month || !day) return 'No data';
+	return `${day}.${month}.${year}`;
+};
+
+const parseUtcDate = (value) => {
+	if (!value) return Number.NaN;
+	const [year, month, day] = String(value).slice(0, 10).split('-').map(Number);
+	if (!year || !month || !day) return Number.NaN;
+	return Date.UTC(year, month - 1, day);
+};
 
 export default function ProgressDateRangeSection({
-    appliedEndDate,
-    appliedStartDate,
-    commonStyle,
-    firstCountedDate,
-    lastCountedDate,
-    onApplyRange,
-    onOpenDatePicker,
-    onResetRange,
-    pickerError,
-    progressStyles,
-    selectedEndDate,
-    selectedStartDate,
+	appliedEndDate,
+	appliedStartDate,
+	firstCountedDate,
+	lastCountedDate,
+	onApplyRange,
+	onOpenDatePicker,
+	onResetRange,
+	onSelectQuickRange,
+	pickerError,
+	progressStyles,
+	selectedEndDate,
+	selectedStartDate,
 }) {
-    const startDate = selectedStartDate || appliedStartDate || firstCountedDate;
-    const endDate = selectedEndDate || appliedEndDate || lastCountedDate;
+	const [isExpanded, setIsExpanded] = useState(true);
+	const startDate = selectedStartDate || appliedStartDate || firstCountedDate;
+	const endDate = selectedEndDate || appliedEndDate || lastCountedDate;
+	const rangeStart = parseUtcDate(startDate);
+	const rangeEnd = parseUtcDate(endDate);
+	const rangeDays = Number.isFinite(rangeStart) && Number.isFinite(rangeEnd)
+		? Math.round((rangeEnd - rangeStart) / 86400000) + 1
+		: null;
 
-    const dateFieldStyle = {
-        flex: '1 1 180px',
-        minWidth: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '7px',
-    };
+	const renderDateField = (label, value, mode) => (
+		<div style={progressStyles.dateRangeField}>
+			<span style={progressStyles.dateRangeFieldLabel}>{label}</span>
+			<button
+				type="button"
+				style={progressStyles.dateRangeDateButton}
+				onClick={() => onOpenDatePicker(mode)}
+				aria-label={`Select ${label.toLowerCase()}`}
+			>
+				<span>{formatCompactDate(value)}</span>
+				<BsCalendar3 aria-hidden="true" />
+			</button>
+		</div>
+	);
 
-    const dateButtonStyle = {
-        width: '100%',
-        minWidth: 0,
-        padding: '12px 14px',
-        borderRadius: '10px',
-        border: '1px solid var(--app-border-color, rgba(255,255,255,0.10))',
-        backgroundColor: 'var(--app-control-color, rgba(255,255,255,0.04))',
-        color: 'var(--app-text-color, #fff)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '10px',
-        fontSize: '15px',
-        fontWeight: 600,
-        cursor: 'pointer',
-        textAlign: 'left',
-        boxSizing: 'border-box',
-        transition: 'border-color 0.2s ease',
-    };
-
-    const mutedLabelStyle = {
-        fontSize: '12px',
-        fontWeight: 600,
-        letterSpacing: '0.07em',
-        opacity: 0.6,
-    };
-
-    return (
-        <div style={{
-            ...progressStyles.card,
-            marginBottom: '18px',
-            padding: '16px 18px',
-            gap: '14px',
-        }}>
-            {/* Header */}
-            <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '10px',
-                flexWrap: 'wrap',
-            }}>
-                <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '9px',
-                }}>
-                    <BsCalendar3
-                        size={17}
-                        style={{ opacity: 0.75 }}
-                    />
-
-                    <h2 style={{
-                        ...commonStyle.title,
-                        margin: 0,
-                        fontSize: '18px',
-                        fontWeight: 700,
-                    }}>
-                        Statistics period
-                    </h2>
-                </div>
-
-                <span style={{
-                    fontSize: '12px',
-                    opacity: 0.55,
-                }}>
-                    Select date range
-                </span>
-            </div>
-
-            {/* Date fields and actions */}
-            <div style={{
-                display: 'flex',
-                alignItems: 'flex-end',
-                gap: '12px',
-                flexWrap: 'wrap',
-            }}>
-                {/* Start date */}
-                <div style={dateFieldStyle}>
-                    <span style={mutedLabelStyle}>
-                        FROM DATE
-                    </span>
-
-                    <button
-                        type="button"
-                        style={dateButtonStyle}
-                        onClick={() => onOpenDatePicker('start')}
-                        aria-label="Select start date"
-                    >
-                        <span style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                        }}>
-                            {startDate || 'No data'}
-                        </span>
-
-                        <BsCalendar3
-                            size={17}
-                            style={{ flexShrink: 0, opacity: 0.75 }}
-                        />
-                    </button>
-                </div>
-
-                {/* Range separator */}
-                <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: '42px',
-                    opacity: 0.4,
-                }}>
-                    <BsArrowRight size={17} />
-                </div>
-
-                {/* End date */}
-                <div style={dateFieldStyle}>
-                    <span style={mutedLabelStyle}>
-                        TO DATE
-                    </span>
-
-                    <button
-                        type="button"
-                        style={dateButtonStyle}
-                        onClick={() => onOpenDatePicker('end')}
-                        aria-label="Select end date"
-                    >
-                        <span style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                        }}>
-                            {endDate || 'No data'}
-                        </span>
-
-                        <BsCalendar3
-                            size={17}
-                            style={{ flexShrink: 0, opacity: 0.75 }}
-                        />
-                    </button>
-                </div>
-
-                {/* Actions */}
-                <div style={{
-                    display: 'flex',
-                    gap: '8px',
-                    alignItems: 'center',
-                }}>
-                    <button
-                        type="button"
-                        style={{
-                            ...commonStyle.popupCreateButton,
-                            padding: '11px 20px',
-                            fontSize: '14px',
-                            borderRadius: '10px',
-                            whiteSpace: 'nowrap',
-                        }}
-                        onClick={onApplyRange}
-                    >
-                        Apply
-                    </button>
-
-                    <button
-                        type="button"
-                        style={{
-                            ...commonStyle.popupCancelButton,
-                            padding: '11px 13px',
-                            fontSize: '14px',
-                            borderRadius: '10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
-                        onClick={onResetRange}
-                        aria-label="Reset date range"
-                        title="Reset"
-                    >
-                        <BsArrowCounterclockwise size={17} />
-                    </button>
-                </div>
-            </div>
-
-            {/* Validation error */}
-            {pickerError && (
-                <div style={{
-                    color: '#d32f2f',
-                    fontSize: '13px',
-                    marginTop: '2px',
-                }}>
-                    {pickerError}
-                </div>
-            )}
-        </div>
-    );
+	return (
+		<section style={progressStyles.dateRangeCard} aria-label="Statistics period">
+			<div style={progressStyles.dateRangeHeader}>
+				<span style={progressStyles.dateRangeIcon} aria-hidden="true">
+					<BsCalendar3 />
+				</span>
+				<div style={progressStyles.dateRangeSummary}>
+					<span style={progressStyles.dateRangeEyebrow}>Statistics period</span>
+					<strong style={progressStyles.dateRangeSummaryValue}>
+						{formatCompactDate(startDate)} – {formatCompactDate(endDate)}
+					</strong>
+				</div>
+				<div style={progressStyles.quickRangeButtons} role="group" aria-label="Quick date ranges">
+					{[9, 30].map((dayCount) => (
+						<button
+							key={dayCount}
+							type="button"
+							aria-pressed={rangeDays === dayCount}
+							onClick={() => onSelectQuickRange(dayCount)}
+							style={{
+								...progressStyles.quickRangeButton,
+								...(rangeDays === dayCount ? progressStyles.quickRangeButtonActive : {}),
+							}}
+						>
+							{dayCount}D
+						</button>
+					))}
+				</div>
+				<button
+					type="button"
+					style={progressStyles.dateRangeToggle}
+					onClick={() => setIsExpanded((current) => !current)}
+					aria-expanded={isExpanded}
+					aria-label={isExpanded ? 'Collapse date range controls' : 'Expand date range controls'}
+				>
+					{isExpanded ? <BsChevronUp aria-hidden="true" /> : <BsChevronDown aria-hidden="true" />}
+				</button>
+			</div>
+			{isExpanded && (
+				<div style={progressStyles.dateRangeEditor}>
+					<div style={progressStyles.dateRangeFields}>
+						{renderDateField('From date', startDate, 'start')}
+						{renderDateField('To date', endDate, 'end')}
+					</div>
+					<div style={progressStyles.dateRangeActions}>
+						<button
+							type="button"
+							style={progressStyles.dateRangeApply}
+							onClick={onApplyRange}
+						>
+							Apply
+						</button>
+						<button
+							type="button"
+							style={progressStyles.dateRangeReset}
+							onClick={onResetRange}
+							aria-label="Reset date range"
+							title="Reset date range"
+						>
+							<BsArrowCounterclockwise aria-hidden="true" />
+						</button>
+					</div>
+					{pickerError && (
+						<p role="alert" style={progressStyles.dateRangeError}>
+							{pickerError}
+						</p>
+					)}
+				</div>
+			)}
+		</section>
+	);
 }

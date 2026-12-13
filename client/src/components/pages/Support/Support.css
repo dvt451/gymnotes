@@ -31,7 +31,7 @@
 .support-eyebrow {
 	margin: 0 0 4px;
 	color: var(--support-accent);
-	font-size: 0.75rem;
+	font-size: 0.9375rem;
 	font-weight: 700;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
@@ -98,7 +98,7 @@
 	justify-content: space-between;
 	gap: 4px 12px;
 	color: var(--app-text-color, #d7deea);
-	font-size: 0.78rem;
+	font-size: 0.9675rem;
 }
 
 .support-message-meta time {
@@ -156,7 +156,7 @@
 	justify-content: space-between;
 	gap: 12px;
 	color: var(--app-muted-text-color, #9aa5b7);
-	font-size: 0.82rem;
+	font-size: 1.0075rem;
 }
 
 @media (max-width: 560px) {

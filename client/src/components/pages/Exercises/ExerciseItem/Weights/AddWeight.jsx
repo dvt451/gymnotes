@@ -119,7 +119,7 @@ export default function AddWeight({ setExercises, itemID, trainingId, date, BASE
 							padding: '8px 12px',
 							borderRadius: '8px',
 							border: `1px solid ${mainColor}`,
-							fontSize: '14px',
+							fontSize: '17px',
 							width: '100px',
 							color: colors.text,
 						}}

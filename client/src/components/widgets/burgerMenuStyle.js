@@ -81,7 +81,7 @@ export const style = {
 		gap: toRem(2),
 	},
 	navigationEyebrow: {
-		fontSize: toRem(9),
+		fontSize: toRem(12),
 		fontWeight: 800,
 		letterSpacing: '0.12em',
 	},
@@ -93,7 +93,7 @@ export const style = {
 	navigationSectionLabel: {
 		margin: `${toRem(2)} 0`,
 		color: 'var(--app-muted-text-color, #aeb8c7)',
-		fontSize: toRem(10),
+		fontSize: toRem(13),
 		fontWeight: 700,
 		letterSpacing: '0.08em',
 	},
@@ -141,14 +141,14 @@ export const style = {
 		minWidth: 0,
 	},
 	navigationLabel: {
-		fontSize: toRem(13),
+		fontSize: toRem(16),
 		fontWeight: 700,
 		lineHeight: 1.2,
 	},
 	navigationDescription: {
 		overflow: 'hidden',
 		color: 'var(--app-muted-text-color, #aeb8c7)',
-		fontSize: toRem(9),
+		fontSize: toRem(12),
 		lineHeight: 1.2,
 		textOverflow: 'ellipsis',
 		whiteSpace: 'nowrap',

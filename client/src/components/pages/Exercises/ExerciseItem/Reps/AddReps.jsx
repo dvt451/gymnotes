@@ -121,7 +121,7 @@ export default function AddReps({
 							padding: '6px 10px',
 							borderRadius: '8px',
 							border: `1px solid ${mainColor}`,
-							fontSize: '14px',
+							fontSize: '17px',
 							width: '70px',
 							textAlign: 'center',
 							backgroundColor: 'var(--app-card-color, #ffffff)',
@@ -153,7 +153,7 @@ export default function AddReps({
 							border: 'none',
 							borderRadius: '8px',
 							cursor: 'pointer',
-							fontSize: '14px',
+							fontSize: '17px',
 						}}
 						disabled={addIsSubmitting}
 					>

@@ -24,7 +24,7 @@
 
 .helperText {
 	color: #B0B0B0;
-	font-size: 14px;
+	font-size: 17px;
 	line-height: 1.5;
 	text-align: center;
 	margin: -10px 0 24px;
@@ -86,7 +86,7 @@
 	border: none;
 	color: #4CAF50;
 	cursor: pointer;
-	font-size: 14px;
+	font-size: 17px;
 	padding: 0;
 	text-decoration: underline;
 }
@@ -135,7 +135,7 @@
 }
 
 .messageText {
-	font-size: 14px;
+	font-size: 17px;
 	font-weight: 500;
 }
 
@@ -162,7 +162,7 @@
 .dividerText {
 	color: #666666;
 	padding: 0 15px;
-	font-size: 14px;
+	font-size: 17px;
 }
 
 .googleContainer {

@@ -16,7 +16,7 @@ function DeleteConfirmationModal({ isOpen, trainingName, isLoading, onConfirm, o
 		<Popup isOpen={isOpen} onClose={onCancel}>
 			<h3 style={popupStyle.title}>Confirm Deletion</h3>
 			<p style={{ color: colors.text }}>Delete training "{trainingName}"?</p>
-			<p style={{ color: colors.red, fontSize: '14px' }}>
+			<p style={{ color: colors.red, fontSize: '17px' }}>
 				This action cannot be undone.
 			</p>
 

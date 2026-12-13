@@ -1,5 +1,6 @@
 ﻿import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { NUTRITION_ICON_KEYS } from '../utils/nutrition.js';
 
 const nutritionSchema = new mongoose.Schema(
 	{
@@ -25,7 +26,7 @@ const nutritionGoalSchema = new mongoose.Schema(
 const customNutritionSchema = new mongoose.Schema(
 	{
 		name: { type: String, required: true, trim: true, maxlength: 30 },
-		icon: { type: String, default: 'activity', enum: ['activity', 'droplet', 'coffee', 'heart', 'sun', 'zap'] },
+		icon: { type: String, default: 'activity', enum: NUTRITION_ICON_KEYS },
 		goal: { type: Number, default: 1, min: 0, max: 999 },
 		count: { type: Number, default: 0, min: 0 },
 	},

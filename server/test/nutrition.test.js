@@ -31,6 +31,19 @@ test('nutrition icon keys are restricted to the supported set', () => {
 	assert.equal(isValidNutritionIcon('not-an-icon'), false);
 });
 
+test('built-in nutrition icons are accepted for custom nutrition items', () => {
+	for (const icon of ['water', 'meal', 'protein', 'vitamin']) {
+		assert.equal(isValidNutritionIcon(icon), true);
+		const user = new User({
+			name: 'Test User',
+			email: 'nutrition-icon-test@example.com',
+			customNutritions: [{ name: 'Custom', icon }],
+		});
+		assert.equal(user.validateSync(), undefined);
+		assert.equal(user.customNutritions[0].icon, icon);
+	}
+});
+
 test('users receive default nutrition targets and custom nutrition defaults', () => {
 	const user = new User({
 		name: 'Test User',

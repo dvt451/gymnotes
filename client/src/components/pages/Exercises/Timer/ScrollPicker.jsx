@@ -81,7 +81,7 @@ export default function ScrollPicker({ value, onChange, min, max, label }) {
 		}}>
 			<label style={{
 				color: localColors.textMuted,
-				fontSize: '0.55rem',
+				fontSize: '0.7375rem',
 				textTransform: 'uppercase',
 				letterSpacing: '0.5px',
 				marginBottom: '4px',
