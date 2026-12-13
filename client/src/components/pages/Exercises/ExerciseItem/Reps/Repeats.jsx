@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
+import React, { useCallback, useContext, useState, useRef, useEffect } from 'react';
 import { createExercisesStyles } from '../../ExersicesStyles';
 import { colors, toRem } from '../../../../../styles/commonStyle';
 import { getToken } from '../../../../utils/getToken';
@@ -47,20 +47,6 @@ export default function Repeats({
 		};
 	}, [showAddInput, handleCancelAdd]);
 
-	// Закрываем редактирование при клике вне его области
-	useEffect(() => {
-		const handleClickOutside = (event) => {
-			if (editingSetIndex !== null && editInputRefs.current[editingSetIndex] && !editInputRefs.current[editingSetIndex].contains(event.target)) {
-				handleSaveSet(editingSetIndex);
-			}
-		};
-
-		document.addEventListener('mousedown', handleClickOutside);
-		return () => {
-			document.removeEventListener('mousedown', handleClickOutside);
-		};
-	}, [editingSetIndex, editingRepsValue]);
-
 	const getRepsValue = (setValue) => {
 		if (setValue && typeof setValue === 'object') {
 			const repsValue = Number(setValue.reps);
@@ -86,73 +72,7 @@ export default function Repeats({
 		setEditingRepsValue('');
 	};
 
-	const handleSaveSet = async (index) => {
-		if (!editingRepsValue.trim()) return;
-
-		const reps = parseInt(editingRepsValue, 10);
-
-		if (reps === 0) {
-			await handleDeleteSet(index);
-			return;
-		}
-
-		if (isNaN(reps) || reps < 0) {
-			alert('Введите корректное число повторений');
-			return;
-		}
-
-		setIsSubmitting(true);
-		let previousExercises;
-
-		setExercises(prevExercises => {
-			previousExercises = prevExercises;
-			return prevExercises.map(ex => {
-				if (ex._id !== exercise._id) return ex;
-				return {
-					...ex,
-					weights: ex.weights.map(wt => {
-						if (wt._id !== weight._id) return wt;
-						return {
-							...wt,
-							sets: wt.sets.map((s, idx) => idx === index
-								? ((s && typeof s === 'object') ? { ...s, reps } : reps)
-								: s),
-						};
-					}),
-				};
-			});
-		});
-		setEditingSetIndex(null);
-		setEditingRepsValue('');
-
-		try {
-			const token = await getToken();
-			const url = `${BASE_URL}/api/trainings/${trainingId}/dates/${date}/exercises/${exercise._id}/weights/${weight._id}/sets/${index}`;
-
-			const res = await fetch(url, {
-				method: 'PUT',
-				headers: {
-					'Content-Type': 'application/json',
-					Authorization: `Bearer ${token}`,
-				},
-				body: JSON.stringify({ reps }),
-			});
-
-			if (!res.ok) {
-				const data = await res.json();
-				throw new Error(data.message || `Ошибка ${res.status}: не удалось изменить подход`);
-			}
-
-		} catch (err) {
-			setExercises(previousExercises);
-			console.error('Ошибка при изменении подхода:', err);
-			alert(`Ошибка: ${err.message}`);
-		} finally {
-			setIsSubmitting(false);
-		}
-	};
-
-	const handleDeleteSet = async (index) => {
+	const handleDeleteSet = useCallback(async (index) => {
 		if (index === undefined) return;
 		setIsSubmitting(true);
 
@@ -194,14 +114,96 @@ export default function Repeats({
 
 			setEditingSetIndex(null);
 			setEditingRepsValue('');
-
 		} catch (err) {
 			console.error('Ошибка при удалении подхода:', err);
 			alert(`Ошибка: ${err.message}`);
 		} finally {
 			setIsSubmitting(false);
 		}
-	};
+	}, [BASE_URL, date, exercise._id, setEditingRepsValue, setEditingSetIndex, setExercises, setIsSubmitting, trainingId, weight._id]);
+
+	const handleSaveSet = useCallback(async (index) => {
+		if (!editingRepsValue.trim()) return;
+
+		const reps = parseInt(editingRepsValue, 10);
+
+		if (reps === 0) {
+			await handleDeleteSet(index);
+			return;
+		}
+
+		if (isNaN(reps) || reps < 0) {
+			alert('Введите корректное число повторений');
+			return;
+		}
+
+		setIsSubmitting(true);
+		let previousExercises;
+
+		setExercises(prevExercises => {
+			previousExercises = prevExercises;
+			return prevExercises.map(ex => {
+				if (ex._id !== exercise._id) return ex;
+				return {
+					...ex,
+					weights: ex.weights.map(wt => {
+						if (wt._id !== weight._id) return wt;
+						return {
+							...wt,
+							sets: wt.sets.map((s, idx) => idx === index
+								? ((s && typeof s === 'object') ? { ...s, reps } : reps)
+								: s),
+						}
+					}),
+				};
+			});
+		});
+		setEditingSetIndex(null);
+		setEditingRepsValue('');
+
+		try {
+			const token = await getToken();
+			const url = `${BASE_URL}/api/trainings/${trainingId}/dates/${date}/exercises/${exercise._id}/weights/${weight._id}/sets/${index}`;
+
+			const res = await fetch(url, {
+				method: 'PUT',
+				headers: {
+					'Content-Type': 'application/json',
+					Authorization: `Bearer ${token}`,
+				},
+				body: JSON.stringify({ reps }),
+			});
+
+			if (!res.ok) {
+				const data = await res.json();
+				throw new Error(data.message || `Ошибка ${res.status}: не удалось изменить подход`);
+			}
+
+		} catch (err) {
+			setExercises(previousExercises);
+			console.error('Ошибка при изменении подхода:', err);
+			alert(`Ошибка: ${err.message}`);
+		} finally {
+			setIsSubmitting(false);
+		}
+	}, [BASE_URL, date, editingRepsValue, exercise._id, handleDeleteSet, setEditingRepsValue, setEditingSetIndex, setExercises, setIsSubmitting, trainingId, weight._id]);
+
+	useEffect(() => {
+		const handleClickOutside = (event) => {
+			if (
+				editingSetIndex !== null &&
+				editInputRefs.current[editingSetIndex] &&
+				!editInputRefs.current[editingSetIndex].contains(event.target)
+			) {
+				handleSaveSet(editingSetIndex);
+			}
+		};
+
+		document.addEventListener('mousedown', handleClickOutside);
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside);
+		};
+	}, [editingSetIndex, handleSaveSet]);
 
 	const handleEditKeyPress = (e, index) => {
 		if (e.key === 'Enter') {

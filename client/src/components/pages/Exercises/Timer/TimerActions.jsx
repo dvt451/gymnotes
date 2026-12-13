@@ -4,8 +4,8 @@ import { FaPause } from "react-icons/fa";
 import { FaPlay } from "react-icons/fa";
 
 const localColors = {
-	neonGreen: '#92E33C',
-	neonYellow: '#FFCC00',
+	neonGreen: 'var(--green, #92E33C)',
+	neonYellow: 'var(--orange, #FFCC00)',
 	darkBg: '#0C0E14',
 	darkSurface: '#171c27',
 }
@@ -48,7 +48,7 @@ export default function TimerActions({
 						justifyContent: 'center',
 						gap: '8px',
 						cursor: 'pointer',
-						boxShadow: `0 4px 14px rgba(0,0,0,0.6), 0 0 0 1px ${localColors.neonGreen}11`,
+						boxShadow: `0 4px 14px rgba(0,0,0,0.6), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
 						flex: 1,
 						maxWidth: '130px',
 						letterSpacing: '0.4px',
@@ -60,7 +60,7 @@ export default function TimerActions({
 					{isFinished ? (
 						// Show RESTART button when finished
 						<button onClick={onResume} style={{
-							background: `linear-gradient(145deg, ${localColors.neonYellow}, #f5b800)`,
+							background: `linear-gradient(145deg, ${localColors.neonYellow}, color-mix(in srgb, ${localColors.neonYellow} 84%, black))`,
 							border: 'none',
 							borderRadius: '60px',
 							padding: '14px 26px',
@@ -72,7 +72,7 @@ export default function TimerActions({
 							justifyContent: 'center',
 							gap: '8px',
 							cursor: 'pointer',
-							boxShadow: `0 8px 28px ${localColors.neonYellow}44, 0 0 0 1px ${localColors.neonYellow}33`,
+							boxShadow: `0 8px 28px color-mix(in srgb, ${localColors.neonYellow} 27%, transparent), 0 0 0 1px color-mix(in srgb, ${localColors.neonYellow} 20%, transparent)`,
 							flex: 1,
 							maxWidth: '130px',
 							letterSpacing: '0.4px',
@@ -83,7 +83,7 @@ export default function TimerActions({
 					) : isRunning ? (
 						// Show PAUSE button when running
 						<button onClick={onPause} style={{
-							background: `linear-gradient(145deg, ${localColors.neonYellow}, #f5b800)`,
+							background: `linear-gradient(145deg, ${localColors.neonYellow}, color-mix(in srgb, ${localColors.neonYellow} 84%, black))`,
 							border: 'none',
 							borderRadius: '60px',
 							padding: '14px 26px',
@@ -95,7 +95,7 @@ export default function TimerActions({
 							justifyContent: 'center',
 							gap: '8px',
 							cursor: 'pointer',
-							boxShadow: `0 8px 28px ${localColors.neonYellow}44, 0 0 0 1px ${localColors.neonYellow}33`,
+							boxShadow: `0 8px 28px color-mix(in srgb, ${localColors.neonYellow} 27%, transparent), 0 0 0 1px color-mix(in srgb, ${localColors.neonYellow} 20%, transparent)`,
 							flex: 1,
 							maxWidth: '130px',
 							letterSpacing: '0.4px',
@@ -106,7 +106,7 @@ export default function TimerActions({
 					) : isPaused ? (
 						// Show RESUME button when paused
 						<button onClick={onResume} style={{
-							background: `linear-gradient(145deg, ${localColors.neonGreen}, #78c92a)`,
+							background: `linear-gradient(145deg, ${localColors.neonGreen}, color-mix(in srgb, ${localColors.neonGreen} 84%, black))`,
 							border: 'none',
 							borderRadius: '60px',
 							padding: '14px 26px',
@@ -118,7 +118,7 @@ export default function TimerActions({
 							justifyContent: 'center',
 							gap: '8px',
 							cursor: 'pointer',
-							boxShadow: `0 8px 28px ${localColors.neonGreen}44, 0 0 0 1px ${localColors.neonGreen}33`,
+							boxShadow: `0 8px 28px color-mix(in srgb, ${localColors.neonGreen} 27%, transparent), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`,
 							flex: 1,
 							maxWidth: '130px',
 							letterSpacing: '0.4px',
@@ -135,7 +135,7 @@ export default function TimerActions({
 					) : isReset ? (
 						// Show START button when reset
 						<button onClick={onResume} style={{
-							background: `linear-gradient(145deg, ${localColors.neonGreen}, #78c92a)`,
+							background: `linear-gradient(145deg, ${localColors.neonGreen}, color-mix(in srgb, ${localColors.neonGreen} 84%, black))`,
 							border: 'none',
 							borderRadius: '60px',
 							padding: '14px 26px',
@@ -147,7 +147,7 @@ export default function TimerActions({
 							justifyContent: 'center',
 							gap: '8px',
 							cursor: 'pointer',
-							boxShadow: `0 8px 28px ${localColors.neonGreen}44, 0 0 0 1px ${localColors.neonGreen}33`,
+							boxShadow: `0 8px 28px color-mix(in srgb, ${localColors.neonGreen} 27%, transparent), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`,
 							flex: 1,
 							maxWidth: '130px',
 							letterSpacing: '0.4px',
@@ -168,7 +168,7 @@ export default function TimerActions({
 						alignItems: 'center',
 						justifyContent: 'center',
 						fontSize: '1.6rem',
-						boxShadow: `0 4px 14px rgba(0,0,0,0.6), 0 0 0 1px ${localColors.neonGreen}11`,
+						boxShadow: `0 4px 14px rgba(0,0,0,0.6), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
 						color: '#d3dae8',
 						cursor: 'pointer',
 						transition: 'all 0.15s',
@@ -184,7 +184,7 @@ export default function TimerActions({
 					width: '100%',
 				}}>
 					<button onClick={onStart} style={{
-						background: `linear-gradient(145deg, ${localColors.neonGreen}, #78c92a)`,
+						background: `linear-gradient(145deg, ${localColors.neonGreen}, color-mix(in srgb, ${localColors.neonGreen} 84%, black))`,
 						border: 'none',
 						borderRadius: '60px',
 						padding: '14px 36px',
@@ -196,7 +196,7 @@ export default function TimerActions({
 						justifyContent: 'center',
 						gap: '10px',
 						cursor: 'pointer',
-						boxShadow: `0 8px 28px ${localColors.neonGreen}44, 0 0 0 1px ${localColors.neonGreen}33`,
+						boxShadow: `0 8px 28px color-mix(in srgb, ${localColors.neonGreen} 27%, transparent), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`,
 						flex: 1,
 						maxWidth: '200px',
 						letterSpacing: '0.6px',

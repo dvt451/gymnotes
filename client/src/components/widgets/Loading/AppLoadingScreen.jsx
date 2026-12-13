@@ -12,7 +12,7 @@ export default function AppLoadingScreen({
 					<img src="/MucleBrandLogo.svg" alt="LiftLog" />
 				</div>
 				<div className="app-loading-title">{title}</div>
-				<InlineSpinner size={28} thickness={3} color="#92E33C" />
+				<InlineSpinner size={28} thickness={3} color="var(--green)" />
 				<p className="app-loading-text">{text}</p>
 			</div>
 		</div>

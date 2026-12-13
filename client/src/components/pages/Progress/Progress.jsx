@@ -9,7 +9,6 @@ import OverallProgressSection from './OverallProgressSection';
 import MuscleGroupStatisticsSection from './MuscleGroupStatisticsSection';
 import ExerciseStatisticsSection from './ExerciseStatisticsSection';
 import ProgressDateRangeSection from './ProgressDateRangeSection';
-import Gradient from '../../widgets/Gradient';
 import SectionSkeleton from '../../widgets/Loading/SectionSkeleton';
 import DatePickerModal from '../DateList/DatePickerModal';
 
@@ -146,7 +145,6 @@ export default function Progress() {
 
 	return (
 		<>
-			<Gradient />
 			<div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
 				<Header />
 				<main style={progressStyles.main}>

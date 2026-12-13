@@ -37,16 +37,20 @@ export default function AdminApp() {
 
 	return (
 		<AdminWorkspace
+			adminToken={admin.token}
 			adminUser={admin.adminUser}
 			message={admin.message}
 			isRefreshingSummary={admin.isRefreshingSummary}
 			onRefresh={() => admin.refreshCurrentView(admin.token)}
 			onLogout={admin.handleLogout}
 			activeTab={admin.activeTab}
-			onTabChange={admin.setActiveTab}
 			visibleTabs={admin.visibleTabs}
 			overview={admin.overview}
+			isOverviewLoaded={admin.isOverviewLoaded}
 			canViewDashboard={admin.canViewDashboard}
+			canManageSupport={admin.canManageSupport}
+			isSendingNotification={admin.isSendingNotification}
+			onSendNotification={admin.handleSendNotification}
 			canExportBackup={admin.canExportBackup}
 			canRestoreBackup={admin.canRestoreBackup}
 			isExportingBackup={admin.isExportingBackup}
@@ -69,6 +73,8 @@ export default function AdminApp() {
 			userQuery={admin.userQuery}
 			adminSelectStyles={admin.adminSelectStyles}
 			isUsersLoading={admin.isUsersLoading}
+			hasLoadedUsers={admin.hasLoadedUsers}
+			onLoadUsers={admin.handleLoadUsers}
 			users={admin.users}
 			currentUserRole={admin.currentUserRole}
 			canManageRoles={admin.canManageRoles}
@@ -83,6 +89,7 @@ export default function AdminApp() {
 			busyActionKey={admin.busyActionKey}
 			usersPagination={admin.usersPagination}
 			selectedUserId={admin.selectedUserId}
+			supportTargetUserId={admin.supportTargetUserId}
 			selectedUserDetail={admin.selectedUserDetail}
 			isDetailLoading={admin.isDetailLoading}
 			onUserQueryChange={admin.handleUserQueryChange}
@@ -97,6 +104,8 @@ export default function AdminApp() {
 			onDeleteUser={admin.handleDeleteUser}
 			onPermanentDeleteUser={admin.handlePermanentDeleteUser}
 			onCloseDetail={() => admin.setSelectedUserId('')}
+			onStartSupportConversation={admin.handleStartSupportConversation}
+			isStartingSupportConversation={admin.isStartingSupportConversation}
 			auditQuery={admin.auditQuery}
 			canViewAuditLogs={admin.canViewAuditLogs}
 			canClearAuditLogs={admin.canClearAuditLogs}

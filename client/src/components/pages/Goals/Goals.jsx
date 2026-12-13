@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import Header from '../../widgets/Header';
 import Footer from '../../widgets/Footer';
 import { AuthContext } from '../../../context/AuthContext';
@@ -37,7 +37,7 @@ export default function Goals() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [newGoalPopUpState, setNewGoalPopUpState] = useState(false);
 	const [editState, setEditState] = useState(false);
-	const loadGoals = async () => {
+	const loadGoals = useCallback(async () => {
 		setIsLoading(true);
 		setError('');
 
@@ -60,9 +60,9 @@ export default function Goals() {
 		} finally {
 			setIsLoading(false);
 		}
-	};
+	}, [BASE_URL, getToken]);
 
-	const loadExerciseLibrary = async () => {
+	const loadExerciseLibrary = useCallback(async () => {
 		setLibraryLoading(true);
 		setLibraryError('');
 
@@ -86,12 +86,12 @@ export default function Goals() {
 		} finally {
 			setLibraryLoading(false);
 		}
-	};
+	}, [BASE_URL, getToken]);
 
 	useEffect(() => {
 		loadGoals();
 		loadExerciseLibrary();
-	}, [BASE_URL, getToken]);
+	}, [loadGoals, loadExerciseLibrary]);
 
 	const handleInputChange = (event) => {
 		const { name, value } = event.target;
@@ -246,7 +246,6 @@ export default function Goals() {
 
 	return (
 		<>
-			{/* <Gradient /> */}
 			<div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
 				<Header />
 				<main style={goalsStyles.page}>

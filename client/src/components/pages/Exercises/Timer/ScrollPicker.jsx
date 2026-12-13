@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react'
 
 // Custom colors matching the design
 const localColors = {
-	neonGreen: '#92E33C',
+	neonGreen: 'var(--green, #92E33C)',
 	darkBg: '#0C0E14',
 	textLight: '#eef3fc',
 	textMuted: '#7b849c',
@@ -10,11 +10,13 @@ const localColors = {
 
 export default function ScrollPicker({ value, onChange, min, max, label }) {
 	const [isDragging, setIsDragging] = useState(false)
-	const [startY, setStartY] = useState(0)
 	const [scrollOffset, setScrollOffset] = useState(0)
+	const [dragStartIndex, setDragStartIndex] = useState(0)
 	const containerRef = useRef(null)
+	const dragStartYRef = useRef(0)
 	const itemHeight = 44
 	const visibleItems = 3
+	const dragSensitivity = 1.5
 
 	const items = []
 	for (let i = min; i <= max; i++) {
@@ -25,57 +27,48 @@ export default function ScrollPicker({ value, onChange, min, max, label }) {
 		return items.indexOf(value)
 	}
 
-	const handleMouseDown = (e) => {
+	const handleDragStart = (clientY) => {
 		setIsDragging(true)
-		setStartY(e.clientY)
+		dragStartYRef.current = clientY
+		setDragStartIndex(Math.max(0, getSelectedIndex()))
 		setScrollOffset(0)
 	}
 
-	const handleMouseMove = (e) => {
+	const handleDragMove = (clientY) => {
 		if (!isDragging) return
-		const deltaY = e.clientY - startY
-		const newOffset = scrollOffset + deltaY
-		setScrollOffset(newOffset)
-		setStartY(e.clientY)
+		const deltaY = clientY - dragStartYRef.current
+		const selectionStep = Math.round(-deltaY / (itemHeight * dragSensitivity))
+		const newIndex = Math.max(0, Math.min(
+			items.length - 1,
+			dragStartIndex + selectionStep
+		))
+		setScrollOffset(deltaY / dragSensitivity)
 
-		const itemIndex = Math.round(-newOffset / itemHeight)
-		const newIndex = Math.max(0, Math.min(items.length - 1, getSelectedIndex() + itemIndex))
 		if (items[newIndex] !== undefined && items[newIndex] !== value) {
 			onChange(items[newIndex])
 		}
 	}
 
-	const handleMouseUp = () => {
+	const handleDragEnd = () => {
 		setIsDragging(false)
 		setScrollOffset(0)
 	}
 
+	const handleMouseDown = (e) => handleDragStart(e.clientY)
+	const handleMouseMove = (e) => handleDragMove(e.clientY)
+	const handleMouseUp = handleDragEnd
+
 	const handleTouchStart = (e) => {
-		const touch = e.touches[0]
-		setIsDragging(true)
-		setStartY(touch.clientY)
-		setScrollOffset(0)
+		handleDragStart(e.touches[0].clientY)
 	}
 
 	const handleTouchMove = (e) => {
 		if (!isDragging) return
-		const touch = e.touches[0]
-		const deltaY = touch.clientY - startY
-		const newOffset = scrollOffset + deltaY
-		setScrollOffset(newOffset)
-		setStartY(touch.clientY)
-
-		const itemIndex = Math.round(-newOffset / itemHeight)
-		const newIndex = Math.max(0, Math.min(items.length - 1, getSelectedIndex() + itemIndex))
-		if (items[newIndex] !== undefined && items[newIndex] !== value) {
-			onChange(items[newIndex])
-		}
+		e.preventDefault()
+		handleDragMove(e.touches[0].clientY)
 	}
 
-	const handleTouchEnd = () => {
-		setIsDragging(false)
-		setScrollOffset(0)
-	}
+	const handleTouchEnd = handleDragEnd
 
 	const centeredIndex = Math.round(getSelectedIndex())
 
@@ -105,9 +98,10 @@ export default function ScrollPicker({ value, onChange, min, max, label }) {
 					position: 'relative',
 					width: '100%',
 					cursor: 'pointer',
+					touchAction: 'none',
 					borderRadius: '12px',
 					background: localColors.darkBg,
-					border: `1px solid ${localColors.neonGreen}22`,
+					border: `1px solid color-mix(in srgb, ${localColors.neonGreen} 13%, transparent)`,
 				}}
 				onMouseDown={handleMouseDown}
 				onMouseMove={handleMouseMove}
@@ -124,15 +118,15 @@ export default function ScrollPicker({ value, onChange, min, max, label }) {
 					right: '0',
 					height: `${itemHeight}px`,
 					transform: 'translateY(-50%)',
-					background: `${localColors.neonGreen}11`,
-					borderTop: `1px solid ${localColors.neonGreen}33`,
-					borderBottom: `1px solid ${localColors.neonGreen}33`,
+					background: `color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
+					borderTop: `1px solid color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`,
+					borderBottom: `1px solid color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`,
 					pointerEvents: 'none',
 					borderRadius: '4px',
 				}} />
 
 				<div style={{
-					transform: `translateY(${(visibleItems - 1) * itemHeight / 2 - centeredIndex * itemHeight + (isDragging ? scrollOffset : 0)}px)`,
+					transform: `translateY(${(visibleItems - 1) * itemHeight / 2 - (isDragging ? dragStartIndex : centeredIndex) * itemHeight + (isDragging ? scrollOffset : 0)}px)`,
 					transition: isDragging ? 'none' : 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
 					willChange: 'transform',
 				}}>
@@ -148,7 +142,9 @@ export default function ScrollPicker({ value, onChange, min, max, label }) {
 								fontSize: index === centeredIndex ? '1.1rem' : '0.9rem',
 								fontWeight: index === centeredIndex ? 700 : 400,
 								transition: 'all 0.2s',
-								textShadow: index === centeredIndex ? `0 0 20px ${localColors.neonGreen}33` : 'none',
+								textShadow: index === centeredIndex
+									? `0 0 20px color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`
+									: 'none',
 							}}
 						>
 							{item.toString().padStart(2, '0')}

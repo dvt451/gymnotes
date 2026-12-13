@@ -2,14 +2,13 @@ import { colors, toRem } from '../../styles/commonStyle';
 
 export const style = {
 	burgerButton: {
-		width: '40px',
-		height: '40px',
+		width: '30px',
+		height: '30px',
 		cursor: 'pointer',
 		display: 'flex',
 		flexDirection: 'column',
 		justifyContent: 'space-around',
 		borderRadius: '4px',
-		zIndex: '1',
 	},
 	burgerButtonLine: {
 		width: '100%',
@@ -32,6 +31,7 @@ export const style = {
 		display: 'flex',
 		flexDirection: 'column',
 		gap: toRem(10),
+		overflowY: 'auto',
 		backgroundColor: colors.blueDark,
 		boxShadow: '0 0 16px rgba(0, 0, 0, 0.35)',
 	},

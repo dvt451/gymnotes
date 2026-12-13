@@ -8,12 +8,15 @@ export default function AdminUsersPanel({
 	userQuery,
 	adminSelectStyles,
 	isUsersLoading,
+	hasLoadedUsers,
+	onLoadUsers,
 	users,
 	availableRoles,
 	rolePermissions,
 	permissionDefinitions,
 	adminUser,
 	currentUserRole,
+	canManageSupport,
 	canManageRoles,
 	canSuspendUsers,
 	canRestoreUsers,
@@ -26,6 +29,8 @@ export default function AdminUsersPanel({
 	busyActionKey,
 	usersPagination,
 	selectedUserId,
+	onStartSupportConversation,
+	isStartingSupportConversation,
 	selectedUserDetail,
 	isDetailLoading,
 	onUserQueryChange,
@@ -112,7 +117,7 @@ export default function AdminUsersPanel({
 
 			{isUsersLoading ? (
 				<div className="admin-empty-state">Loading users...</div>
-			) : (
+			) : hasLoadedUsers ? (
 				<AdminUserTable
 					rows={users}
 					availableRoles={availableRoles}
@@ -137,10 +142,20 @@ export default function AdminUsersPanel({
 					onPageChange={(page) => onUserQueryChange('page', page)}
 					emptyMessage={emptyMessage}
 				/>
+			) : (
+				<div className="admin-empty-state">
+					<p>Load the user list when you need it. Results remain paginated for performance.</p>
+					<button type="button" className="admin-primary-button" onClick={onLoadUsers}>
+						Load users
+					</button>
+				</div>
 			)}
 
 			<AdminUserDetailPanel
 				selectedUserId={selectedUserId}
+				canManageSupport={canManageSupport}
+				onStartSupportConversation={onStartSupportConversation}
+				isStartingSupportConversation={isStartingSupportConversation}
 				selectedUserDetail={selectedUserDetail}
 				isDetailLoading={isDetailLoading}
 				canViewAccessMap={canViewAccessMap}

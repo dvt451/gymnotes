@@ -7,6 +7,7 @@ export default function AdminUserDetailPanel({
 	selectedUserDetail,
 	isDetailLoading,
 	canViewAccessMap,
+	canManageSupport,
 	canManageUserPermissionOverrides,
 	permissionDefinitions,
 	rolePermissions,
@@ -15,6 +16,8 @@ export default function AdminUserDetailPanel({
 	onPermissionOverrideChange,
 	onPermissionOverrideReset,
 	onPermissionOverrideSave,
+	onStartSupportConversation,
+	isStartingSupportConversation,
 	onClose,
 	adminSelectStyles,
 }) {
@@ -68,6 +71,22 @@ export default function AdminUserDetailPanel({
 							<p>Status: {getDisplayStatus(selectedUser)}</p>
 							<p>Created: {formatDate(selectedUser.createdAt)}</p>
 							<p>Updated: {formatDate(selectedUser.updatedAt)}</p>
+							{canManageSupport ? (
+								<div className="admin-detail-actions">
+									<button
+										type="button"
+										className="admin-primary-button"
+										onClick={() => onStartSupportConversation(selectedUser.id)}
+										disabled={
+											isStartingSupportConversation ||
+											selectedUser.isDeleted ||
+											selectedUser.accountStatus === 'suspended'
+										}
+									>
+										{isStartingSupportConversation ? 'Opening conversation...' : 'Open support conversation'}
+									</button>
+								</div>
+							) : null}
 						</div>
 
 						{canViewAccessMap && selectedUser.permissions ? (

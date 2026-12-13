@@ -89,7 +89,7 @@ export default function ExerciseStatisticsSection({
 														style={{
 															background: 'transparent',
 															border: 'none',
-															color: '#00C8FF',
+															color: colors.blueLight,
 															cursor: 'pointer',
 															padding: '6px',
 															fontSize: '16px',

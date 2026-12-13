@@ -194,7 +194,7 @@ export default function ExerciseCurrentCommentSection({
 									width: toRem(40),
 									height: toRem(40),
 									flex: '2.5rem 0 0',
-									backgroundColor: colors.green + 30,
+									backgroundColor: 'color-mix(in srgb, var(--green) 19%, transparent)',
 									color: colors.green,
 								}}
 							><BiMessageAdd style={{ fontSize: toRem(20), marginTop: toRem(3) }} />

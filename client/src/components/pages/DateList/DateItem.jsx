@@ -2,7 +2,7 @@ import React, { useContext, useState } from 'react';
 import { dateItemStyles } from './DateItemStyles';
 import DatePickerModal from './DatePickerModal';
 import { colors, createCommonStyle, toRem } from '../../../styles/commonStyle';
-import { FaTrash } from "react-icons/fa";
+import { FaPen, FaTrash } from 'react-icons/fa';
 import { GlobalContext } from '../../../context/GlobalContext';
 import Popup from '../../widgets/Popup';
 import ButtonType from '../../widgets/ButtonType';
@@ -83,7 +83,7 @@ export default function DateItem({
 
 					{editState && (
 						<div style={{ ...commonStyle.EditButton, marginInline: '10px' }}>
-							<img src="/img/icons/editorange.png" alt="Edit" style={commonStyle.EditIcon} />
+							<FaPen aria-hidden="true" style={{ width: '24px', height: '24px', color: colors.orange }} />
 						</div>
 					)}
 					{isToday && <span style={dateItemStyles.todayBadge}>Today</span>}

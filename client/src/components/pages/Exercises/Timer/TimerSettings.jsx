@@ -2,8 +2,8 @@ import React from 'react'
 import ScrollPicker from './ScrollPicker'
 
 const localColors = {
-	neonGreen: '#92E33C',
-	neonYellow: '#FFCC00',
+	neonGreen: 'var(--green, #92E33C)',
+	neonYellow: 'var(--orange, #FFCC00)',
 	darkCard: '#0F121A',
 	textMuted: '#7b849c',
 }
@@ -11,7 +11,6 @@ const localColors = {
 export default function TimerSettings({
 	minutes, setMinutes,
 	seconds, setSeconds,
-	formatTime, getTotalSeconds
 }) {
 	return (
 		<div style={{
@@ -19,10 +18,10 @@ export default function TimerSettings({
 			borderRadius: '48px',
 			padding: '24px 12px',
 			marginBottom: '22px',
-			boxShadow: `inset 0 8px 20px rgba(0,0,0,0.7), 0 0 0 1px ${localColors.neonGreen}11`,
+			boxShadow: `inset 0 8px 20px rgba(0,0,0,0.7), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
 			position: 'relative',
 			zIndex: 2,
-			border: `1px solid ${localColors.neonGreen}11`,
+			border: `1px solid color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
 		}}>
 			<div style={{
 				display: 'flex',

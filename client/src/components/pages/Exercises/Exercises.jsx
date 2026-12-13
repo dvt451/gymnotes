@@ -51,9 +51,7 @@ export default function Exercises() {
 	const [userExercises, setUserExercises] = useState([]);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [modalError, setModalError] = useState('');
-	const [previousDateKey, setPreviousDateKey] = useState('');
 	const [previousExercisesByLibraryId, setPreviousExercisesByLibraryId] = useState({});
-	const [hasLoadedPreviousHistory, setHasLoadedPreviousHistory] = useState(false);
 	const [isPreviousHistoryLoading, setIsPreviousHistoryLoading] = useState(false);
 	const [isExercisesLoading, setIsExercisesLoading] = useState(true);
 	const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
@@ -106,9 +104,7 @@ export default function Exercises() {
 		exerciseRequestRef.current += 1;
 		setExercises([]);
 		setExercisesError('');
-		setPreviousDateKey('');
 		setPreviousExercisesByLibraryId({});
-		setHasLoadedPreviousHistory(false);
 		setIsPreviousHistoryLoading(false);
 		setIsExercisesLoading(true);
 		loadExercises();
@@ -116,19 +112,13 @@ export default function Exercises() {
 
 	const loadPreviousHistory = useCallback(async () => {
 		const requestId = ++previousHistoryRequestRef.current;
-		if (isPreviousHistoryLoading) {
-			return;
-		}
-
 		setIsPreviousHistoryLoading(true);
 
 		try {
 			const token = getToken();
 			if (!token) {
 				if (requestId !== previousHistoryRequestRef.current) return;
-				setPreviousDateKey('');
 				setPreviousExercisesByLibraryId({});
-				setHasLoadedPreviousHistory(true);
 				return;
 			}
 
@@ -139,19 +129,14 @@ export default function Exercises() {
 
 			if (requestId !== previousHistoryRequestRef.current) return;
 
-			setPreviousDateKey(response.data?.previousDateKey || '');
 			setPreviousExercisesByLibraryId(response.data?.previousExercisesByLibraryId || {});
-			setHasLoadedPreviousHistory(true);
 		} catch (err) {
 			if (requestId !== previousHistoryRequestRef.current) return;
 			console.error('Error loading previous date exercises:', err);
-			setPreviousDateKey('');
 			setPreviousExercisesByLibraryId({});
-			setHasLoadedPreviousHistory(true);
 		} finally {
 			if (requestId === previousHistoryRequestRef.current) {
 				setIsPreviousHistoryLoading(false);
-				setHasLoadedPreviousHistory(true);
 			}
 		}
 	}, [BASE_URL, trainingId, date]);
@@ -230,7 +215,6 @@ export default function Exercises() {
 							BASE_URL={BASE_URL}
 							isPreviousHistoryLoading={isPreviousHistoryLoading}
 							previousExercisesByLibraryId={previousExercisesByLibraryId}
-							previousDateKey={previousDateKey}
 							isApplyingTemplate={isApplyingTemplate}
 						/>
 						<ButtonType addStyle={{

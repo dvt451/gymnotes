@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { GlobalContext } from '../../../context/GlobalContext';
 import { createExercisesStyles } from './ExersicesStyles';
+import { colors } from '../../../styles/commonStyle';
 import { FaTrash } from 'react-icons/fa';
 import { FaPen } from 'react-icons/fa';
 import { FaHistory } from 'react-icons/fa';
@@ -26,7 +27,7 @@ export default function ExerciseLibraryItem({
 					<button
 						type="button"
 						onClick={onViewHistory}
-						style={{ ...styles.deleteExerciseBtn, color: '#00C8FF' }}
+						style={{ ...styles.deleteExerciseBtn, color: colors.blueLight }}
 						aria-label={`View ${name} history`}
 						title="Exercise history"
 					>
@@ -38,7 +39,7 @@ export default function ExerciseLibraryItem({
 						<button
 							type="button"
 							onClick={onRename}
-							style={{ ...styles.deleteExerciseBtn, color: '#00C8FF' }}
+							style={{ ...styles.deleteExerciseBtn, color: colors.blueLight }}
 							disabled={isRenaming || isDeleting}
 							aria-label="Rename exercise globally"
 							title="Rename globally"

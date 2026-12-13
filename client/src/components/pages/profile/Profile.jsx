@@ -1,14 +1,26 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { FaCheck, FaTimes } from 'react-icons/fa';
+import React, { lazy, Suspense, useContext, useEffect, useState } from 'react';
+import {
+	FaCalendarAlt,
+	FaCheck,
+	FaDumbbell,
+	FaHome,
+	FaPen,
+	FaSignOutAlt,
+	FaTimes,
+	FaUser,
+	FaUtensils,
+	FaWeight,
+} from 'react-icons/fa';
 import { AuthContext } from '../../../context/AuthContext';
 import { GlobalContext } from '../../../context/GlobalContext';
 import { createCommonStyle } from '../../../styles/commonStyle';
 import Footer from '../../widgets/Footer';
 import Header from '../../widgets/Header';
 import SectionSkeleton from '../../widgets/Loading/SectionSkeleton';
-import Gradient from '../../widgets/Gradient';
-import ProfileMainColorSelector from './ProfileMainColorSelector';
 import { createProfileStyles } from './profileStyles';
+import './profilePage.css';
+
+const ProfileSettings = lazy(() => import('./ProfileSettings'));
 
 const Notification = ({ message, type, onClose }) => {
 	const [isVisible, setIsVisible] = useState(true);
@@ -69,7 +81,7 @@ const Notification = ({ message, type, onClose }) => {
 
 export default function Profile() {
 	const { BASE_URL, logout, setUser, user } = useContext(AuthContext);
-	const { mainColor } = useContext(GlobalContext);
+	const { mainColor, addNotification } = useContext(GlobalContext);
 	const theUser = user?.user || {};
 	const isProfileLoading = !user?.user;
 	const scheduleState = theUser.showScheduleSection !== false;
@@ -95,6 +107,7 @@ export default function Profile() {
 
 	const showNotification = (message, type = 'success') => {
 		setNotification({ message, type });
+		addNotification(message, type);
 	};
 
 	const updateSectionPreference = async (field, value) => {
@@ -243,10 +256,9 @@ export default function Profile() {
 				type={notification.type}
 				onClose={() => setNotification({ message: '', type: '' })}
 			/>
-			<Gradient />
-			<div style={{ position: 'relative', zIndex: 1 }}>
-				<Header />
-				<main style={profileStyles.profileSection}>
+			<div className="profile-page-shell" style={{ position: 'relative', zIndex: 1 }}>
+				<Header profileLayout />
+				<main className="profile-page-main" style={profileStyles.profileSection}>
 					{isProfileLoading ? (
 						<>
 							<div style={commonStyle.commonSection}>
@@ -271,162 +283,158 @@ export default function Profile() {
 						</>
 					) : (
 						<>
-							<div style={commonStyle.commonSection}>
-								<div style={commonStyle.titleHeader}>
-									<h2 style={commonStyle.title}>My details</h2>
+							<section className="profile-card profile-hero-card">
+								<div className="profile-hero-mark" aria-hidden="true">
+									<FaDumbbell />
 								</div>
-
-								<div style={profileStyles.infoSection}>
-									<div style={profileStyles.infoList}>
-										<div style={profileStyles.infoRow}>
-											<span style={profileStyles.infoLabel}>Name:</span>
-											-
-											{isNameEditing ? (
-												<div style={profileStyles.infoEditRow}>
-													<input
-														type="text"
-														value={newName}
-														onChange={(e) => setNewName(e.target.value)}
-														placeholder="Enter a new name"
-														style={profileStyles.input}
-														className="profile-input"
-														disabled={isSubmitting}
-														autoFocus
-													/>
-													<button
-														style={profileStyles.submitButton}
-														onClick={updateName}
-														disabled={isSubmitting}
-													>
-														<FaCheck />
-													</button>
-													<button
-														style={profileStyles.cancelButton}
-														onClick={cancelNameEdit}
-														disabled={isSubmitting}
-													>
-														<FaTimes />
-													</button>
-												</div>
-											) : (
-												<div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'space-between' }}>
-													<span style={profileStyles.infoValue}>{theUser?.name || 'Not specified'}</span>
-													<button
-														style={profileStyles.editButton}
-														onClick={() => setIsNameEditing(true)}
-														disabled={isSubmitting}
-													>
-														<img src="/img/icons/editorange.png" alt="edit icon" />
-													</button>
-												</div>
-											)}
-										</div>
-										<div style={profileStyles.infoRow}>
-											<span style={profileStyles.infoLabel}>Weight:</span>
-											-
-											{isWeightEditing ? (
-												<div style={profileStyles.infoEditRow}>
-													<input
-														type="number"
-														step="0.1"
-														min="1"
-														value={newWeight}
-														onChange={(e) => setNewWeight(e.target.value)}
-														placeholder="Enter a new weight"
-														style={profileStyles.input}
-														className="profile-input"
-														disabled={isSubmitting}
-														autoFocus
-													/>
-													<button
-														style={profileStyles.submitButton}
-														onClick={updateWeight}
-														disabled={isSubmitting}
-													>
-														<FaCheck />
-													</button>
-													<button
-														style={profileStyles.cancelButton}
-														onClick={cancelWeightEdit}
-														disabled={isSubmitting}
-													>
-														<FaTimes />
-													</button>
-												</div>
-											) : (
-												<div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', justifyContent: 'space-between' }}>
-													<span style={profileStyles.infoValue}>
-														{theUser?.weight ? `${theUser.weight} kg` : 'Not specified'}
-													</span>
-													<button
-														style={profileStyles.editButton}
-														onClick={() => setIsWeightEditing(true)}
-														disabled={isSubmitting}
-													>
-														<img src="/img/icons/editorange.png" alt="edit icon" />
-													</button>
-												</div>
-											)}
-										</div>
+								<div className="profile-hero-content">
+									<h1>My details</h1>
+									<div className="profile-detail-row">
+										<FaUser className="profile-detail-icon" aria-hidden="true" />
+										<span className="profile-detail-label">Name</span>
+										{isNameEditing ? (
+											<div className="profile-detail-edit">
+												<input
+													type="text"
+													value={newName}
+													onChange={(event) => setNewName(event.target.value)}
+													placeholder="Enter a new name"
+													className="profile-edit-input"
+													disabled={isSubmitting}
+												/>
+												<button
+													type="button"
+													className="profile-action-icon profile-action-save"
+													onClick={updateName}
+													disabled={isSubmitting}
+													aria-label="Save name"
+												>
+													<FaCheck />
+												</button>
+												<button
+													type="button"
+													className="profile-action-icon profile-action-cancel"
+													onClick={cancelNameEdit}
+													disabled={isSubmitting}
+													aria-label="Cancel name edit"
+												>
+													<FaTimes />
+												</button>
+											</div>
+										) : (
+											<strong className="profile-detail-value">{theUser?.name || 'Not specified'}</strong>
+										)}
 									</div>
-								</div>
-							</div>
-
-							<div style={commonStyle.commonSection}>
-								<div style={commonStyle.titleHeader}>
-									<h2 style={commonStyle.title}>Home page settings</h2>
-								</div>
-								<div style={profileStyles.infoSection}>
-									<div style={profileStyles.infoList}>
-										<div style={{ ...profileStyles.infoRow, justifyContent: 'space-between' }}>
-											<span style={profileStyles.infoLabel}>Schedule</span>
-											<button
-												type="button"
-												onClick={toggleSchedule}
-												disabled={isSectionPreferenceSaving}
-												style={{
-													...profileStyles.checkBox,
-													...(scheduleState ? profileStyles.checkBoxChecked : {}),
-												}}
-											>
-												<span
-													style={{
-														...profileStyles.checkBoxDott,
-														...(scheduleState ? profileStyles.checkBoxDottChecked : {}),
-													}}
-												></span>
-											</button>
-										</div>
-										<div style={{ ...profileStyles.infoRow, justifyContent: 'space-between' }}>
-											<span style={profileStyles.infoLabel}>Nutrition</span>
-											<button
-												type="button"
-												onClick={toggleNutrition}
-												disabled={isSectionPreferenceSaving}
-												style={{
-													...profileStyles.checkBox,
-													...(nutritionState ? profileStyles.checkBoxChecked : {}),
-												}}
-											>
-												<span
-													style={{
-														...profileStyles.checkBoxDott,
-														...(nutritionState ? profileStyles.checkBoxDottChecked : {}),
-													}}
-												></span>
-											</button>
-										</div>
-										<ProfileMainColorSelector />
+									<div className="profile-detail-row">
+										<FaWeight className="profile-detail-icon" aria-hidden="true" />
+										<span className="profile-detail-label">Weight</span>
+										{isWeightEditing ? (
+											<div className="profile-detail-edit">
+												<input
+													type="number"
+													step="0.1"
+													min="1"
+													value={newWeight}
+													onChange={(event) => setNewWeight(event.target.value)}
+													placeholder="Enter weight"
+													className="profile-edit-input"
+													disabled={isSubmitting}
+												/>
+												<button
+													type="button"
+													className="profile-action-icon profile-action-save"
+													onClick={updateWeight}
+													disabled={isSubmitting}
+													aria-label="Save weight"
+												>
+													<FaCheck />
+												</button>
+												<button
+													type="button"
+													className="profile-action-icon profile-action-cancel"
+													onClick={cancelWeightEdit}
+													disabled={isSubmitting}
+													aria-label="Cancel weight edit"
+												>
+													<FaTimes />
+												</button>
+											</div>
+										) : (
+											<strong className="profile-detail-value">
+												{theUser?.weight ? `${theUser.weight} kg` : 'Not specified'}
+											</strong>
+										)}
 									</div>
 								</div>
 								<button
-									onClick={logout}
-									style={profileStyles.logoutButton}
+									type="button"
+									className="profile-hero-edit"
+									onClick={() => {
+										setIsNameEditing(true);
+										setIsWeightEditing(true);
+									}}
 									disabled={isSubmitting}
+									aria-label="Edit profile details"
 								>
-									Log out
+									<FaPen aria-hidden="true" />
 								</button>
-							</div>
+							</section>
+
+							<section className="profile-card">
+								<div className="profile-section-heading">
+									<span className="profile-section-icon" aria-hidden="true"><FaHome /></span>
+									<div>
+										<h2>Home page settings</h2>
+										<p>Choose what to show on the home page</p>
+									</div>
+								</div>
+								<div className="profile-preference-grid">
+									<div className="profile-preference-item">
+										<FaCalendarAlt className="profile-preference-icon" aria-hidden="true" />
+										<span>Schedule</span>
+										<button
+											type="button"
+											className={`profile-toggle${scheduleState ? ' is-active' : ''}`}
+											onClick={toggleSchedule}
+											disabled={isSectionPreferenceSaving}
+											aria-label={`Turn schedule section ${scheduleState ? 'off' : 'on'}`}
+											aria-pressed={scheduleState}
+										>
+											<span />
+										</button>
+									</div>
+									<div className="profile-preference-item">
+										<FaUtensils className="profile-preference-icon" aria-hidden="true" />
+										<span>Nutrition</span>
+										<button
+											type="button"
+											className={`profile-toggle${nutritionState ? ' is-active' : ''}`}
+											onClick={toggleNutrition}
+											disabled={isSectionPreferenceSaving}
+											aria-label={`Turn nutrition section ${nutritionState ? 'off' : 'on'}`}
+											aria-pressed={nutritionState}
+										>
+											<span />
+										</button>
+									</div>
+								</div>
+							</section>
+
+							<Suspense fallback={null}>
+								<ProfileSettings
+									onError={(message) => showNotification(`Error: ${message}`, 'error')}
+									onSuccess={(message) => showNotification(message, 'success')}
+								/>
+							</Suspense>
+							<button
+								type="button"
+								className="profile-logout-button"
+								onClick={logout}
+								disabled={isSubmitting}
+							>
+								<FaSignOutAlt aria-hidden="true" />
+								<span>Log out</span>
+							</button>
 						</>
 					)}
 				</main>

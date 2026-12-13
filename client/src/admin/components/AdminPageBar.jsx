@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
 import AdminHeader from './AdminHeader'
-import AdminTabs from './AdminTabs'
+import AdminNavigation from './AdminNavigation'
 import { GlobalContext } from '../../context/GlobalContext';
 import { MdSpaceDashboard } from 'react-icons/md';
 
@@ -10,10 +10,9 @@ export default function AdminPageBar({
 	onRefresh,
 	onLogout,
 	activeTab,
-	onTabChange,
 	visibleTabs,
 }) {
-	const { mainColor, adminBarState, setAdminBarState } = useContext(GlobalContext);
+	const { adminBarState, setAdminBarState } = useContext(GlobalContext);
 
 	return (
 		<div className={`admin-nav-block${adminBarState ? ' is-expanded' : ''}`}>
@@ -24,7 +23,7 @@ export default function AdminPageBar({
 					onRefresh={onRefresh}
 					onLogout={onLogout}
 				/>
-				<AdminTabs activeTab={activeTab} onChange={onTabChange} tabs={visibleTabs} />
+				<AdminNavigation activeTab={activeTab} tabs={visibleTabs} />
 			</div>
 			<button className='menu-button' onClick={() => setAdminBarState(!adminBarState)}>
 				<div className='column'></div>

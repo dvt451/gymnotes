@@ -1,8 +1,6 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { FaArrowDown, FaArrowUp } from 'react-icons/fa';
-import { GlobalContext } from '../../../../context/GlobalContext';
 import { colors } from '../../../../styles/commonStyle';
-import { createPopupStyle } from '../../../widgets/popupStyle';
 
 export default function ExerciseItemMove({
 	index,
@@ -10,8 +8,6 @@ export default function ExerciseItemMove({
 	moveExerciseInList,
 	disabled = false,
 }) {
-	const { mainColor } = useContext(GlobalContext);
-	const popupStyle = createPopupStyle(mainColor);
 	const arrowStyle = {
 		backgroundColor: colors.blueLight,
 		padding: '15px 20px',

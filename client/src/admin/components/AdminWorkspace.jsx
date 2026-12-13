@@ -1,24 +1,27 @@
-import { useContext } from 'react'
-import AdminAuditPanel from './AdminAuditPanel.jsx'
-import AdminDashboardPanel from './AdminDashboardPanel.jsx'
-import AdminHeader from './AdminHeader.jsx'
+import { lazy, Suspense } from 'react'
 import AdminPageBar from './AdminPageBar.jsx'
-import AdminPermissionsPanel from './AdminPermissionsPanel.jsx'
-import AdminTabs from './AdminTabs.jsx'
-import AdminUsersPanel from './AdminUsersPanel.jsx'
-import { GlobalContext } from '../../context/GlobalContext.jsx'
+const AdminAuditPanel = lazy(() => import('./AdminAuditPanel.jsx'))
+const AdminDashboardPanel = lazy(() => import('./AdminDashboardPanel.jsx'))
+const AdminPermissionsPanel = lazy(() => import('./AdminPermissionsPanel.jsx'))
+const AdminUsersPanel = lazy(() => import('./AdminUsersPanel.jsx'))
+const AdminSupportPanel = lazy(() => import('./AdminSupportPanel.jsx'))
+const AdminNotificationsPanel = lazy(() => import('./AdminNotificationsPanel.jsx'))
 
 export default function AdminWorkspace({
+	adminToken,
 	adminUser,
 	message,
 	isRefreshingSummary,
 	onRefresh,
 	onLogout,
 	activeTab,
-	onTabChange,
 	visibleTabs,
 	overview,
+	isOverviewLoaded,
 	canViewDashboard,
+	canManageSupport,
+	isSendingNotification,
+	onSendNotification,
 	canExportBackup,
 	canRestoreBackup,
 	isExportingBackup,
@@ -41,6 +44,8 @@ export default function AdminWorkspace({
 	userQuery,
 	adminSelectStyles,
 	isUsersLoading,
+	hasLoadedUsers,
+	onLoadUsers,
 	users,
 	currentUserRole,
 	canManageRoles,
@@ -55,6 +60,7 @@ export default function AdminWorkspace({
 	busyActionKey,
 	usersPagination,
 	selectedUserId,
+	supportTargetUserId,
 	selectedUserDetail,
 	isDetailLoading,
 	onUserQueryChange,
@@ -69,6 +75,8 @@ export default function AdminWorkspace({
 	onDeleteUser,
 	onPermanentDeleteUser,
 	onCloseDetail,
+	onStartSupportConversation,
+	isStartingSupportConversation,
 	auditQuery,
 	canViewAuditLogs,
 	canClearAuditLogs,
@@ -79,7 +87,6 @@ export default function AdminWorkspace({
 	onAuditQueryChange,
 	onClearAuditLogs,
 }) {
-	const { adminBarState, setAdminBarState } = useContext(GlobalContext);
 	return (
 		<div className="admin-shell">
 			<div className="admin-shell-inner">
@@ -94,22 +101,25 @@ export default function AdminWorkspace({
 						onRefresh={onRefresh}
 						onLogout={onLogout}
 						activeTab={activeTab}
-						onTabChange={onTabChange}
 						visibleTabs={visibleTabs}
 					/>
 					<main className="admin-content">
-						{activeTab === 'dashboard' ? (
-							<AdminDashboardPanel
-								overview={overview}
-								canViewDashboard={canViewDashboard}
-								canExportBackup={canExportBackup}
-								canRestoreBackup={canRestoreBackup}
-								isExportingBackup={isExportingBackup}
-								isRestoringBackup={isRestoringBackup}
-								onExportBackup={onExportBackup}
-								onRestoreBackup={onRestoreBackup}
-							/>
-						) : null}
+						<Suspense fallback={<div className="admin-empty-state">Loading section...</div>}>
+							{activeTab === 'dashboard' ? (
+								<AdminDashboardPanel
+									overview={overview}
+									canViewDashboard={canViewDashboard}
+									isOverviewLoaded={isOverviewLoaded}
+									isLoading={isRefreshingSummary}
+									onLoadData={onRefresh}
+									canExportBackup={canExportBackup}
+									canRestoreBackup={canRestoreBackup}
+									isExportingBackup={isExportingBackup}
+									isRestoringBackup={isRestoringBackup}
+									onExportBackup={onExportBackup}
+									onRestoreBackup={onRestoreBackup}
+								/>
+							) : null}
 
 						{activeTab === 'permissions' ? (
 							<AdminPermissionsPanel
@@ -135,12 +145,15 @@ export default function AdminWorkspace({
 								userQuery={userQuery}
 								adminSelectStyles={adminSelectStyles}
 								isUsersLoading={isUsersLoading}
+								hasLoadedUsers={hasLoadedUsers}
+								onLoadUsers={onLoadUsers}
 								users={users}
 								availableRoles={availableRoles}
 								rolePermissions={rolePermissions}
 								permissionDefinitions={permissionDefinitions}
 								adminUser={adminUser}
 								currentUserRole={currentUserRole}
+								canManageSupport={canManageSupport}
 								canManageRoles={canManageRoles}
 								canSuspendUsers={canSuspendUsers}
 								canRestoreUsers={canRestoreUsers}
@@ -153,6 +166,8 @@ export default function AdminWorkspace({
 								busyActionKey={busyActionKey}
 								usersPagination={usersPagination}
 								selectedUserId={selectedUserId}
+								onStartSupportConversation={onStartSupportConversation}
+								isStartingSupportConversation={isStartingSupportConversation}
 								selectedUserDetail={selectedUserDetail}
 								isDetailLoading={isDetailLoading}
 								onUserQueryChange={onUserQueryChange}
@@ -184,6 +199,21 @@ export default function AdminWorkspace({
 								onClearAuditLogs={onClearAuditLogs}
 							/>
 						) : null}
+
+						{activeTab === 'support' ? (
+							<AdminSupportPanel
+								token={adminToken}
+								initialUserId={supportTargetUserId}
+							/>
+						) : null}
+
+						{activeTab === 'notifications' ? (
+							<AdminNotificationsPanel
+								isSending={isSendingNotification}
+								onSubmit={onSendNotification}
+							/>
+						) : null}
+						</Suspense>
 					</main>
 				</div>
 			</div>

@@ -14,7 +14,6 @@ export default function ExercisesList({
 	BASE_URL,
 	isPreviousHistoryLoading,
 	previousExercisesByLibraryId,
-	previousDateKey,
 	editState,
 	isApplyingTemplate = false,
 }) {
@@ -156,7 +155,7 @@ export default function ExercisesList({
 						))}
 						{isApplyingTemplate && (
 							<div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0 8px' }}>
-								<InlineSpinner size={24} thickness={3} color={mainColor || '#92E33C'} />
+								<InlineSpinner size={24} thickness={3} color={mainColor || 'var(--green)'} />
 							</div>
 						)}
 					</>

@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
+import React, { useCallback, useContext, useState, useRef, useEffect } from 'react';
 import { createExercisesStyles } from '../../ExersicesStyles';
 import AddWeight from './AddWeight';
 import DeleteWeights from './DeleteWeights';
@@ -7,6 +7,10 @@ import { colors, toRem } from '../../../../../styles/commonStyle';
 import { getToken } from '../../../../utils/getToken';
 import { GlobalContext } from '../../../../../context/GlobalContext';
 import { getToken as getAuthToken } from '../../../../utils/getToken';
+import InlineSpinner from '../../../../widgets/InlineSpinner';
+
+const isTemporaryWeight = (weight) =>
+	typeof weight._id === 'string' && weight._id.startsWith('pending-weight-');
 
 export default function Weights({ item, editState, setExercises, date, trainingId, isExpanded, BASE_URL }) {
 	const [editingWeightId, setEditingWeightId] = useState(null);
@@ -23,30 +27,6 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 	// Ref для отслеживания кликов вне инпута редактирования
 	const editInputRef = useRef(null);
 
-	// Закрываем редактирование при клике вне его области
-	useEffect(() => {
-		const handleClickOutside = (event) => {
-			if (editingWeightId !== null && editInputRef.current && !editInputRef.current.contains(event.target)) {
-				// Сохраняем если есть изменения, иначе отменяем
-				if (editingWeightValue.trim() && parseFloat(editingWeightValue.replace(',', '.')) > 0) {
-					const weight = item.weights?.find(w => w._id === editingWeightId);
-					if (weight) {
-						handleSaveWeight(weight);
-					} else {
-						cancelEditing();
-					}
-				} else {
-					cancelEditing();
-				}
-			}
-		};
-
-		document.addEventListener('mousedown', handleClickOutside);
-		return () => {
-			document.removeEventListener('mousedown', handleClickOutside);
-		};
-	}, [editingWeightId, editingWeightValue]);
-
 	const startEditing = (weight) => {
 		if (!editState || !isExpanded) return;
 		setEditingWeightId(weight._id);
@@ -58,7 +38,7 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 		setEditingWeightValue('');
 	};
 
-	const handleSaveWeight = async (weight) => {
+	const handleSaveWeight = useCallback(async (weight) => {
 		if (!editingWeightValue.trim()) return;
 
 		const normalizedInput = editingWeightValue.replace(',', '.');
@@ -81,7 +61,7 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 					weights: ex.weights.map(w => w._id === weight._id
 						? { ...w, weight: newWeightValue }
 						: w),
-				};
+				}
 			});
 		});
 		setEditingWeightId(null);
@@ -111,7 +91,32 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 		} finally {
 			setIsSubmitting(false);
 		}
-	};
+	}, [BASE_URL, date, editingWeightValue, item._id, setExercises, setIsSubmitting, setEditingWeightId, setEditingWeightValue, trainingId]);
+
+	// Close editing when clicking outside the input.
+	useEffect(() => {
+		const handleClickOutside = (event) => {
+			if (editingWeightId === null || !editInputRef.current || editInputRef.current.contains(event.target)) {
+				return;
+			}
+
+			if (editingWeightValue.trim() && parseFloat(editingWeightValue.replace(',', '.')) > 0) {
+				const weight = item.weights?.find(w => w._id === editingWeightId);
+				if (weight) {
+					handleSaveWeight(weight);
+					return;
+				}
+			}
+
+			setEditingWeightId(null);
+			setEditingWeightValue('');
+		};
+
+		document.addEventListener('mousedown', handleClickOutside);
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside);
+		};
+	}, [editingWeightId, editingWeightValue, handleSaveWeight, item.weights, setEditingWeightId, setEditingWeightValue]);
 
 	const handleKeyPress = (e, weight) => {
 		if (e.key === 'Enter') {
@@ -304,13 +309,28 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 							<button
 								type="button"
 								onClick={() => openAddRepInput(w._id)}
+								disabled={isTemporaryWeight(w)}
+								title={isTemporaryWeight(w) ? 'Saving weight...' : undefined}
 								style={{
 									...styles.addSetBtn,
 									color: mainColor,
 									width: '100%',
+									...(isTemporaryWeight(w) && {
+										display: 'inline-flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										gap: '8px',
+										cursor: 'not-allowed',
+										opacity: 0.6,
+									}),
 								}}
 							>
-								+ Add reps
+								{isTemporaryWeight(w) ? (
+									<>
+										<InlineSpinner size={14} thickness={2} color={mainColor} />
+										<span>Saving weight...</span>
+									</>
+								) : '+ Add reps'}
 							</button>
 						</div>
 					)}

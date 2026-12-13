@@ -82,7 +82,6 @@ export const createTemplatesStyles = (mainColor) => ({
 		padding: `${toRem(10)} ${toRem(14)}`,
 		borderRadius: toRem(15),
 		fontSize: toRem(14),
-		textAlign: 'left',
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',
 		textAlign: 'center',
@@ -90,17 +89,16 @@ export const createTemplatesStyles = (mainColor) => ({
 
 	// Стиль для режима редактирования
 	templateItemEditing: {
-		backgroundColor: 'rgba(255, 204, 0, 0.1)',
+		backgroundColor: 'color-mix(in srgb, var(--orange) 10%, transparent)',
 		border: `1px dashed ${colors.orange}`,
 		'&:hover': {
-			backgroundColor: 'rgba(255, 204, 0, 0.2)',
+			backgroundColor: 'color-mix(in srgb, var(--orange) 20%, transparent)',
 		},
 	},
 
 	// Кнопка добавления шаблона
 	templateAddButton: {
 		backgroundColor: '#0E1317',
-		border: 'none',
 		color: colors.white,
 		border: toRem(1) + ' solid' + colors.gray,
 		padding: `${toRem(10)} ${toRem(16)}`,
@@ -185,7 +183,7 @@ export const createTemplatesStyles = (mainColor) => ({
 		fontWeight: 'bold',
 		transition: 'all 0.3s ease',
 		'&:hover': {
-			backgroundColor: '#7ac22a',
+			backgroundColor: 'color-mix(in srgb, var(--green) 84%, black)',
 			transform: 'translateY(-2px)',
 		},
 	},

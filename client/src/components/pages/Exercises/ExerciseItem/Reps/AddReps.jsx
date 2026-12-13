@@ -28,6 +28,13 @@ export default function AddReps({
 		setRepsInput('');
 	};
 
+	const handleKeyDown = (event) => {
+		if (event.key === 'Enter') {
+			event.preventDefault();
+			handleSubmit();
+		}
+	};
+
 	const handleSubmit = async () => {
 		if (!repsInput.trim()) return;
 
@@ -108,7 +115,7 @@ export default function AddReps({
 						pattern="[0-9]*\.?[0-9]*"
 						value={repsInput}
 						onChange={(e) => setRepsInput(e.target.value)}
-						onKeyPress={handleKeyPress}
+						onKeyDown={handleKeyDown}
 						placeholder="Повторения"
 						style={{
 							padding: '6px 10px',

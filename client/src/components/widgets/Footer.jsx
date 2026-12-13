@@ -18,6 +18,7 @@ export default function Footer() {
 				<div style={footerStyle.linkList}>
 					<Link
 						to="/home"
+						aria-current={location === '/home' ? 'page' : undefined}
 						style={{
 							...footerStyle.footerLink,
 							...(location === '/home' && footerStyle.footerLinkActive)
@@ -28,13 +29,11 @@ export default function Footer() {
 							...(location === '/home' && footerStyle.footerLinkActive)
 						}} />
 						<span style={footerStyle.footerLinkText}>Home</span>
-						<span style={{
-							...footerStyle.footerLink,
-							...(location === '/home' && footerStyle.footerLinkActive)
-						}}></span>
+						{location === '/home' && <span aria-hidden="true" style={footerStyle.footerActiveIndicator} />}
 					</Link>
 					<Link
 						to="/progress"
+						aria-current={location === '/progress' ? 'page' : undefined}
 						style={{
 							...footerStyle.footerLink,
 							...(location === '/progress' && footerStyle.footerLinkActive)
@@ -45,13 +44,11 @@ export default function Footer() {
 							...(location === '/progress' && footerStyle.footerLinkActive)
 						}} />
 						<span style={footerStyle.footerLinkText}>Progress</span>
-						<span style={{
-							...footerStyle.footerLink,
-							...(location === '/progress' && footerStyle.footerLinkActive)
-						}}></span>
+						{location === '/progress' && <span aria-hidden="true" style={footerStyle.footerActiveIndicator} />}
 					</Link>
 					<Link
 						to="/exercise-library"
+						aria-current={location === '/exercise-library' ? 'page' : undefined}
 						style={{
 							...footerStyle.footerLink,
 							...(location === '/exercise-library' && footerStyle.footerLinkActive)
@@ -62,13 +59,11 @@ export default function Footer() {
 							...(location === '/exercise-library' && footerStyle.footerLinkActive)
 						}} />
 						<span style={footerStyle.footerLinkText}>Library</span>
-						<span style={{
-							...footerStyle.footerLink,
-							...(location === '/exercise-library' && footerStyle.footerLinkActive)
-						}}></span>
+						{location === '/exercise-library' && <span aria-hidden="true" style={footerStyle.footerActiveIndicator} />}
 					</Link>
 					<Link
 						to="/goals"
+						aria-current={location === '/goals' ? 'page' : undefined}
 						style={{
 							...footerStyle.footerLink,
 							...(location === '/goals' && footerStyle.footerLinkActive)
@@ -79,13 +74,11 @@ export default function Footer() {
 							...(location === '/goals' && footerStyle.footerLinkActive)
 						}} />
 						<span style={footerStyle.footerLinkText}>Goals</span>
-						<span style={{
-							...footerStyle.footerLink,
-							...(location === '/goals' && footerStyle.footerLinkActive)
-						}}></span>
+						{location === '/goals' && <span aria-hidden="true" style={footerStyle.footerActiveIndicator} />}
 					</Link>
 					<Link
 						to="/profile"
+						aria-current={location === '/profile' ? 'page' : undefined}
 						style={{
 							...footerStyle.footerLink,
 							...(location === '/profile' && footerStyle.footerLinkActive)
@@ -96,10 +89,7 @@ export default function Footer() {
 							...(location === '/profile' && footerStyle.footerLinkActive)
 						}} />
 						<span style={footerStyle.footerLinkText}>Profile</span>
-						<span style={{
-							...footerStyle.footerLink,
-							...(location === '/profile' && footerStyle.footerLinkActive)
-						}}></span>
+						{location === '/profile' && <span aria-hidden="true" style={footerStyle.footerActiveIndicator} />}
 					</Link>
 				</div>
 			</div>

@@ -1,15 +1,36 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useSyncExternalStore } from 'react';
 import ProgressStatItem from './ProgressStatItem';
 import {
 	formatDate,
-	formatPercent,
-	formatWeight,
-	getValueStyle,
 } from './progressUtils';
 import { createCommonStyle, toRem } from '../../../styles/commonStyle';
 import MuscleGroupProgressBarsSection from './MuscleGroupProgressBarsSection';
 import { GlobalContext } from '../../../context/GlobalContext';
 import ProgressEllipseVisual from './ProgressEllipseVisual';
+
+const TABLET_MEDIA_QUERY = '(max-width: 1024px)';
+
+const subscribeToTabletLayout = (callback) => {
+	if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+		return () => {};
+	}
+
+	const mediaQuery = window.matchMedia(TABLET_MEDIA_QUERY);
+	if (typeof mediaQuery.addEventListener === 'function') {
+		mediaQuery.addEventListener('change', callback);
+		return () => mediaQuery.removeEventListener('change', callback);
+	}
+
+	mediaQuery.addListener(callback);
+	return () => mediaQuery.removeListener(callback);
+};
+
+const getTabletLayout = () =>
+	typeof window !== 'undefined' &&
+	typeof window.matchMedia === 'function' &&
+	window.matchMedia(TABLET_MEDIA_QUERY).matches;
+
+const getServerTabletLayout = () => false;
 
 export default function OverallProgressSection({
 	overall,
@@ -17,27 +38,13 @@ export default function OverallProgressSection({
 	progressStyles,
 	muscleGroups
 }) {
-	const [isTabletLayout, setIsTabletLayout] = useState(false);
+	const isTabletLayout = useSyncExternalStore(
+		subscribeToTabletLayout,
+		getTabletLayout,
+		getServerTabletLayout
+	);
 	const { mainColor } = useContext(GlobalContext);
 	const commonStyle = createCommonStyle(mainColor);
-	useEffect(() => {
-		if (typeof window === 'undefined') return undefined;
-
-		const mediaQuery = window.matchMedia('(max-width: 1024px)');
-		const applyLayout = (event) => {
-			setIsTabletLayout(event.matches);
-		};
-
-		setIsTabletLayout(mediaQuery.matches);
-
-		if (typeof mediaQuery.addEventListener === 'function') {
-			mediaQuery.addEventListener('change', applyLayout);
-			return () => mediaQuery.removeEventListener('change', applyLayout);
-		}
-
-		mediaQuery.addListener(applyLayout);
-		return () => mediaQuery.removeListener(applyLayout);
-	}, []);
 
 	const visualBlock = (
 		<div style={progressStyles.overallVisualBlock}>

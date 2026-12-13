@@ -1,7 +1,7 @@
 /* DatePickerGlobal.module.css или вставьте в глобальный CSS */
 .react-datepicker {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
-	border: 2px solid #00c8ff;
+	border: 2px solid var(--blueLight);
 	border-radius: 10px;
 	width: 100%;
 }
@@ -9,7 +9,7 @@
 	width: 100%;
 }
 .react-datepicker__header {
-	border-bottom: 1px solid #00c8ff;
+	border-bottom: 1px solid var(--blueLight);
 	padding-top: 12px;
 	border-radius: 10px 10px 0 0;
 }
@@ -46,7 +46,7 @@
 }
 
 .react-datepicker__day:hover {
-	background-color: #00c8ff !important;
+	background-color: var(--blueLight) !important;
 	color: #000000 !important;
 	transform: scale(1.05);
 }
@@ -57,19 +57,19 @@
 }
 
 .react-datepicker__day--selected {
-	background-color: #92e33c !important;
+	background-color: var(--green) !important;
 	color: #000000 !important;
 	font-weight: 600;
 }
 
 .react-datepicker__day--today {
-	background-color: #ffcc00 !important;
+	background-color: var(--orange) !important;
 	color: #000000 !important;
 	font-weight: bold;
 }
 
 .react-datepicker__day--keyboard-selected {
-	background-color: rgba(0, 200, 255, 0.3) !important;
+	background-color: color-mix(in srgb, var(--blueLight) 30%, transparent) !important;
 	color: #ffffff !important;
 }
 
@@ -90,7 +90,7 @@
 	width: 24px;
 	height: 24px;
 	border-width: 2px 2px 0 0;
-	border-color: #00c8ff;
+	border-color: var(--blueLight);
 }
 
 .react-datepicker__navigation:hover {
@@ -116,13 +116,13 @@
 .react-datepicker__month-read-view,
 .react-datepicker__year-read-view {
 	color: #ffffff;
-	border-bottom: 1px dashed #00c8ff;
+	border-bottom: 1px dashed var(--blueLight);
 	padding: 0 8px;
 }
 
 .react-datepicker__month-read-view--down-arrow,
 .react-datepicker__year-read-view--down-arrow {
-	border-color: #00c8ff;
+	border-color: var(--blueLight);
 	border-width: 2px 2px 0 0;
 	top: 6px;
 }
@@ -130,7 +130,7 @@
 .react-datepicker__month-dropdown,
 .react-datepicker__year-dropdown {
 	background-color: #06090d;
-	border: 1px solid #00c8ff;
+	border: 1px solid var(--blueLight);
 	border-radius: 6px;
 	max-height: 200px;
 	overflow-y: auto;
@@ -147,13 +147,13 @@
 
 .react-datepicker__month-option:hover,
 .react-datepicker__year-option:hover {
-	background-color: #00c8ff;
+	background-color: var(--blueLight);
 	color: #000000;
 }
 
 .react-datepicker__month-option--selected,
 .react-datepicker__year-option--selected {
-	background-color: #92e33c;
+	background-color: var(--green);
 	color: #000000;
 	font-weight: 600;
 }
@@ -166,7 +166,7 @@
 
 /* Кастомный класс для дополнительной кастомизации */
 .custom-datepicker .react-datepicker {
-	border-color: #ffcc00;
+	border-color: var(--orange);
 }
 
 .custom-datepicker .react-datepicker__header {
@@ -174,5 +174,5 @@
 }
 
 .custom-datepicker .react-datepicker__day--selected {
-	background-color: #ffcc00 !important;
+	background-color: var(--orange) !important;
 }

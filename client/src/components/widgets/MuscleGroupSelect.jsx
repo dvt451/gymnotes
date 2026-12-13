@@ -18,12 +18,14 @@ export default function MuscleGroupSelect({
 }) {
 	const { BASE_URL } = useContext(AuthContext);
 	const [loadedOptions, setLoadedOptions] = useState([]);
+	const providedOptions = Array.isArray(options) && options.length > 0;
+	const muscleGroupOptions = useMemo(
+		() => buildMuscleGroupList(providedOptions ? options : loadedOptions),
+		[loadedOptions, options, providedOptions]
+	);
 
 	useEffect(() => {
-		if (Array.isArray(options) && options.length > 0) {
-			setLoadedOptions(buildMuscleGroupList(options));
-			return;
-		}
+		if (providedOptions) return undefined;
 
 		let isMounted = true;
 
@@ -44,7 +46,8 @@ export default function MuscleGroupSelect({
 				if (isMounted) {
 					setLoadedOptions(buildMuscleGroupList(data?.muscleGroups || []));
 				}
-			} catch (err) {
+			} catch (error) {
+				console.error('Unable to load muscle groups:', error);
 				if (isMounted) {
 					setLoadedOptions(buildMuscleGroupList([]));
 				}
@@ -56,11 +59,11 @@ export default function MuscleGroupSelect({
 		return () => {
 			isMounted = false;
 		};
-	}, [BASE_URL, options]);
+	}, [BASE_URL, options, providedOptions]);
 
 	const selectOptions = useMemo(
-		() => buildMuscleGroupList([...(loadedOptions || []), value]),
-		[loadedOptions, value]
+		() => buildMuscleGroupList([...muscleGroupOptions, value]),
+		[muscleGroupOptions, value]
 	);
 
 	return (

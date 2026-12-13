@@ -3,18 +3,20 @@ import { colors, toRem } from '../../styles/commonStyle';
 export const createFooterStyle = (mainColor) => ({
 	footer: {
 		position: 'fixed',
-		bottom: 0,
+		bottom: `calc(${toRem(10)} + env(safe-area-inset-bottom, 0px))`,
 		left: 0,
 		zIndex: 100,
 		width: '100%',
 	},
 	footerContainer: {
-		maxWidth: toRem(1200),
+		width: `min(calc(100% - ${toRem(24)}), ${toRem(1200)})`,
 		margin: '0 auto',
-		backgroundColor: colors.blueDark,
-		padding: toRem(20),
-		borderRadius: `${toRem(30)} ${toRem(30)} 0 0`,
-		boxShadow: '0px 0px 4px #000',
+		border: '1px solid color-mix(in srgb, var(--green) 28%, transparent)',
+		backgroundColor: 'rgba(5, 10, 7, 0.94)',
+		padding: `${toRem(10)} ${toRem(14)}`,
+		borderRadius: toRem(30),
+		boxShadow: '0 12px 34px rgba(0, 0, 0, 0.62)',
+		backdropFilter: 'blur(18px)',
 	},
 	linkList: {
 		display: 'flex',
@@ -22,20 +24,32 @@ export const createFooterStyle = (mainColor) => ({
 		gap: toRem(10),
 	},
 	footerLink: {
+		position: 'relative',
 		display: 'flex',
 		flexDirection: 'column',
 		alignItems: 'center',
 		justifyContent: 'center',
-		gap: toRem(5),
+		gap: toRem(3),
 		flex: 1,
 		textAlign: 'center',
+		padding: `${toRem(5)} ${toRem(2)} ${toRem(9)}`,
+		borderRadius: toRem(12),
 	},
 	footerLinkIcon: {
-		fontSize: toRem(30),
+		fontSize: toRem(26),
 	},
 	footerLinkText: {
-		fontSize: toRem(12),
+		fontSize: toRem(11),
 		lineHeight: 1.2,
+	},
+	footerActiveIndicator: {
+		position: 'absolute',
+		bottom: 0,
+		left: '12%',
+		width: '76%',
+		height: toRem(4),
+		borderRadius: toRem(4),
+		backgroundColor: mainColor || colors.green,
 	},
 	footerLinkTextActive: {
 

@@ -4,6 +4,7 @@ export const TOKEN_STORAGE_KEY = 'gymnotes_admin_token'
 export const PERMISSION_DEFINITIONS = [
 	{ key: 'viewDashboard', label: 'View dashboard' },
 	{ key: 'viewUsers', label: 'View users and admins' },
+	{ key: 'manageSupport', label: 'Manage support inbox' },
 	{ key: 'viewAuditLogs', label: 'View audit log' },
 	{ key: 'clearAuditLogs', label: 'Clear audit log' },
 	{ key: 'viewAccessMap', label: 'See access map' },
@@ -12,6 +13,7 @@ export const PERMISSION_DEFINITIONS = [
 	{ key: 'restoreUsers', label: 'Restore deleted users' },
 	{ key: 'softDeleteUsers', label: 'Soft delete users' },
 	{ key: 'permanentDeleteUsers', label: 'Permanent delete users' },
+	{ key: 'manageNotifications', label: 'Send user notifications' },
 	{ key: 'exportBackup', label: 'Download backup' },
 	{ key: 'restoreBackup', label: 'Restore backup' },
 ]
@@ -120,6 +122,7 @@ export const actionLabels = {
 	'user.soft_deleted': 'User soft deleted',
 	'user.permanently_deleted': 'User permanently deleted',
 	'user.restored': 'User restored',
+	'notification.sent': 'Notification sent',
 }
 
 export const STATUS_OPTIONS = ['all', 'active', 'suspended', 'deleted']

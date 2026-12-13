@@ -4,24 +4,18 @@ import InlineSpinner from '../../../widgets/InlineSpinner'
 import { GlobalContext } from '../../../../context/GlobalContext'
 
 export default function PreviousData({
-	item,
-	setExercises,
-	date,
-	trainingId,
-	BASE_URL,
-	isExpanded,
-	isReordering,
 	prevHistoryEntries = [],
 	prevWeights,
 	prevComment,
 	previousDate,
 	isPreviousHistoryLoading,
 }) {
+	const { mainColor } = useContext(GlobalContext);
 
 	if (isPreviousHistoryLoading) {
 		return (
 			<div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
-				<InlineSpinner size={18} thickness={2} color={useContext(GlobalContext).mainColor || '#92E33C'} />
+				<InlineSpinner size={18} thickness={2} color={mainColor || 'var(--green)'} />
 			</div>
 		);
 	}

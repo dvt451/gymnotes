@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { createTemplatesStyles } from './TemplatesStyles';
 import { getToken } from '../../../utils/getToken';
 import { AuthContext } from '../../../../context/AuthContext';
-import { colors } from '../../../../styles/commonStyle';
 import { GlobalContext } from '../../../../context/GlobalContext';
 import {
 	filterExercisesByName,
@@ -15,7 +14,7 @@ import { FaPen } from 'react-icons/fa';
 
 export default function Templates({ setExercises, trainingId, date, existingExercises = [], setIsApplyingTemplate }) {
 	const { BASE_URL } = useContext(AuthContext);
-	const { mainColor } = useContext(GlobalContext);
+	const { mainColor, addNotification } = useContext(GlobalContext);
 	const [templates, setTemplates] = useState([]);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [editModalVisible, setEditModalVisible] = useState(false);
@@ -153,6 +152,7 @@ export default function Templates({ setExercises, trainingId, date, existingExer
 		setNotificationMessage(message);
 		setNotificationType(resolvedType);
 		setShowNotification(true);
+		addNotification(message, resolvedType);
 
 		setTimeout(() => {
 			setShowNotification(false);

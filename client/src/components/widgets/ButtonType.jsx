@@ -1,6 +1,5 @@
 import React, { useContext } from 'react'
 import { colors, createCommonStyle, toRem } from '../../styles/commonStyle'
-import { createHomeStyle } from '../pages/Home/homeStyles'
 import { GlobalContext } from '../../context/GlobalContext';
 
 export default function ButtonType({ children, functionOnClick, buttonType = 1, addStyle = [] }) {

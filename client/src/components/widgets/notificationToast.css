@@ -1,0 +1,68 @@
+.notification-toast {
+	position: fixed;
+	top: 16px;
+	right: 16px;
+	z-index: 2000;
+	width: min(360px, calc(100vw - 32px));
+	padding: 16px;
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 14px;
+	background: #202630;
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+	color: #f3f5f8;
+	animation: notification-toast-enter 180ms ease-out;
+}
+
+.notification-toast-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.notification-toast-heading button {
+	width: 28px;
+	height: 28px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.1);
+	color: inherit;
+	cursor: pointer;
+	font-size: 20px;
+	line-height: 1;
+}
+
+.notification-toast p {
+	margin: 10px 0;
+	overflow-wrap: anywhere;
+	line-height: 1.45;
+}
+
+.notification-toast a {
+	color: var(--green);
+	font-size: 13px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.notification-toast a:hover {
+	text-decoration: underline;
+}
+
+@keyframes notification-toast-enter {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.notification-toast {
+		animation: none;
+	}
+}

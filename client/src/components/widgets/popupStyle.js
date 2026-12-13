@@ -81,7 +81,6 @@ export const createPopupStyle = (mainColor) => ({
 	ListItemsWrapper: {
 	},
 	ListItems: {
-		borderRadius: toRem(10),
 		overflow: 'hidden',
 		display: 'flex',
 		justifyContent: 'space-between',

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import axios from 'axios';
 
 export const useTrainings = (BASE_URL, userToken) => {
@@ -15,6 +15,11 @@ export const useTrainings = (BASE_URL, userToken) => {
 		error: null,
 		isReordering: false,
 	});
+	const trainingDaysRef = useRef(state.trainingDays);
+
+	useEffect(() => {
+		trainingDaysRef.current = state.trainingDays;
+	}, [state.trainingDays]);
 
 	// useTrainings.js - исправленная версия
 	const fetchTrainings = useCallback(async (forceRefresh = false) => {
@@ -29,7 +34,7 @@ export const useTrainings = (BASE_URL, userToken) => {
 			});
 
 			// Если не форсируем обновление и уже есть тренировки, сохраняем текущий порядок
-			if (!forceRefresh && state.trainingDays.length > 0) {
+			if (!forceRefresh && trainingDaysRef.current.length > 0) {
 				console.log('🟡 Keeping current order, not applying saved order');
 				setState(prev => ({
 					...prev,

@@ -49,13 +49,13 @@ export const createDateListStyles = (mainColor) => ({
 		'&:hover': {
 			borderColor: colors.blueLight,
 			transform: 'translateY(-2px)',
-			boxShadow: `0 4px 12px rgba(0, 200, 255, 0.2)`,
+			boxShadow: `0 4px 12px color-mix(in srgb, ${colors.blueLight} 20%, transparent)`,
 		},
 	},
 
 	// Стиль для сегодняшней даты
 	dateItemToday: {
-		backgroundColor: 'rgba(146, 227, 60, 0.1)',
+		backgroundColor: `color-mix(in srgb, ${mainColor || colors.green} 10%, transparent)`,
 		border: `2px solid ${mainColor || colors.green}`,
 	},
 
@@ -81,7 +81,7 @@ export const createDateListStyles = (mainColor) => ({
 		fontWeight: 'bold',
 		marginLeft: toRem(10),
 		padding: `${toRem(2)} ${toRem(6)}`,
-		backgroundColor: 'rgba(146, 227, 60, 0.1)',
+		backgroundColor: `color-mix(in srgb, ${mainColor || colors.green} 10%, transparent)`,
 		borderRadius: toRem(4),
 	},
 
@@ -123,7 +123,8 @@ export const createDateListStyles = (mainColor) => ({
 		bottom: 0,
 		backgroundColor: colors.blueDark,
 		paddingTop: toRem(20),
-		borderTop: `1px solid ${colors.labelBG}`,
+		// borderTop: `1px solid ${colors.labelBG}`,
+		paddingBottom: toRem(20),
 	},
 
 	// Сообщение об ошибке

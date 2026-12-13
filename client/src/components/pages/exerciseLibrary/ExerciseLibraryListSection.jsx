@@ -54,11 +54,6 @@ export default function ExerciseLibraryListSection({
 		})).sort((a, b) => a.group.localeCompare(b.group)); // Сортируем группы по алфавиту
 	}, [userExercises, searchValue]);
 
-	// Подсчёт общего количества отфильтрованных упражнений
-	const totalFilteredCount = useMemo(() => {
-		return filteredAndGroupedExercises.reduce((sum, group) => sum + group.exercises.length, 0);
-	}, [filteredAndGroupedExercises]);
-
 	// Если идёт загрузка
 	if (isLoading && !error) {
 		return (

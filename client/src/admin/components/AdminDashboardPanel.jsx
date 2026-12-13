@@ -4,6 +4,9 @@ import AdminMetricCard from './AdminMetricCard.jsx'
 export default function AdminDashboardPanel({
 	overview,
 	canViewDashboard,
+	isOverviewLoaded,
+	isLoading,
+	onLoadData,
 	canExportBackup,
 	canRestoreBackup,
 	isExportingBackup,
@@ -56,30 +59,46 @@ export default function AdminDashboardPanel({
 						</div>
 					</div>
 
-					<div className="admin-highlight-grid">
-						{summaryHighlights.map((item) => (
-							<article className="admin-highlight-card" key={item.label}>
-								<span className="admin-highlight-label">{item.label}</span>
-								<strong className="admin-highlight-value">{item.value}</strong>
-								<p className="admin-highlight-description">{item.description}</p>
-							</article>
-						))}
-					</div>
+					{isOverviewLoaded ? (
+						<>
+							<div className="admin-highlight-grid">
+								{summaryHighlights.map((item) => (
+									<article className="admin-highlight-card" key={item.label}>
+										<span className="admin-highlight-label">{item.label}</span>
+										<strong className="admin-highlight-value">{item.value}</strong>
+										<p className="admin-highlight-description">{item.description}</p>
+									</article>
+								))}
+							</div>
 
-					<div className="admin-metric-grid">
-						<AdminMetricCard label="Users" value={overview.totalUsers} />
-						<AdminMetricCard label="Deleted users" value={overview.totalDeletedUsers} />
-						<AdminMetricCard label="Admins" value={overview.totalAdmins} />
-						<AdminMetricCard label="Moderators" value={overview.totalModerators} />
-						<AdminMetricCard label="Trainees" value={overview.totalTrainees} />
-						<AdminMetricCard label="Active users" value={overview.totalActiveUsers} />
-						<AdminMetricCard label="Suspended users" value={overview.totalSuspendedUsers} />
-						<AdminMetricCard label="Training plans" value={overview.totalTrainings} />
-						<AdminMetricCard label="Training dates" value={overview.totalTrainingDates} />
-						<AdminMetricCard label="Exercise logs" value={overview.totalExercises} />
-						<AdminMetricCard label="Templates" value={overview.totalTemplates} />
-						<AdminMetricCard label="Audit events" value={overview.totalAuditLogs} />
-					</div>
+							<div className="admin-metric-grid">
+								<AdminMetricCard label="Users" value={overview.totalUsers} />
+								<AdminMetricCard label="Deleted users" value={overview.totalDeletedUsers} />
+								<AdminMetricCard label="Admins" value={overview.totalAdmins} />
+								<AdminMetricCard label="Moderators" value={overview.totalModerators} />
+								<AdminMetricCard label="Trainees" value={overview.totalTrainees} />
+								<AdminMetricCard label="Active users" value={overview.totalActiveUsers} />
+								<AdminMetricCard label="Suspended users" value={overview.totalSuspendedUsers} />
+								<AdminMetricCard label="Training plans" value={overview.totalTrainings} />
+								<AdminMetricCard label="Training dates" value={overview.totalTrainingDates} />
+								<AdminMetricCard label="Exercise logs" value={overview.totalExercises} />
+								<AdminMetricCard label="Templates" value={overview.totalTemplates} />
+								<AdminMetricCard label="Audit events" value={overview.totalAuditLogs} />
+							</div>
+						</>
+					) : (
+						<div className="admin-empty-state">
+							<p>Load dashboard statistics when you need them.</p>
+							<button
+								type="button"
+								className="admin-primary-button"
+								onClick={onLoadData}
+								disabled={isLoading}
+							>
+								{isLoading ? 'Loading dashboard data...' : 'Load dashboard data'}
+							</button>
+						</div>
+					)}
 				</section>
 			) : null}
 

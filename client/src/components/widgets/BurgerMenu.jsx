@@ -1,6 +1,11 @@
 import React, { useContext, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaBullseye, FaChartLine, FaRegUser } from 'react-icons/fa';
+import {
+	FaBullseye,
+	FaChartLine,
+	FaHeadset,
+	FaRegUser,
+} from 'react-icons/fa';
 import { GiMuscleUp } from 'react-icons/gi';
 import { MdHomeFilled } from 'react-icons/md';
 import { GlobalContext } from '../../context/GlobalContext';
@@ -11,12 +16,17 @@ const menuItems = [
 	{ path: '/progress', label: 'Progress', Icon: FaChartLine },
 	{ path: '/exercise-library', label: 'Library', Icon: GiMuscleUp },
 	{ path: '/goals', label: 'Goals', Icon: FaBullseye },
+	{ path: '/support', label: 'Support', Icon: FaHeadset },
 	{ path: '/profile', label: 'Profile', Icon: FaRegUser },
 ];
 
 export default function BurgerMenu() {
 	const location = useLocation();
-	const { mainColor, showBurgerMenu, setShowBurgerMenu } = useContext(GlobalContext);
+	const {
+		mainColor,
+		showBurgerMenu,
+		setShowBurgerMenu,
+	} = useContext(GlobalContext);
 	const closeMenu = () => setShowBurgerMenu(false);
 
 	useEffect(() => {
@@ -38,7 +48,9 @@ export default function BurgerMenu() {
 			aria-hidden={!showBurgerMenu}
 			style={{
 				...style.burgerMenu,
-				transform: showBurgerMenu ? 'translateX(0)' : 'translateX(-100%)',
+				// transform: showBurgerMenu ? 'translateX(0)' : 'translateX(-100%)',
+				opacity: showBurgerMenu ? 1 : 0,
+				transition: 'opacity 0.3s ease-in-out',
 				visibility: showBurgerMenu ? 'visible' : 'hidden',
 			}}
 			onClick={closeMenu}
@@ -48,9 +60,10 @@ export default function BurgerMenu() {
 				style={style.navigationPanel}
 				onClick={(event) => event.stopPropagation()}
 			>
-				{menuItems.map(({ path, label, Icon }) => {
+				{menuItems.map((item) => {
+					const { path, label, Icon } = item;
 					const isActive = location.pathname === path;
-					const activeColor = mainColor || '#92E33C';
+					const activeColor = mainColor || 'var(--green)';
 
 					return (
 						<Link

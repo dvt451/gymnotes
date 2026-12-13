@@ -6,6 +6,20 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
+const adminRouteFallback = {
+	name: 'admin-route-fallback',
+	configureServer(server) {
+		server.middlewares.use((request, _response, next) => {
+			const pathname = request.url?.split('?')[0]
+			if (pathname === '/admin' || pathname?.startsWith('/admin/')) {
+				const queryIndex = request.url.indexOf('?')
+				const query = queryIndex >= 0 ? request.url.slice(queryIndex) : ''
+				request.url = `/admin.html${query}`
+			}
+			next()
+		})
+	},
+}
 
 export default defineConfig({
 	server: {
@@ -14,6 +28,7 @@ export default defineConfig({
 	},
 	plugins: [
 		react(),
+		adminRouteFallback,
 		VitePWA({
 			registerType: 'autoUpdate',
 			includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
@@ -21,8 +36,8 @@ export default defineConfig({
 				name: 'Lift Log',
 				short_name: 'Lift Log',
 				description: 'Track your workouts, progress, and fitness goals',
-				theme_color: '#1a1a1a',
-				background_color: '#ffffff',
+				theme_color: '#06090d',
+				background_color: '#06090d',
 				display: 'standalone',
 				scope: '/',
 				start_url: '/',
@@ -55,6 +70,7 @@ export default defineConfig({
 			},
 			workbox: {
 				globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+				navigateFallbackDenylist: [/^\/admin(?:\/|$)/],
 				runtimeCaching: [
 					{
 						urlPattern: /\/api\//,

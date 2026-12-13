@@ -13,6 +13,9 @@
 html,
 body {
 	height: 100%;
+	min-height: 100vh;
+	min-height: 100dvh;
+	background-color: var(--app-background, #11171e);
 }
 
 body {
@@ -22,8 +25,6 @@ body {
 		sans-serif;
 	font-size: 1rem;
 	font-weight: 400;
-
-	background-color: #06090D;
 	/* Оптимизация рендеринга */
 	text-rendering: optimizeLegibility;
 	-ms-text-size-adjust: 100%;
@@ -33,6 +34,8 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 
 	min-width: 20rem;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 /* Стилизация форм */
@@ -118,10 +121,23 @@ h6 {
 
 #root {
 	height: 100%;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 .wrapper {
 	position: relative;
+	isolation: isolate;
+	min-height: 100vh;
+	min-height: 100dvh;
+	background-color: var(--app-background, #11171e);
+}
+
+.app-content-layer {
+	position: relative;
+	z-index: 1;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 main {
@@ -184,8 +200,8 @@ main {
 	justify-content: center;
 	padding: 1.5rem;
 	background:
-		radial-gradient(circle at top, rgba(146, 227, 60, 0.16), transparent 38%),
-		#06090D;
+		radial-gradient(circle at top, color-mix(in srgb, var(--green) 16%, transparent), transparent 38%),
+		#21272f;
 }
 
 .app-loading-shell {
@@ -193,7 +209,7 @@ main {
 	padding: 2rem;
 	border-radius: 1.5rem;
 	background: rgba(12, 14, 20, 0.72);
-	border: 1px solid rgba(146, 227, 60, 0.28);
+	border: 1px solid color-mix(in srgb, var(--green) 28%, transparent);
 	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
 	backdrop-filter: blur(16px);
 	display: flex;
@@ -210,9 +226,13 @@ main {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: linear-gradient(145deg, rgba(146, 227, 60, 0.24), rgba(0, 200, 255, 0.16));
-	border: 1px solid rgba(146, 227, 60, 0.4);
-	color: #92E33C;
+	background: linear-gradient(
+		145deg,
+		color-mix(in srgb, var(--green) 24%, transparent),
+		color-mix(in srgb, var(--blueLight) 16%, transparent)
+	);
+	border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+	color: var(--green);
 	font-size: 1.5rem;
 	font-weight: 800;
 	letter-spacing: 0.08em;

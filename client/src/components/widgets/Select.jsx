@@ -71,10 +71,7 @@ export default function Select({
 	}, [normalizedOptions, value]);
 
 	useEffect(() => {
-		if (!isOpen) {
-			setSearchQuery('');
-			return undefined;
-		}
+		if (!isOpen) return undefined;
 
 		if (searchable && searchInputRef.current) {
 			setTimeout(() => searchInputRef.current?.focus(), 0);
@@ -83,6 +80,7 @@ export default function Select({
 		const handlePointerDownOutside = (event) => {
 			if (!selectRef.current?.contains(event.target)) {
 				setIsOpen(false);
+				setSearchQuery('');
 			}
 		};
 
@@ -94,13 +92,19 @@ export default function Select({
 
 	const toggleOpen = () => {
 		if (disabled) return;
-		setIsOpen((prev) => !prev);
+		if (isOpen) {
+			setIsOpen(false);
+			setSearchQuery('');
+		} else {
+			setIsOpen(true);
+		}
 	};
 
 	const handleSelect = (option) => {
 		if (disabled) return;
 		onChange?.(option?.value ?? option);
 		setIsOpen(false);
+		setSearchQuery('');
 	};
 
 	return (

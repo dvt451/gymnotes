@@ -7,7 +7,6 @@ import Nutritions from './nutritions/Nutritions';
 import { GlobalContext } from '../../../context/GlobalContext';
 import { AuthContext } from '../../../context/AuthContext';
 import Calendare from './CalendareSection/Calendare';
-import Gradient from '../../widgets/Gradient';
 import AppLoadingScreen from '../../widgets/Loading/AppLoadingScreen';
 
 export default function Home() {
@@ -17,7 +16,6 @@ export default function Home() {
 	const showNutritionSection = user?.user?.showNutritionSection !== false;
 	return (
 		<>
-			<Gradient />
 			<div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
 				<Header />
 				<main style={{

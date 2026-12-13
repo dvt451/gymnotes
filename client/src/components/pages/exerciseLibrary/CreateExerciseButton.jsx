@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { createExercisesStyles } from './ExersicesStyles';
 import { GlobalContext } from '../../../context/GlobalContext';
-import { colors, createCommonStyle } from '../../../styles/commonStyle';
+import { createCommonStyle } from '../../../styles/commonStyle';
 import Popup from '../../widgets/Popup';
 import { createPopupStyle } from '../../widgets/popupStyle';
 import MuscleGroupSelect from '../../widgets/MuscleGroupSelect';

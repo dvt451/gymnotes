@@ -2,8 +2,8 @@ import React from 'react'
 import { FaPause } from 'react-icons/fa'
 
 const localColors = {
-	neonGreen: '#92E33C',
-	neonYellow: '#FFCC00',
+	neonGreen: 'var(--green, #92E33C)',
+	neonYellow: 'var(--orange, #FFCC00)',
 	darkCard: '#0F121A',
 	darkSurface: '#171c27',
 	textMuted: '#7b849c',
@@ -37,10 +37,10 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 			borderRadius: '48px',
 			padding: '26px 12px 18px',
 			marginBottom: '22px',
-			boxShadow: `inset 0 8px 20px rgba(0,0,0,0.7), 0 0 0 1px ${localColors.neonGreen}11`,
+			boxShadow: `inset 0 8px 20px rgba(0,0,0,0.7), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
 			position: 'relative',
 			zIndex: 2,
-			border: `1px solid ${localColors.neonGreen}11`,
+			border: `1px solid color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
 			display: 'flex',
 			justifyContent: 'center',
 			alignItems: 'center',
@@ -120,8 +120,8 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 						fontVariantNumeric: 'tabular-nums',
 						color: isFinished ? localColors.neonYellow : '#ffffff',
 						textShadow: isFinished ?
-							`0 0 40px ${localColors.neonYellow}44` :
-							`0 0 40px ${localColors.neonGreen}33`,
+							`0 0 40px color-mix(in srgb, ${localColors.neonYellow} 27%, transparent)` :
+							`0 0 40px color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`,
 					}}>
 						{formatTime(time)}
 					</div>
@@ -135,8 +135,8 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 						fontWeight: 600,
 						marginTop: '4px',
 						textShadow: isFinished ?
-							`0 0 20px ${localColors.neonYellow}44` :
-							`0 0 20px ${localColors.neonGreen}44`,
+							`0 0 20px color-mix(in srgb, ${localColors.neonYellow} 27%, transparent)` :
+							`0 0 20px color-mix(in srgb, ${localColors.neonGreen} 27%, transparent)`,
 					}}>
 						<span style={{
 							display: 'inline-flex',
@@ -150,8 +150,8 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 								background: isFinished ? localColors.neonYellow : localColors.neonGreen,
 								borderRadius: '50%',
 								boxShadow: isFinished ?
-									`0 0 12px ${localColors.neonYellow}88` :
-									`0 0 12px ${localColors.neonGreen}88`,
+									`0 0 12px color-mix(in srgb, ${localColors.neonYellow} 53%, transparent)` :
+									`0 0 12px color-mix(in srgb, ${localColors.neonGreen} 53%, transparent)`,
 								opacity: 0.9,
 								animation: isRunning && !isPaused && !isFinished ? 'pulse-dot 1.4s infinite' : 'none',
 							}}></span>
@@ -170,7 +170,7 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 						fontSize: `${pauseIconSize}px`,
 						fontWeight: 700,
 						color: localColors.neonYellow,
-						textShadow: `0 0 60px ${localColors.neonYellow}88`,
+						textShadow: `0 0 60px color-mix(in srgb, ${localColors.neonYellow} 53%, transparent)`,
 						opacity: 0.5,
 						pointerEvents: 'none',
 						letterSpacing: '4px',

@@ -1,11 +1,11 @@
 // styles/commonStyle.js
 
 export const colors = {
-	blueDark: '#06090D',
-	blueLight: '#00C8FF',
+	blueDark: '#11171e',
+	blueLight: 'var(--blueLight, #00C8FF)',
 	labelBG: '#181E23',
-	green: '#92E33C', // Значение по умолчанию
-	orange: '#FFCC00',
+	green: 'var(--green, #92E33C)',
+	orange: 'var(--orange, #FFCC00)',
 	red: '#E33C3F',
 	gray: "#4d4d4d",
 	white: '#FFFFFF',
@@ -29,12 +29,15 @@ export const createCommonStyle = (mainColor) => ({
 	},
 	gradient: {
 		position: 'fixed',
-		top: 0,
-		left: 0,
+		inset: 0,
 		width: '100%',
 		height: '100%',
-		opacity: 0.5,
-		background: `linear-gradient(135deg, ${mainColor || colors.green} 0%, rgba(255, 255, 255, 0) 50%)`,
+		// minHeight: '100dvh',
+		zIndex: 0,
+		// opacity: 0.5,
+		pointerEvents: 'none',
+		// background: `#21272f`,
+		// background: `linear-gradient(135deg, ${mainColor || colors.green} 0%, rgba(255, 255, 255, 0) 100%)`,
 	},
 	title: {
 		fontSize: toRem(20),
@@ -42,7 +45,7 @@ export const createCommonStyle = (mainColor) => ({
 	},
 	commonSection: {
 		backgroundColor: `${colors.blueDark}99`,
-		border: `1px solid ${mainColor || colors.green}33`,
+		border: `1px solid color-mix(in srgb, ${mainColor || colors.green} 20%, transparent)`,
 		borderRadius: toRem(18),
 		padding: toRem(18),
 		backdropFilter: 'blur(12px)',

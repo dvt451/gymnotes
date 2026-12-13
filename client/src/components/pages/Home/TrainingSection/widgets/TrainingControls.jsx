@@ -1,14 +1,11 @@
 import React, { useContext } from 'react';
+import { FaPen } from 'react-icons/fa';
 import { colors, createCommonStyle } from '../../../../../styles/commonStyle';
 import { GlobalContext } from '../../../../../context/GlobalContext';
 
 function TrainingControls({
 	editState,
-	isReordering,
-	isLoading,
 	onToggleEdit,
-	onSaveReorder,
-	onAddTraining
 }) {
 	const { mainColor } = useContext(GlobalContext);
 	const commonStyle = createCommonStyle(mainColor);
@@ -33,7 +30,7 @@ function TrainingControls({
 					{editState ? 'Editing...' : 'Edit...'}
 				</span>
 				{editState ?
-					<img src="/img/icons/editorange.png" alt="Edit icon" style={commonStyle.EditIcon} />
+					<FaPen aria-hidden="true" style={{ width: '24px', height: '24px', color: colors.orange }} />
 					: <img src="/img/icons/edit.png" alt="Edit icon" style={commonStyle.EditIcon} />
 				}
 			</button>

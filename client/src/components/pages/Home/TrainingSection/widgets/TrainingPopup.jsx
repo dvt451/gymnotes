@@ -8,7 +8,6 @@ import LoadingButton from '../../../../widgets/LoadingButton';
 function TrainingPopup({
 	isOpen,
 	mode, // 'create' | 'edit'
-	training = null,
 	name,
 	text,
 	isLoading,

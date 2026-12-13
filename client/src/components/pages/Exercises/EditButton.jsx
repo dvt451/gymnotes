@@ -1,4 +1,5 @@
 import React, { useContext } from 'react'
+import { FaPen } from 'react-icons/fa';
 import { createCommonStyle } from '../../../styles/commonStyle';
 import { GlobalContext } from '../../../context/GlobalContext';
 
@@ -14,7 +15,7 @@ export default function EditButton({
 			...commonStyle.exerciseEditButton,
 			...editState && commonStyle.exerciseEditButtonEditing
 		}} onClick={() => setEditState(!editState)}>
-			{editState ? <img src="/img/icons/editblack.png" alt="icon" /> : <img src="/img/icons/editorange.png" alt="icon" />}
+				{editState ? <img src="/img/icons/editblack.png" alt="icon" /> : <FaPen aria-hidden="true" style={{ width: '24px', height: '24px', color: 'var(--orange)' }} />}
 		</button >
 	)
 }

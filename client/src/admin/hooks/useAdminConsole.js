@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
 	API_BASE_URL,
 	PERMISSION_DEFINITIONS,
@@ -27,11 +28,16 @@ import {
 import useAdminSelectStyles from './useAdminSelectStyles.js'
 
 export default function useAdminConsole() {
-	const initialState = getAdminInitialState()
+	const initialState = useMemo(() => getAdminInitialState(), [])
+	const location = useLocation()
+	const navigate = useNavigate()
 	const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY) || '')
 	const [adminUser, setAdminUser] = useState(null)
 	const [overview, setOverview] = useState(initialState.overview)
+	const [isOverviewLoaded, setIsOverviewLoaded] = useState(false)
 	const [users, setUsers] = useState(initialState.users)
+	const [hasRequestedUsers, setHasRequestedUsers] = useState(false)
+	const [hasLoadedUsers, setHasLoadedUsers] = useState(false)
 	const [usersPagination, setUsersPagination] = useState(initialState.usersPagination)
 	const [auditLogs, setAuditLogs] = useState(initialState.auditLogs)
 	const [auditPagination, setAuditPagination] = useState(initialState.auditPagination)
@@ -40,8 +46,11 @@ export default function useAdminConsole() {
 	const [userQuery, setUserQuery] = useState(defaultUserQuery)
 	const [auditQuery, setAuditQuery] = useState(defaultAuditQuery)
 	const [selectedUserId, setSelectedUserId] = useState('')
+	const [supportTargetUserId, setSupportTargetUserId] = useState('')
 	const [selectedUserDetail, setSelectedUserDetail] = useState(initialState.selectedUserDetail)
-	const [activeTab, setActiveTab] = useState('users')
+	const lastPathSegment = location.pathname.replace(/\/+$/, '').split('/').pop()
+	const activeTab = ['admin', 'admin.html', ''].includes(lastPathSegment) ? 'dashboard' : lastPathSegment
+	const setActiveTab = useCallback((section) => navigate(`/admin/${section}`), [navigate])
 	const [availableRoles, setAvailableRoles] = useState(initialState.availableRoles)
 	const [protectedRoles, setProtectedRoles] = useState(initialState.protectedRoles)
 	const [rolePermissions, setRolePermissions] = useState(initialState.rolePermissions)
@@ -61,6 +70,8 @@ export default function useAdminConsole() {
 	const [isCreatingRole, setIsCreatingRole] = useState(false)
 	const [deletingRole, setDeletingRole] = useState('')
 	const [busyActionKey, setBusyActionKey] = useState('')
+	const [isStartingSupportConversation, setIsStartingSupportConversation] = useState(false)
+	const [isSendingNotification, setIsSendingNotification] = useState(false)
 	const [message, setMessage] = useState(null)
 
 	const adminSelectStyles = useAdminSelectStyles()
@@ -73,6 +84,8 @@ export default function useAdminConsole() {
 			: rolePermissions[currentUserRole] || defaultRolePermissions[currentUserRole] || defaultRolePermissions.user)
 	const canViewDashboard = Boolean(currentUserPermissions.viewDashboard)
 	const canViewUsers = Boolean(currentUserPermissions.viewUsers)
+	const canManageSupport = Boolean(currentUserPermissions.manageSupport)
+	const canManageNotifications = Boolean(currentUserPermissions.manageNotifications)
 	const canViewAuditLogs = Boolean(currentUserPermissions.viewAuditLogs)
 	const canClearAuditLogs = Boolean(currentUserPermissions.clearAuditLogs)
 	const canViewAccessMap = Boolean(currentUserPermissions.viewAccessMap)
@@ -90,6 +103,8 @@ export default function useAdminConsole() {
 		canAccessDashboardTab ? { id: 'dashboard', label: 'Dashboard' } : null,
 		canViewUsers ? { id: 'users', label: 'Users' } : null,
 		canViewUsers ? { id: 'admins', label: 'Admins' } : null,
+		canManageSupport ? { id: 'support', label: 'Support' } : null,
+		canManageNotifications ? { id: 'notifications', label: 'Notifications' } : null,
 		canManageRolePermissions ? { id: 'permissions', label: 'Permissions' } : null,
 		canViewAuditLogs || canClearAuditLogs ? { id: 'audit', label: 'Audit' } : null,
 	].filter(Boolean)
@@ -111,22 +126,26 @@ export default function useAdminConsole() {
 		[token]
 	)
 
-	const resetSession = (nextMessage = null) => {
+	const resetSession = useCallback((nextMessage = null) => {
 		localStorage.removeItem(TOKEN_STORAGE_KEY)
 		setToken('')
 		setAdminUser(null)
 		setOverview(initialState.overview)
+		setIsOverviewLoaded(false)
 		setAvailableRoles(defaultAvailableRoles)
 		setProtectedRoles(defaultProtectedRoles)
 		setRolePermissions(initialState.rolePermissions)
 		setNewRoleName('')
 		setUsers(initialState.users)
+		setHasRequestedUsers(false)
+		setHasLoadedUsers(false)
 		setUsersPagination(initialState.usersPagination)
 		setAuditLogs(initialState.auditLogs)
 		setAuditPagination(initialState.auditPagination)
 		setDraftRoles({})
 		setPermissionOverrideDrafts({})
 		setSelectedUserId('')
+		setSupportTargetUserId('')
 		setSelectedUserDetail(initialState.selectedUserDetail)
 		setActiveTab('dashboard')
 		setIsClearingAuditLogs(false)
@@ -134,9 +153,9 @@ export default function useAdminConsole() {
 		setIsCreatingRole(false)
 		setDeletingRole('')
 		setMessage(nextMessage)
-	}
+	}, [initialState, setActiveTab])
 
-	const loadSummary = async (activeToken = token, { silent = false } = {}) => {
+	const loadSummary = useCallback(async (activeToken = token, { silent = false, includeOverview = false } = {}) => {
 		if (!activeToken) {
 			return
 		}
@@ -154,7 +173,7 @@ export default function useAdminConsole() {
 					? fullAdminPermissions
 					: defaultRolePermissions[meData.user?.role] || defaultRolePermissions.user)
 			const [overviewData, roleData, permissionData] = await Promise.all([
-				mePermissions.viewDashboard
+				includeOverview && mePermissions.viewDashboard
 					? fetchJson(`${API_BASE_URL}/api/admin/overview`, { headers })
 					: Promise.resolve(null),
 				fetchJson(`${API_BASE_URL}/api/admin/roles`, { headers }),
@@ -167,7 +186,10 @@ export default function useAdminConsole() {
 				: defaultAvailableRoles
 
 			setAdminUser(meData.user)
-			setOverview(overviewData?.overview || initialState.overview)
+			if (overviewData) {
+				setOverview(overviewData.overview || initialState.overview)
+				setIsOverviewLoaded(true)
+			}
 			setAvailableRoles(nextRoles)
 			setProtectedRoles(roleData?.protectedRoles || defaultProtectedRoles)
 			setRolePermissions(
@@ -182,9 +204,9 @@ export default function useAdminConsole() {
 		} finally {
 			setIsRefreshingSummary(false)
 		}
-	}
+	}, [initialState, resetSession, token])
 
-	const loadUsers = async (activeToken = token, query = userQuery, role = roleScope) => {
+	const loadUsers = useCallback(async (activeToken = token, query = userQuery, role = roleScope) => {
 		if (!activeToken) {
 			return
 		}
@@ -198,6 +220,7 @@ export default function useAdminConsole() {
 
 			setUsers(data.users || [])
 			setUsersPagination(data.pagination || initialState.usersPagination)
+			setHasLoadedUsers(true)
 			setDraftRoles(
 				Object.fromEntries((data.users || []).map((user) => [user.id, user.role]))
 			)
@@ -207,9 +230,9 @@ export default function useAdminConsole() {
 		} finally {
 			setIsUsersLoading(false)
 		}
-	}
+	}, [initialState, resetSession, roleScope, token, userQuery])
 
-	const loadAuditLogs = async (activeToken = token, query = auditQuery) => {
+	const loadAuditLogs = useCallback(async (activeToken = token, query = auditQuery) => {
 		if (!activeToken) {
 			return
 		}
@@ -229,9 +252,9 @@ export default function useAdminConsole() {
 		} finally {
 			setIsAuditLoading(false)
 		}
-	}
+	}, [auditQuery, initialState, resetSession, token])
 
-	const loadUserDetail = async (userId, activeToken = token) => {
+	const loadUserDetail = useCallback(async (userId, activeToken = token) => {
 		if (!activeToken || !userId) {
 			setSelectedUserDetail(initialState.selectedUserDetail)
 			return
@@ -260,14 +283,17 @@ export default function useAdminConsole() {
 		} finally {
 			setIsDetailLoading(false)
 		}
-	}
+	}, [initialState, token])
 
 	const refreshCurrentView = async (activeToken = token) => {
-		await loadSummary(activeToken, { silent: true })
+		await loadSummary(activeToken, {
+			silent: true,
+			includeOverview: activeTab === 'dashboard',
+		})
 
 		if (activeTab === 'audit' && canViewAuditLogs) {
 			await loadAuditLogs(activeToken, auditQuery)
-		} else if (activeTab === 'users' || activeTab === 'admins') {
+		} else if (hasRequestedUsers && (activeTab === 'users' || activeTab === 'admins')) {
 			await loadUsers(activeToken, userQuery, roleScope)
 		}
 
@@ -288,11 +314,6 @@ export default function useAdminConsole() {
 			setIsBootstrapping(true)
 			try {
 				await loadSummary(token)
-				if (activeTab === 'audit' && canViewAuditLogs) {
-					await loadAuditLogs(token, auditQuery)
-				} else if (activeTab === 'users' || activeTab === 'admins') {
-					await loadUsers(token, userQuery, roleScope)
-				}
 			} finally {
 				if (mounted) {
 					setIsBootstrapping(false)
@@ -305,17 +326,17 @@ export default function useAdminConsole() {
 		return () => {
 			mounted = false
 		}
-	}, [token])
+	}, [loadSummary, token])
 
 	useEffect(() => {
 		if (!token) {
 			return
 		}
 
-		if (activeTab === 'users' || activeTab === 'admins') {
+		if (hasRequestedUsers && (activeTab === 'users' || activeTab === 'admins')) {
 			loadUsers(token, userQuery, roleScope)
 		}
-	}, [token, activeTab, roleScope, userQuery.page, userQuery.pageSize, userQuery.search, userQuery.status, userQuery.includeDeleted])
+	}, [activeTab, hasRequestedUsers, loadUsers, roleScope, token, userQuery])
 
 	useEffect(() => {
 		if (!token || activeTab !== 'audit' || !canViewAuditLogs) {
@@ -323,7 +344,7 @@ export default function useAdminConsole() {
 		}
 
 		loadAuditLogs(token, auditQuery)
-	}, [token, activeTab, canViewAuditLogs, auditQuery.page, auditQuery.pageSize, auditQuery.search])
+	}, [activeTab, auditQuery, canViewAuditLogs, loadAuditLogs, token])
 
 	useEffect(() => {
 		if (!token || !selectedUserId) {
@@ -332,14 +353,18 @@ export default function useAdminConsole() {
 		}
 
 		loadUserDetail(selectedUserId, token)
-	}, [token, selectedUserId])
+	}, [initialState.selectedUserDetail, loadUserDetail, selectedUserId, token])
 
 	useEffect(() => {
 		if (activeTab !== 'users' && activeTab !== 'admins') {
 			setSelectedUserId('')
 			setSelectedUserDetail(initialState.selectedUserDetail)
 		}
-	}, [activeTab])
+
+		if (activeTab !== 'support') {
+			setSupportTargetUserId('')
+		}
+	}, [activeTab, initialState.selectedUserDetail])
 
 	useEffect(() => {
 		if (visibleTabs.length === 0) {
@@ -347,9 +372,9 @@ export default function useAdminConsole() {
 		}
 
 		if (!visibleTabs.some((tab) => tab.id === activeTab)) {
-			setActiveTab(visibleTabs[0].id)
+			navigate(`/admin/${visibleTabs[0].id}`, { replace: true })
 		}
-	}, [activeTab, visibleTabs])
+	}, [activeTab, navigate, visibleTabs])
 
 	const handleLoginChange = (event) => {
 		const { name, value } = event.target
@@ -435,7 +460,7 @@ export default function useAdminConsole() {
 
 			const backup = data.backup || data
 			const contentDisposition = response.headers.get('content-disposition') || ''
-			const filenameMatch = contentDisposition.match(/filename=\"([^\"]+)\"/i)
+			const filenameMatch = contentDisposition.match(/filename="([^"]+)"/i)
 			const filename =
 				filenameMatch?.[1] ||
 				`liftlog-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
@@ -739,6 +764,8 @@ export default function useAdminConsole() {
 		}))
 	}
 
+	const handleLoadUsers = () => setHasRequestedUsers(true)
+
 	const handleAuditQueryChange = (field, value) => {
 		setAuditQuery((current) => ({
 			...current,
@@ -881,11 +908,59 @@ export default function useAdminConsole() {
 		})
 	}
 
+	const handleStartSupportConversation = async (userId) => {
+		if (!token || !userId || !canManageSupport || isStartingSupportConversation) return
+
+		setIsStartingSupportConversation(true)
+		setMessage(null)
+
+		try {
+			await fetchJson(`${API_BASE_URL}/api/admin/support/conversations/${userId}`, {
+				method: 'PUT',
+				headers: authHeaders,
+			})
+			setSupportTargetUserId(userId)
+			setActiveTab('support')
+			setMessage(createMessage('success', 'Support conversation opened'))
+		} catch (error) {
+			setMessage(createMessage('error', error.message || 'Unable to open support conversation'))
+		} finally {
+			setIsStartingSupportConversation(false)
+		}
+	}
+
+	const handleSendNotification = async ({ message: notificationMessage, recipientEmail }) => {
+		if (!canManageNotifications || isSendingNotification) return false
+
+		setIsSendingNotification(true)
+		setMessage(null)
+		try {
+			const data = await fetchJson(`${API_BASE_URL}/api/admin/notifications`, {
+				method: 'POST',
+				headers: authHeaders,
+				body: JSON.stringify({
+					message: notificationMessage,
+					type: 'update',
+					recipientEmail,
+				}),
+			})
+			setMessage(createMessage('success', `Notification sent to ${data.recipientCount} recipient(s)`))
+			return true
+		} catch (error) {
+			setMessage(createMessage('error', error.message || 'Unable to send notification'))
+			return false
+		} finally {
+			setIsSendingNotification(false)
+		}
+	}
+
 	return {
 		token,
 		adminUser,
 		overview,
+		isOverviewLoaded,
 		users,
+		hasLoadedUsers,
 		usersPagination,
 		auditLogs,
 		auditPagination,
@@ -894,6 +969,7 @@ export default function useAdminConsole() {
 		userQuery,
 		auditQuery,
 		selectedUserId,
+		supportTargetUserId,
 		selectedUserDetail,
 		activeTab,
 		availableRoles,
@@ -914,6 +990,9 @@ export default function useAdminConsole() {
 		isCreatingRole,
 		deletingRole,
 		busyActionKey,
+		isStartingSupportConversation,
+		isSendingNotification,
+		handleSendNotification,
 		message,
 		currentUserRole,
 		adminSelectStyles,
@@ -921,6 +1000,8 @@ export default function useAdminConsole() {
 		selectedPermissionOverrideDraft,
 		canViewDashboard,
 		canViewUsers,
+		canManageSupport,
+		canManageNotifications,
 		canViewAuditLogs,
 		canClearAuditLogs,
 		canViewAccessMap,
@@ -949,12 +1030,14 @@ export default function useAdminConsole() {
 		handlePermissionOverrideSave,
 		handleClearAuditLogs,
 		handleUserQueryChange,
+		handleLoadUsers,
 		handleAuditQueryChange,
 		handleRoleSave,
 		handleStatusToggle,
 		handleDeleteUser,
 		handleRestoreUser,
 		handlePermanentDeleteUser,
+		handleStartSupportConversation,
 		setActiveTab,
 		setNewRoleName,
 		setSelectedUserId,

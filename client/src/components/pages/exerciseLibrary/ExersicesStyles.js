@@ -210,7 +210,7 @@ export const createExercisesStyles = (mainColor) => ({
 		maxWidth: toRem(400),
 		width: '90%',
 		border: `2px solid ${colors.blueLight}`,
-		boxShadow: `0 10px 40px rgba(0, 200, 255, 0.2)`,
+		boxShadow: `0 10px 40px color-mix(in srgb, ${colors.blueLight} 20%, transparent)`,
 	},
 
 	modalTitle: {
@@ -233,7 +233,7 @@ export const createExercisesStyles = (mainColor) => ({
 		'&:focus': {
 			outline: 'none',
 			borderColor: colors.blueLight,
-			boxShadow: `0 0 0 2px rgba(0, 200, 255, 0.2)`,
+			boxShadow: `0 0 0 2px color-mix(in srgb, ${colors.blueLight} 20%, transparent)`,
 		},
 	},
 
@@ -249,7 +249,7 @@ export const createExercisesStyles = (mainColor) => ({
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',
 		'&:hover': {
-			backgroundColor: '#7ac22a',
+			backgroundColor: 'color-mix(in srgb, var(--green) 84%, black)',
 			transform: 'translateY(-2px)',
 		},
 		'&:active': {
@@ -292,54 +292,11 @@ export const createExercisesStyles = (mainColor) => ({
 		textAlign: 'left',
 		fontSize: toRem(16),
 		'&:hover': {
-			backgroundColor: 'rgba(0, 200, 255, 0.1)',
+			backgroundColor: `color-mix(in srgb, ${colors.blueLight} 10%, transparent)`,
 			transform: 'translateX(5px)',
 		},
 	},
 
-
-	header: {
-		marginBottom: toRem(30),
-		paddingBottom: toRem(20),
-		borderBottom: `2px solid ${colors.blueLight}`,
-	},
-
-	title: {
-		fontSize: toRem(24),
-		fontWeight: '700',
-		color: colors.white,
-		margin: `0 0 ${toRem(10)} 0`,
-		lineHeight: 1.3,
-	},
-
-	date: {
-		fontSize: toRem(18),
-		color: colors.blueLight,
-		fontWeight: '600',
-		margin: 0,
-		opacity: 0.9,
-	},
-
-	noExercises: {
-		textAlign: 'center',
-		color: colors.gray,
-		fontSize: toRem(16),
-		padding: `${toRem(40)} ${toRem(20)}`,
-		fontStyle: 'italic',
-		backgroundColor: 'rgba(24, 30, 35, 0.5)',
-		borderRadius: toRem(10),
-		margin: `${toRem(20)} 0`,
-	},
-
-	error: {
-		textAlign: 'center',
-		color: colors.red,
-		fontSize: toRem(16),
-		padding: toRem(20),
-		backgroundColor: 'rgba(227, 60, 63, 0.1)',
-		borderRadius: toRem(10),
-		margin: `${toRem(20)} 0`,
-	},
 
 	list: {
 		display: 'flex',
@@ -387,8 +344,8 @@ export const createExercisesStyles = (mainColor) => ({
 		},
 	},
 	muscleGroupBadge: {
-		backgroundColor: 'rgba(0, 200, 255, 0.12)',
-		border: `1px solid rgba(0, 200, 255, 0.35)`,
+		backgroundColor: `color-mix(in srgb, ${colors.blueLight} 12%, transparent)`,
+		border: `1px solid color-mix(in srgb, ${colors.blueLight} 35%, transparent)`,
 		borderRadius: toRem(999),
 		color: colors.blueLight,
 		fontSize: toRem(12),
@@ -505,7 +462,7 @@ export const createExercisesStyles = (mainColor) => ({
 		borderRadius: toRem(6),
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',
-		backgroundColor: 'rgba(0, 200, 255,1)',
+		backgroundColor: colors.blueLight,
 		margin: toRem(10),
 	},
 	// ========== СТИЛИ ДЛЯ КОМПОНЕНТА ADDWEIGHT ==========
@@ -540,21 +497,13 @@ export const createExercisesStyles = (mainColor) => ({
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',
 		'&:hover': {
-			backgroundColor: '#7ac22a',
+			backgroundColor: 'color-mix(in srgb, var(--green) 84%, black)',
 			transform: 'translateY(-2px)',
 		},
 	},
 
 	// ========== МОДАЛЬНЫЕ ОКНА (используем commonStyle) ==========
 
-
-	modalTitle: {
-		fontSize: toRem(20),
-		fontWeight: 'bold',
-		color: colors.white,
-		marginBottom: toRem(20),
-		textAlign: 'center',
-	},
 
 	modalButtons: {
 		display: 'flex',

@@ -13,7 +13,6 @@ import ExerciseLibraryMuscleGroupsPanel from './ExerciseLibraryMuscleGroupsPanel
 import RenameExercisePopup from './RenameExercisePopup';
 import RenameMuscleGroupPopup from './RenameMuscleGroupPopup';
 import { useExerciseLibraryManager } from './useExerciseLibraryManager';
-import Gradient from '../../widgets/Gradient';
 import SectionSkeleton from '../../widgets/Loading/SectionSkeleton';
 import ExerciseHistoryModal from '../Exercises/ExerciseItem/ExerciseHistoryModal';
 
@@ -107,7 +106,6 @@ export default function ExerciseLibrary() {
 
 	return (
 		<>
-			<Gradient />
 			<div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
 				<Header />
 				<main style={styles.container}>

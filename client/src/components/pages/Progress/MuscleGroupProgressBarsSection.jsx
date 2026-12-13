@@ -1,18 +1,12 @@
-import React, { useContext } from 'react';
 import {
 	formatPercent,
-	getProgressTone,
 	getProgressVisualValue,
 } from './progressUtils';
-import { createCommonStyle } from '../../../styles/commonStyle';
-import { GlobalContext } from '../../../context/GlobalContext';
 
 export default function MuscleGroupProgressBarsSection({
 	muscleGroups = [],
 	progressStyles,
 }) {
-	const { mainColor } = useContext(GlobalContext);
-	const commonStyle = createCommonStyle(mainColor);
 	return (
 		<div style={{ ...progressStyles.section, width: '100%' }}>
 			<div style={progressStyles.progressBarSectionList}>

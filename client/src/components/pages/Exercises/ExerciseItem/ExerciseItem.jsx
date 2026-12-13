@@ -4,7 +4,7 @@ import Weights from './Weights/Weights';
 import DeleteExerciseItem from './DeleteExerciseItem';
 import Popup from '../../../widgets/Popup';
 import { GlobalContext } from '../../../../context/GlobalContext';
-import { createCommonStyle } from '../../../../styles/commonStyle';
+import { colors, createCommonStyle } from '../../../../styles/commonStyle';
 import { getToken } from '../../../utils/getToken';
 import { FaPen } from 'react-icons/fa';
 import { createPopupStyle } from '../../../widgets/popupStyle';
@@ -155,7 +155,7 @@ export default function ExerciseItem({
 							style={{
 								background: 'transparent',
 								border: 'none',
-								color: '#00C8FF',
+								color: colors.blueLight,
 								cursor: 'pointer',
 								padding: '6px',
 								fontSize: '16px',
@@ -178,7 +178,7 @@ export default function ExerciseItem({
 						<button
 							type="button"
 							onClick={openRenamePopup}
-							style={{ ...styles.deleteExerciseBtn, color: '#00C8FF' }}
+							style={{ ...styles.deleteExerciseBtn, color: colors.blueLight }}
 							aria-label="Переименовать упражнение"
 							title="Переименовать"
 						>

@@ -79,7 +79,7 @@ export const createExercisesStyles = (mainColor) => ({
 		maxWidth: toRem(400),
 		width: '90%',
 		border: `2px solid ${colors.blueLight}`,
-		boxShadow: `0 10px 40px rgba(0, 200, 255, 0.2)`,
+		boxShadow: `0 10px 40px color-mix(in srgb, ${colors.blueLight} 20%, transparent)`,
 	},
 
 	modalTitle: {
@@ -102,7 +102,7 @@ export const createExercisesStyles = (mainColor) => ({
 		'&:focus': {
 			outline: 'none',
 			borderColor: colors.blueLight,
-			boxShadow: `0 0 0 2px rgba(0, 200, 255, 0.2)`,
+			boxShadow: `0 0 0 2px color-mix(in srgb, ${colors.blueLight} 20%, transparent)`,
 		},
 	},
 
@@ -118,7 +118,7 @@ export const createExercisesStyles = (mainColor) => ({
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',
 		'&:hover': {
-			backgroundColor: '#7ac22a',
+			backgroundColor: 'color-mix(in srgb, var(--green) 84%, black)',
 			transform: 'translateY(-2px)',
 		},
 		'&:active': {
@@ -161,53 +161,10 @@ export const createExercisesStyles = (mainColor) => ({
 		textAlign: 'left',
 		fontSize: toRem(16),
 		'&:hover': {
-			backgroundColor: 'rgba(0, 200, 255, 0.1)',
+			backgroundColor: `color-mix(in srgb, ${colors.blueLight} 10%, transparent)`,
 			transform: 'translateX(5px)',
 		},
 	},
-	container: {
-		backgroundColor: colors.blueDark,
-		minHeight: '100vh',
-		padding: `${toRem(20)} ${toRem(20)} ${toRem(100)}`,
-	},
-
-	header: {
-		marginBottom: toRem(30),
-		paddingBottom: toRem(20),
-		borderBottom: `2px solid ${colors.blueLight}`,
-	},
-
-
-
-	date: {
-		fontSize: toRem(18),
-		color: colors.blueLight,
-		fontWeight: '600',
-		margin: 0,
-		opacity: 0.9,
-	},
-
-	noExercises: {
-		textAlign: 'center',
-		color: colors.gray,
-		fontSize: toRem(16),
-		padding: `${toRem(40)} ${toRem(20)}`,
-		fontStyle: 'italic',
-		backgroundColor: 'rgba(24, 30, 35, 0.5)',
-		borderRadius: toRem(10),
-		margin: `${toRem(20)} 0`,
-	},
-
-	error: {
-		textAlign: 'center',
-		color: colors.red,
-		fontSize: toRem(16),
-		padding: toRem(20),
-		backgroundColor: 'rgba(227, 60, 63, 0.1)',
-		borderRadius: toRem(10),
-		margin: `${toRem(20)} 0`,
-	},
-
 	list: {
 		display: 'flex',
 		flexDirection: 'column',
@@ -235,7 +192,6 @@ export const createExercisesStyles = (mainColor) => ({
 	// ========== СТИЛИ ДЛЯ КОМПОНЕНТА EXERCISEITEM ==========
 	exerciseBlock: {
 		// backgroundColor: '#12151a',
-		backgroundColor: '#21242b',
 		backgroundColor: colors.labelBG + '99',
 		borderRadius: toRem(12),
 		overflow: 'hidden',
@@ -572,21 +528,13 @@ export const createExercisesStyles = (mainColor) => ({
 		cursor: 'pointer',
 		transition: 'all 0.3s ease',
 		'&:hover': {
-			backgroundColor: '#7ac22a',
+			backgroundColor: 'color-mix(in srgb, var(--green) 84%, black)',
 			transform: 'translateY(-2px)',
 		},
 	},
 
 	// ========== МОДАЛЬНЫЕ ОКНА (используем commonStyle) ==========
 
-
-	modalTitle: {
-		fontSize: toRem(20),
-		fontWeight: 'bold',
-		color: colors.white,
-		marginBottom: toRem(20),
-		textAlign: 'center',
-	},
 
 	modalButtons: {
 		display: 'flex',

@@ -140,7 +140,7 @@ export default function PrevWeights({
 										width: toRem(40),
 										height: toRem(40),
 									    flex: '2.5rem 0 0',
-										backgroundColor: colors.blueLight + 30,
+										backgroundColor: 'color-mix(in srgb, var(--blueLight) 19%, transparent)',
 									}}><BiMessageDetail style={{ fontSize: toRem(20) }} />
 									</span>
 									<div>

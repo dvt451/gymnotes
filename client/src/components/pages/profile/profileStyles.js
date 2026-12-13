@@ -3,14 +3,12 @@ import { colors, toRem } from "../../../styles/commonStyle";
 
 export const createProfileStyles = (mainColor) => ({
 	profileSection: {
-		textAlign: 'center',
-		marginBottom: '30px',
-		paddingBottom: '20px',
-		padding: '18px',
-		paddingBottom: '95px',
+		width: '100%',
+		margin: '0 auto 30px',
+		padding: '18px 22px 120px',
 		display: 'flex',
 		flexDirection: 'column',
-		alignItems: 'center',
+		alignItems: 'stretch',
 		gap: toRem(20),
 	},
 	editSection: {
@@ -45,9 +43,6 @@ export const createProfileStyles = (mainColor) => ({
 		gap: '10px',
 		marginTop: '20px',
 	},
-	submitButton: {
-		color: mainColor || colors.green,
-	},
 	saveButton: {
 		flex: 1,
 		padding: '12px',
@@ -67,18 +62,6 @@ export const createProfileStyles = (mainColor) => ({
 	saveButtonDisabled: {
 		backgroundColor: '#ccc',
 		cursor: 'not-allowed',
-	},
-	cancelButton: {
-		flex: 1,
-		padding: '12px',
-		backgroundColor: '#f0f0f0',
-		color: '#666',
-		border: 'none',
-		borderRadius: '8px',
-		fontSize: '15px',
-		fontWeight: '600',
-		cursor: 'pointer',
-		transition: 'background-color 0.2s',
 	},
 	infoSection: {
 		marginBottom: '25px',
@@ -106,13 +89,6 @@ export const createProfileStyles = (mainColor) => ({
 	editButtonHover: {
 		backgroundColor: '#4a90e2',
 		color: 'white',
-	},
-	infoEditRow: {
-		display: 'flex',
-		gap: '10px',
-		width: '100%',
-		justifyContent: 'space-between',
-		alignItems: 'center',
 	},
 	logoutButton: {
 		width: '100%',

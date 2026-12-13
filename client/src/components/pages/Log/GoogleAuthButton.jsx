@@ -53,13 +53,14 @@ export default function GoogleAuthButton({
 	}, [onCredential, onError]);
 
 	useEffect(() => {
-		if (!clientId || !containerRef.current) return undefined;
+		const container = containerRef.current;
+		if (!clientId || !container) return undefined;
 
 		let isDisposed = false;
 
 		loadGoogleScript()
 			.then((google) => {
-				if (isDisposed || !google?.accounts?.id || !containerRef.current) return;
+				if (isDisposed || !google?.accounts?.id) return;
 
 				if (initializedClientId !== clientId) {
 					google.accounts.id.initialize({
@@ -82,18 +83,18 @@ export default function GoogleAuthButton({
 				const renderConfig = JSON.stringify({
 					clientId,
 					text,
-					width: containerRef.current.offsetWidth || 320,
+					width: container.offsetWidth || 320,
 				});
 				if (renderedConfigRef.current === renderConfig) return;
 
-				containerRef.current.innerHTML = '';
-				google.accounts.id.renderButton(containerRef.current, {
+				container.innerHTML = '';
+				google.accounts.id.renderButton(container, {
 					theme: 'filled_black',
 					size: 'large',
 					type: 'standard',
 					shape: 'rectangular',
 					text,
-					width: containerRef.current.offsetWidth || 320,
+					width: container.offsetWidth || 320,
 				});
 				renderedConfigRef.current = renderConfig;
 			})
@@ -105,8 +106,8 @@ export default function GoogleAuthButton({
 
 		return () => {
 			isDisposed = true;
-			if (containerRef.current && initializedClientId !== clientId) {
-				containerRef.current.innerHTML = '';
+			if (initializedClientId !== clientId) {
+				container.innerHTML = '';
 			}
 		};
 	}, [clientId, text]);

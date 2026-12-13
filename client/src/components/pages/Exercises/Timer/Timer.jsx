@@ -8,8 +8,8 @@ import { GlobalContext } from '../../../../context/GlobalContext'
 
 // Custom colors matching the design
 const localColors = {
-	neonGreen: '#92E33C',
-	neonYellow: '#FFCC00',
+	neonGreen: 'var(--green, #92E33C)',
+	neonYellow: 'var(--orange, #FFCC00)',
 	darkBg: '#0C0E14',
 	darkCard: '#0F121A',
 	darkSurface: '#171c27',
@@ -22,15 +22,43 @@ export default function Timer() {
 	const [minutes, setMinutes] = useState(1)
 	const [seconds, setSeconds] = useState(24)
 	const [currentTime, setCurrentTime] = useState(84)
-	const [totalTime, setTotalTime] = useState(84)
+	const totalTime = minutes * 60 + seconds
 	const [isRunning, setIsRunning] = useState(false)
 	const [isPaused, setIsPaused] = useState(false)
 	const [isFinished, setIsFinished] = useState(false)
-	const [rounds, setRounds] = useState(0)
 	const [showTimer, setShowTimer] = useState(false)
 	const [isReset, setIsReset] = useState(false) // Track reset state
 	const intervalRef = useRef(null)
 	const { timerDisplayState, setTimerDisplayState } = useContext(GlobalContext);
+
+	useEffect(() => {
+		if (!timerDisplayState) return undefined;
+
+		const scrollY = window.scrollY;
+		const bodyStyles = {
+			position: document.body.style.position,
+			top: document.body.style.top,
+			left: document.body.style.left,
+			right: document.body.style.right,
+			width: document.body.style.width,
+			overflow: document.body.style.overflow,
+		};
+		const htmlOverflow = document.documentElement.style.overflow;
+
+		document.body.style.position = 'fixed';
+		document.body.style.top = `-${scrollY}px`;
+		document.body.style.left = '0';
+		document.body.style.right = '0';
+		document.body.style.width = '100%';
+		document.body.style.overflow = 'hidden';
+		document.documentElement.style.overflow = 'hidden';
+
+		return () => {
+			Object.assign(document.body.style, bodyStyles);
+			document.documentElement.style.overflow = htmlOverflow;
+			window.scrollTo(0, scrollY);
+		};
+	}, [timerDisplayState]);
 
 	// Calculate total seconds from minutes and seconds
 	const getTotalSeconds = (mins, secs) => {
@@ -48,13 +76,11 @@ export default function Timer() {
 	const handleStart = () => {
 		const total = getTotalSeconds(minutes, seconds)
 		setCurrentTime(total)
-		setTotalTime(total)
 		setShowTimer(true)
 		setIsRunning(true)
 		setIsPaused(false)
 		setIsFinished(false)
 		setIsReset(false)
-		setRounds(0)
 	}
 
 	// Handle pause
@@ -73,17 +99,14 @@ export default function Timer() {
 			// If finished, restart timer
 			const total = getTotalSeconds(minutes, seconds)
 			setCurrentTime(total)
-			setTotalTime(total)
 			setIsFinished(false)
 			setIsReset(false)
-			setRounds(0)
 			setIsRunning(true)
 			setIsPaused(false)
 		} else if (isReset) {
 			// If reset, start timer
 			const total = getTotalSeconds(minutes, seconds)
 			setCurrentTime(total)
-			setTotalTime(total)
 			setIsReset(false)
 			setIsRunning(true)
 			setIsPaused(false)
@@ -105,8 +128,6 @@ export default function Timer() {
 		setIsReset(false)
 		const total = getTotalSeconds(minutes, seconds)
 		setCurrentTime(total)
-		setTotalTime(total)
-		setRounds(0)
 		setShowTimer(false)
 	}
 
@@ -122,8 +143,6 @@ export default function Timer() {
 		setIsReset(true) // Set reset state to show START button
 		const total = getTotalSeconds(minutes, seconds)
 		setCurrentTime(total)
-		setTotalTime(total)
-		setRounds(0)
 	}
 
 	// Timer logic
@@ -161,14 +180,6 @@ export default function Timer() {
 		}
 	}, [isRunning, showTimer])
 
-	// Update totalTime when time changes
-	useEffect(() => {
-		if (!isRunning && !isPaused && !isFinished && !isReset) {
-			const total = getTotalSeconds(minutes, seconds)
-			setTotalTime(total)
-		}
-	}, [minutes, seconds, isRunning, isPaused, isFinished, isReset])
-
 	return (
 		<div style={{
 			position: 'fixed',
@@ -186,13 +197,13 @@ export default function Timer() {
 				background: localColors.darkBg,
 				borderRadius: '56px 56px 0 0',
 				padding: '16px 10px 24px',
-				boxShadow: `0 40px 70px rgba(0,0,0,0.9), 0 0 0 2px ${localColors.neonGreen}22, 0 0 0 6px #13171f`,
+				boxShadow: `0 40px 70px rgba(0,0,0,0.9), 0 0 0 2px color-mix(in srgb, ${localColors.neonGreen} 13%, transparent), 0 0 0 6px #13171f`,
 			}}>
 				<div style={{
 					background: localColors.darkBg,
 					borderRadius: '40px',
 					padding: '26px 18px 30px',
-					boxShadow: `inset 0 0 0 1px ${localColors.neonGreen}11`,
+					boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
 					position: 'relative',
 					overflow: 'hidden',
 				}}>
@@ -219,38 +230,6 @@ export default function Timer() {
 								Back
 							</button>
 						</div>
-						{/* <div style={{
-							display: 'flex',
-							alignItems: 'center',
-							gap: '8px',
-						}}>
-							{showTimer && rounds > 0 && !isFinished && (
-								<span style={{
-									color: localColors.textMuted,
-									fontSize: '0.7rem',
-								}}>
-									Round {rounds}
-								</span>
-							)}
-							{showTimer && isFinished && (
-								<span style={{
-									color: localColors.neonGreen,
-									fontSize: '0.7rem',
-									fontWeight: 600,
-								}}>
-									✓ Done!
-								</span>
-							)}
-							{showTimer && isReset && !isFinished && (
-								<span style={{
-									color: localColors.neonYellow,
-									fontSize: '0.7rem',
-									fontWeight: 600,
-								}}>
-									Ready
-								</span>
-							)}
-						</div> */}
 					</div>
 
 					{/* Timer Display or Settings */}
@@ -270,8 +249,6 @@ export default function Timer() {
 							setMinutes={setMinutes}
 							seconds={seconds}
 							setSeconds={setSeconds}
-							formatTime={formatTime}
-							getTotalSeconds={getTotalSeconds}
 						/>
 					)}
 

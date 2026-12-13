@@ -16,14 +16,14 @@ export default function DatePickerModal({
 	title = "Выберите дату",
 	buttonText = "Добавить"
 }) {
-
-	if (!visible) return null;
 	const { mainColor } = useContext(GlobalContext);
 	const commonStyle = createCommonStyle(mainColor);
 	const handleAddClick = (e) => {
 		e.stopPropagation();
 		onAdd();
 	};
+	if (!visible) return null;
+
 	return (
 		<Popup isOpen={visible} onClose={onClose}>
 			<div style={commonStyle.title}>{title}</div>

@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react'
 import { FaArrowUp, FaTrash, FaArrowDown, FaPencilAlt, FaPen } from 'react-icons/fa'
 import { createPopupStyle } from '../../../../widgets/popupStyle';
-import { colors, createCommonStyle } from '../../../../../styles/commonStyle';
 import { GlobalContext } from '../../../../../context/GlobalContext';
 import EditExerciseListMove from './EditExerciseListMove';
 import EditExerciseTrash from './EditExerciseTrash';

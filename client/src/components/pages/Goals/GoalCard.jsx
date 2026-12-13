@@ -16,30 +16,18 @@ export default function GoalCard({ goal, onDelete, onUpdateGoal, editState }) {
 	const isSkillGoal = goalType === 'skill';
 
 	const currentWeight = Number(goal.progress?.highestWeight ?? 0);
-	const currentReps = Number(goal.progress?.matchedReps ?? goal.progress?.matchedSets ?? 0);
 	const weightProgressPercent = goal.progress?.weightProgressPercent ?? goal.progress?.progressPercent ?? 0;
 	const targetWeight = Number(goal.targetWeight ?? 0);
-	const targetReps = goal.targetSets;
+	const targetReps = Number(goal.targetReps ?? 0);
+	const bestRepsAtTargetWeight = Number(goal.progress?.bestRepsAtTargetWeight ?? 0);
+	const repsProgressPercent = Number(goal.progress?.repsProgressPercent ?? 0);
 
 	const weightAchieved = currentWeight >= targetWeight;
-	const weightAboveTarget = currentWeight > targetWeight;
-	const weightMatched = currentWeight === targetWeight;
-
-	const repsAchieved = weightAboveTarget ? true : weightMatched ? currentReps >= targetReps : false;
-
-	const weightNotReached = currentWeight < targetWeight;
-	const repsProgressPercent = weightAboveTarget
-		? 100
-		: weightMatched
-			? `${currentReps}/${targetReps}`
-			: weightNotReached
-				? 0
-				: 0;
 	const goalAchieved = isBodyGoal
 		? Number(goal.currentValue ?? goal.progress?.currentValue ?? 0) >= Number(goal.targetValue ?? 0)
 		: isSkillGoal
 			? Boolean(goal.isCompleted ?? goal.progress?.isAchieved)
-			: weightAboveTarget ? true : weightMatched ? currentReps >= targetReps : false;
+			: Boolean(goal.progress?.isAchieved);
 
 	const bodyTargetValue = Number(goal.targetValue ?? 0);
 	const bodyCurrentValue = Number(goal.currentValue ?? goal.progress?.currentValue ?? 0);
@@ -95,7 +83,9 @@ export default function GoalCard({ goal, onDelete, onUpdateGoal, editState }) {
 					<span
 						style={{
 							...goalsStyles.statusBadge,
-							backgroundColor: goalAchieved ? mainColor + '15' : colors.blueLight + '15',
+							backgroundColor: goalAchieved
+								? `color-mix(in srgb, ${mainColor} 8%, transparent)`
+								: 'color-mix(in srgb, var(--blueLight) 8%, transparent)',
 							color: goalAchieved ? mainColor : colors.blueLight,
 							borderColor: goalAchieved ? mainColor : colors.blueLight,
 						}}
@@ -126,6 +116,7 @@ export default function GoalCard({ goal, onDelete, onUpdateGoal, editState }) {
 									onChange={(event) => setDraftBodyValue(event.target.value)}
 									onKeyDown={handleBodyValueKeyDown}
 									onBlur={handleSaveBodyValue}
+									disabled={isSavingBody}
 									style={{ ...goalsStyles.input, flex: '0 0' + toRem(70) }}
 								/>
 							</div> :
@@ -183,17 +174,17 @@ export default function GoalCard({ goal, onDelete, onUpdateGoal, editState }) {
 						<div style={goalsStyles.progressBar}>
 							<div style={{ ...goalsStyles.progressFill, backgroundColor: weightAchieved ? mainColor || colors.green : colors.blueLight, width: `${weightProgressPercent}%` }} />
 						</div>
-						{weightMatched && (
+						{weightAchieved && (
 							<>
 								<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginTop: '4px' }}>
-									<span style={goalsStyles.metaLabel}>{weightAchieved ? 'Reps progress' : 'Reps progress (wait for target weight)'}</span>
-									<span style={goalsStyles.progressPercent}>{repsProgressPercent}</span>
+									<span style={goalsStyles.metaLabel}>Reps at target weight</span>
+									<span style={goalsStyles.progressPercent}>{bestRepsAtTargetWeight}/{targetReps}</span>
 								</div>
 								<div style={goalsStyles.progressBar}>
 									<div
 										style={{
 											...goalsStyles.progressFill,
-											backgroundColor: currentReps >= targetReps ? mainColor || colors.green : colors.blueLight,
+											backgroundColor: bestRepsAtTargetWeight >= targetReps ? mainColor || colors.green : colors.blueLight,
 											width: `${repsProgressPercent}%`,
 										}}
 									/>
