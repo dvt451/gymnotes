@@ -9,6 +9,8 @@ import ExerciseUserLibrary from '../models/ExerciseUserLibrary.js';
 import UserMuscleGroup from '../models/UserMuscleGroup.js';
 import AdminAuditLog from '../models/AdminAuditLog.js';
 import AdminRolePermission from '../models/AdminRolePermission.js';
+import SupportConversation from '../models/SupportConversation.js';
+import Notification from '../models/Notification.js';
 import { generateToken, verifyGoogleToken } from '../utils/jwt.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { validateLogin } from '../middleware/validation.js';
@@ -26,6 +28,7 @@ const PROTECTED_ROLES = new Set(['admin', 'user']);
 const PERMISSION_KEYS = [
 	'viewDashboard',
 	'viewUsers',
+	'manageSupport',
 	'viewAuditLogs',
 	'clearAuditLogs',
 	'viewAccessMap',
@@ -34,6 +37,7 @@ const PERMISSION_KEYS = [
 	'restoreUsers',
 	'softDeleteUsers',
 	'permanentDeleteUsers',
+	'manageNotifications',
 	'exportBackup',
 	'restoreBackup',
 ];
@@ -41,6 +45,7 @@ const DEFAULT_ROLE_PERMISSIONS = {
 	user: {
 		viewDashboard: false,
 		viewUsers: false,
+		manageSupport: false,
 		viewAuditLogs: false,
 		clearAuditLogs: false,
 		viewAccessMap: false,
@@ -49,12 +54,14 @@ const DEFAULT_ROLE_PERMISSIONS = {
 		restoreUsers: false,
 		softDeleteUsers: false,
 		permanentDeleteUsers: false,
+		manageNotifications: false,
 		exportBackup: false,
 		restoreBackup: false,
 	},
 	trainee: {
 		viewDashboard: true,
 		viewUsers: true,
+		manageSupport: false,
 		viewAuditLogs: true,
 		clearAuditLogs: false,
 		viewAccessMap: true,
@@ -63,12 +70,14 @@ const DEFAULT_ROLE_PERMISSIONS = {
 		restoreUsers: false,
 		softDeleteUsers: false,
 		permanentDeleteUsers: false,
+		manageNotifications: false,
 		exportBackup: false,
 		restoreBackup: false,
 	},
 	moderator: {
 		viewDashboard: true,
 		viewUsers: true,
+		manageSupport: false,
 		viewAuditLogs: true,
 		clearAuditLogs: false,
 		viewAccessMap: true,
@@ -77,6 +86,7 @@ const DEFAULT_ROLE_PERMISSIONS = {
 		restoreUsers: true,
 		softDeleteUsers: true,
 		permanentDeleteUsers: true,
+		manageNotifications: false,
 		exportBackup: true,
 		restoreBackup: true,
 	},
@@ -84,7 +94,7 @@ const DEFAULT_ROLE_PERMISSIONS = {
 const FULL_ADMIN_PERMISSIONS = Object.fromEntries(PERMISSION_KEYS.map((key) => [key, true]));
 const BACKUP_FORMAT = 'liftlog-backup';
 const BACKUP_VERSION = 1;
-const OPTIONAL_BACKUP_COLLECTION_KEYS = new Set(['adminRolePermissions']);
+const OPTIONAL_BACKUP_COLLECTION_KEYS = new Set(['adminRolePermissions', 'supportConversations', 'notifications']);
 const BACKUP_COLLECTIONS = [
 	{ key: 'users', model: User },
 	{ key: 'trainingFiles', model: TrainingFile },
@@ -95,6 +105,8 @@ const BACKUP_COLLECTIONS = [
 	{ key: 'userMuscleGroups', model: UserMuscleGroup },
 	{ key: 'adminAuditLogs', model: AdminAuditLog },
 	{ key: 'adminRolePermissions', model: AdminRolePermission },
+	{ key: 'supportConversations', model: SupportConversation },
+	{ key: 'notifications', model: Notification },
 ];
 const RESTORE_DELETE_ORDER = [...BACKUP_COLLECTIONS].reverse();
 const RESTORE_INSERT_ORDER = BACKUP_COLLECTIONS;
@@ -155,6 +167,7 @@ const hasConsoleAccess = (permissions = {}) =>
 	Boolean(
 		permissions.viewDashboard ||
 		permissions.viewUsers ||
+		permissions.manageSupport ||
 		permissions.viewAuditLogs ||
 		permissions.clearAuditLogs ||
 		permissions.manageUserRoles ||
@@ -162,6 +175,7 @@ const hasConsoleAccess = (permissions = {}) =>
 		permissions.restoreUsers ||
 		permissions.softDeleteUsers ||
 		permissions.permanentDeleteUsers ||
+		permissions.manageNotifications ||
 		permissions.exportBackup ||
 		permissions.restoreBackup
 	);
@@ -638,6 +652,238 @@ router.use(authMiddleware, attachConsolePermissions, (req, res, next) => {
 	}
 
 	next();
+});
+
+router.post('/notifications', async (req, res) => {
+	if (!ensureRoutePermission(req, res, 'manageNotifications')) return;
+
+	const message = String(req.body?.message || '').trim();
+	const recipientEmail = normalizeEmail(req.body?.recipientEmail);
+	const type = 'update';
+
+	if (!message || message.length > 500) {
+		return res.status(400).json({
+			success: false,
+			message: 'Notification message must be between 1 and 500 characters',
+		});
+	}
+
+	if (recipientEmail && !/^\S+@\S+\.\S+$/.test(recipientEmail)) {
+		return res.status(400).json({ success: false, message: 'Invalid recipient email' });
+	}
+
+	try {
+		let recipients;
+		if (recipientEmail) {
+			const recipient = await User.findOne({
+				email: recipientEmail,
+				accountStatus: ACTIVE_ACCOUNT_MATCH,
+				isDeleted: NOT_DELETED_MATCH,
+			}).select('_id name email role accountStatus');
+
+			if (!recipient) {
+				return res.status(404).json({
+					success: false,
+					message: 'No active account found for this email',
+				});
+			}
+
+			recipients = [recipient];
+		} else {
+			recipients = await User.find({
+				accountStatus: ACTIVE_ACCOUNT_MATCH,
+				isDeleted: NOT_DELETED_MATCH,
+			}).select('_id');
+		}
+
+		if (recipients.length === 0) {
+			return res.status(409).json({ success: false, message: 'No active recipients found' });
+		}
+
+		await Notification.insertMany(
+			recipients.map(({ _id }) => ({ userId: _id, message, type }))
+		);
+
+		await logAdminAction({
+			req,
+			action: 'notification.sent',
+			targetUser: recipientEmail ? recipients[0] : null,
+			details: {
+				audience: recipientEmail ? 'individual' : 'all-active-users',
+				recipientCount: recipients.length,
+				type,
+			},
+		});
+
+		res.status(201).json({
+			success: true,
+			message: 'Notification sent',
+			recipientCount: recipients.length,
+		});
+	} catch (error) {
+		console.error('Failed to send admin notification:', error);
+		res.status(500).json({ success: false, message: 'Failed to send notification' });
+	}
+});
+
+router.get('/support/conversations', async (req, res) => {
+	if (!ensureRoutePermission(req, res, 'manageSupport')) return;
+
+	try {
+		const search = String(req.query.search || '').trim();
+		if (search.length > 100) {
+			return res.status(400).json({ success: false, message: 'Search cannot exceed 100 characters' });
+		}
+
+		let filter = {};
+		if (search) {
+			const searchPattern = escapeRegex(search);
+			const matchingUsers = await User.find({
+				$or: [
+					{ name: { $regex: searchPattern, $options: 'i' } },
+					{ email: { $regex: searchPattern, $options: 'i' } },
+				],
+			}).select('_id').lean();
+
+			filter = {
+				$or: [
+					{ 'messages.message': { $regex: searchPattern, $options: 'i' } },
+					{ userId: { $in: matchingUsers.map(({ _id }) => _id) } },
+				],
+			};
+		}
+
+		const conversations = await SupportConversation.find(filter)
+			.sort({ lastMessageAt: -1, updatedAt: -1 })
+			.populate('userId', 'name email isDeleted')
+			.lean();
+
+		res.json({
+			success: true,
+			conversations: conversations
+				.filter((conversation) => conversation.userId)
+				.map((conversation) => {
+					const lastMessage = conversation.messages[conversation.messages.length - 1] || null;
+
+					return {
+						user: {
+							id: String(conversation.userId._id),
+							name: conversation.userId.name,
+							email: conversation.userId.email,
+							isDeleted: conversation.userId.isDeleted,
+						},
+						lastMessage,
+						lastMessageAt: conversation.lastMessageAt,
+						adminUnread: conversation.adminUnread,
+					};
+				}),
+		});
+	} catch (error) {
+		res.status(500).json({ success: false, message: error.message });
+	}
+});
+
+router.put('/support/conversations/:userId', async (req, res) => {
+	if (!ensureRoutePermission(req, res, 'manageSupport')) return;
+
+	if (!mongoose.isValidObjectId(req.params.userId)) {
+		return res.status(400).json({ success: false, message: 'Invalid user id' });
+	}
+
+	try {
+		const targetUser = await User.findById(req.params.userId).select('_id accountStatus isDeleted');
+		if (!targetUser || targetUser.isDeleted) {
+			return res.status(404).json({ success: false, message: 'User not found' });
+		}
+
+		if (targetUser.accountStatus === 'suspended') {
+			return res.status(409).json({
+				success: false,
+				message: 'Cannot start a support conversation with a suspended user',
+			});
+		}
+
+		const conversation = await SupportConversation.findOneAndUpdate(
+			{ userId: targetUser._id },
+			{ $setOnInsert: { userId: targetUser._id } },
+			{ new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+		);
+
+		res.json({ success: true, conversation });
+	} catch (error) {
+		res.status(500).json({ success: false, message: error.message });
+	}
+});
+
+router.get('/support/conversations/:userId', async (req, res) => {
+	if (!ensureRoutePermission(req, res, 'manageSupport')) return;
+
+	if (!mongoose.isValidObjectId(req.params.userId)) {
+		return res.status(400).json({ success: false, message: 'Invalid user id' });
+	}
+
+	try {
+		const conversation = await SupportConversation.findOne({ userId: req.params.userId });
+		if (!conversation) {
+			return res.status(404).json({ success: false, message: 'Support conversation not found' });
+		}
+
+		conversation.adminUnread = false;
+		await conversation.save();
+		await conversation.populate('userId', 'name email isDeleted');
+
+		res.json({ success: true, conversation });
+	} catch (error) {
+		res.status(500).json({ success: false, message: error.message });
+	}
+});
+
+router.post('/support/conversations/:userId/messages', async (req, res) => {
+	if (!ensureRoutePermission(req, res, 'manageSupport')) return;
+
+	if (!mongoose.isValidObjectId(req.params.userId)) {
+		return res.status(400).json({ success: false, message: 'Invalid user id' });
+	}
+
+	const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+	if (!message) {
+		return res.status(400).json({ success: false, message: 'Message cannot be empty' });
+	}
+
+	if (message.length > 4000) {
+		return res.status(400).json({ success: false, message: 'Message cannot exceed 4000 characters' });
+	}
+
+	try {
+		const now = new Date();
+		const conversation = await SupportConversation.findOneAndUpdate(
+			{ userId: req.params.userId },
+			{
+				$push: {
+					messages: {
+						senderType: 'admin',
+						senderId: req.currentUser._id,
+						message,
+						createdAt: now,
+					},
+				},
+				$set: {
+					adminUnread: false,
+					userUnread: true,
+					lastMessageAt: now,
+				},
+			},
+			{ new: true, runValidators: true }
+		).populate('userId', 'name email isDeleted');
+
+		if (!conversation) {
+			return res.status(404).json({ success: false, message: 'Support conversation not found' });
+		}
+
+		res.status(201).json({ success: true, conversation });
+	} catch (error) {
+		res.status(500).json({ success: false, message: error.message });
+	}
 });
 
 router.get('/me', async (req, res) => {
@@ -1695,6 +1941,7 @@ router.delete('/users/:userId/permanent', async (req, res) => {
 			templates: await Template.countDocuments({ userId: targetUser._id }),
 			exerciseUserLibraries: await ExerciseUserLibrary.countDocuments({ userId: targetUser._id }),
 			userMuscleGroups: await UserMuscleGroup.countDocuments({ userId: targetUser._id }),
+			supportConversations: await SupportConversation.countDocuments({ userId: targetUser._id }),
 		};
 
 		await Promise.all([
@@ -1704,6 +1951,7 @@ router.delete('/users/:userId/permanent', async (req, res) => {
 			Template.deleteMany({ userId: targetUser._id }),
 			ExerciseUserLibrary.deleteMany({ userId: targetUser._id }),
 			UserMuscleGroup.deleteMany({ userId: targetUser._id }),
+			SupportConversation.deleteMany({ userId: targetUser._id }),
 		]);
 
 		await User.deleteOne({ _id: targetUser._id });

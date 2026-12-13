@@ -12,6 +12,46 @@ const nutritionSchema = new mongoose.Schema(
 	{ _id: false }
 );
 
+const nutritionGoalSchema = new mongoose.Schema(
+	{
+		water: { type: Number, default: 8, min: 0, max: 999 },
+		meal: { type: Number, default: 4, min: 0, max: 999 },
+		protein: { type: Number, default: 2, min: 0, max: 999 },
+		vitamin: { type: Number, default: 2, min: 0, max: 999 },
+	},
+	{ _id: false }
+);
+
+const customNutritionSchema = new mongoose.Schema(
+	{
+		name: { type: String, required: true, trim: true, maxlength: 30 },
+		icon: { type: String, default: 'activity', enum: ['activity', 'droplet', 'coffee', 'heart', 'sun', 'zap'] },
+		goal: { type: Number, default: 1, min: 0, max: 999 },
+		count: { type: Number, default: 0, min: 0 },
+	},
+	{ timestamps: true }
+);
+
+const appUiColorsSchema = new mongoose.Schema(
+	{
+		mainColor: { type: String, match: /^#[\da-f]{6}$/i },
+		blueLight: { type: String, match: /^#[\da-f]{6}$/i },
+		orange: { type: String, match: /^#[\da-f]{6}$/i },
+		backgroundColor: { type: String, match: /^#[\da-f]{6}$/i },
+		labelColor: { type: String, match: /^#[\da-f]{6}$/i },
+		exerciseItemColor: { type: String, match: /^#[\da-f]{6}$/i },
+		cardColor: { type: String, match: /^#[\da-f]{6}$/i },
+		raisedColor: { type: String, match: /^#[\da-f]{6}$/i },
+		controlColor: { type: String, match: /^#[\da-f]{6}$/i },
+		borderColor: { type: String, match: /^#[\da-f]{6}$/i },
+		textColor: { type: String, match: /^#[\da-f]{6}$/i },
+		mutedTextColor: { type: String, match: /^#[\da-f]{6}$/i },
+		navigationColor: { type: String, match: /^#[\da-f]{6}$/i },
+		navigationTextColor: { type: String, match: /^#[\da-f]{6}$/i },
+	},
+	{ _id: false }
+);
+
 const userSchema = new mongoose.Schema(
 	{
 		name: {
@@ -100,6 +140,22 @@ const userSchema = new mongoose.Schema(
 		nutritions: {
 			type: nutritionSchema,
 			default: () => ({ water: 0, meal: 0, protein: 0, vitamin: 0 }),
+		},
+		nutritionGoals: {
+			type: nutritionGoalSchema,
+			default: () => ({ water: 8, meal: 4, protein: 2, vitamin: 2 }),
+		},
+		customNutritions: {
+			type: [customNutritionSchema],
+			default: [],
+		},
+		hiddenNutritionTypes: {
+			type: [{ type: String, enum: ['water', 'meal', 'protein', 'vitamin'] }],
+			default: [],
+		},
+		appUiColors: {
+			type: appUiColorsSchema,
+			default: undefined,
 		},
 		lastNutritionReset: {
 			type: Date,

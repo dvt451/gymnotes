@@ -79,14 +79,15 @@ export default function DeleteExerciseItem({
 					textAlign: 'center',
 					marginBottom: '20px',
 					padding: '10px',
-					backgroundColor: '#fff9f9',
+					backgroundColor: 'var(--app-raised-color, #1a2028)',
+					color: 'var(--app-text-color, #f8fafc)',
 					borderRadius: '5px',
-					border: '1px solid #ffcccc'
+					border: '1px solid var(--app-border-color, #252b34)'
 				}}>
 					<p style={{ margin: '0 0 10px 0', fontWeight: 'bold' }}>
 						Вы действительно хотите удалить упражнение?
 					</p>
-					<p style={{ margin: 0, color: '#000', fontSize: '20px' }}>
+					<p style={{ margin: 0, color: 'var(--app-text-color, #f8fafc)', fontSize: '20px' }}>
 						<strong>{item.name}</strong>
 					</p>
 				</div>

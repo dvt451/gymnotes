@@ -94,7 +94,7 @@ code {
 }
 
 .admin-shell-inner {
-	max-width: 1700px;
+	max-width: 1200px;
 	width: 100%;
 	margin: 0 auto;
 	display: grid;
@@ -354,7 +354,7 @@ code {
 .admin-notification-form {
 	display: grid;
 	gap: 20px;
-	max-width: 760px;
+	max-width: 1200px;
 }
 
 .admin-notification-form select,

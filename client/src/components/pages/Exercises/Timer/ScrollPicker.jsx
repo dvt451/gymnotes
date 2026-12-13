@@ -1,11 +1,10 @@
 import React, { useState, useRef } from 'react'
 
-// Custom colors matching the design
 const localColors = {
 	neonGreen: 'var(--green, #92E33C)',
-	darkBg: '#0C0E14',
-	textLight: '#eef3fc',
-	textMuted: '#7b849c',
+	darkBg: 'var(--app-control-color, #202630)',
+	textLight: 'var(--app-text-color, #f8fafc)',
+	textMuted: 'var(--app-muted-text-color, #aeb8c7)',
 }
 
 export default function ScrollPicker({ value, onChange, min, max, label }) {

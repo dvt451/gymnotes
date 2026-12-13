@@ -8,6 +8,7 @@ import { GiMuscleUp } from "react-icons/gi";
 
 export default function Footer() {
 	const location = useLocation().pathname;
+	const isProfileLocation = location.startsWith('/profile');
 	const { mainColor } = useContext(GlobalContext);
 
 	const footerStyle = createFooterStyle(mainColor);
@@ -78,18 +79,18 @@ export default function Footer() {
 					</Link>
 					<Link
 						to="/profile"
-						aria-current={location === '/profile' ? 'page' : undefined}
+						aria-current={isProfileLocation ? 'page' : undefined}
 						style={{
 							...footerStyle.footerLink,
-							...(location === '/profile' && footerStyle.footerLinkActive)
+							...(isProfileLocation && footerStyle.footerLinkActive)
 						}}
 					>
 						<FaRegUser style={{
 							...footerStyle.footerLinkIcon,
-							...(location === '/profile' && footerStyle.footerLinkActive)
+							...(isProfileLocation && footerStyle.footerLinkActive)
 						}} />
 						<span style={footerStyle.footerLinkText}>Profile</span>
-						{location === '/profile' && <span aria-hidden="true" style={footerStyle.footerActiveIndicator} />}
+						{isProfileLocation && <span aria-hidden="true" style={footerStyle.footerActiveIndicator} />}
 					</Link>
 				</div>
 			</div>

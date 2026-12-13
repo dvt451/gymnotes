@@ -1,7 +1,6 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import Popup from '../../widgets/Popup';
 import { GlobalContext } from '../../../context/GlobalContext';
-import { createExercisesStyles } from './ExersicesStyles';
 import { createCommonStyle } from '../../../styles/commonStyle';
 import {
 	handleCreateExercise,
@@ -17,6 +16,7 @@ import { createPopupStyle } from '../../widgets/popupStyle';
 import axios from 'axios';
 import { getToken } from '../../../components/utils/getToken';
 import MuscleGroupSelect from '../../widgets/MuscleGroupSelect';
+import InlineSpinner from '../../widgets/InlineSpinner';
 
 const normalizeExercisePayload = (ex) => ({
 	...ex,
@@ -58,9 +58,10 @@ export default function AddExercisePopup({
 	const [newExerciseName, setNewExerciseName] = useState('');
 	const [selectedMuscleGroup, setSelectedMuscleGroup] = useState(DEFAULT_MUSCLE_GROUP);
 	const [isCreatingExercise, setIsCreatingExercise] = useState(false);
+	const [isLoadingLibrary, setIsLoadingLibrary] = useState(true);
+	const [libraryError, setLibraryError] = useState('');
 
 	const { mainColor } = useContext(GlobalContext);
-	const styles = createExercisesStyles(mainColor);
 	const popupStyle = createPopupStyle(mainColor);
 	const commonStyle = createCommonStyle(mainColor);
 
@@ -82,7 +83,8 @@ export default function AddExercisePopup({
 		});
 	};
 
-	const closeModal = () => {
+	const closeModal = (force = false) => {
+		if (isCreatingExercise && force !== true) return;
 		setModalVisible(false);
 		setNewExerciseName('');
 		setSelectedMuscleGroup(DEFAULT_MUSCLE_GROUP);
@@ -190,7 +192,9 @@ export default function AddExercisePopup({
 				return;
 			}
 
-			closeModal();
+			closeModal(true);
+		} catch (err) {
+			setModalError(err.message || 'Failed to create exercise');
 		} finally {
 			setIsCreatingExercise(false);
 		}
@@ -201,8 +205,6 @@ export default function AddExercisePopup({
 
 		setIsCreatingExercise(true);
 		setModalError('');
-		setSelectedMuscleGroup(normalizeExerciseMuscleGroup(exercise.muscleGroup));
-
 		try {
 			if (
 				isExerciseAlreadyInDay({
@@ -224,122 +226,209 @@ export default function AddExercisePopup({
 				return;
 			}
 
-			closeModal();
+			closeModal(true);
 		} finally {
 			setIsCreatingExercise(false);
 		}
 	};
 
-	useEffect(() => {
-		const loadUserLibrary = async () => {
-			try {
-				const token = getToken();
-				if (!token) return;
+	const loadUserLibrary = useCallback(async () => {
+		setIsLoadingLibrary(true);
+		setLibraryError('');
 
-				const response = await fetch(`${BASE_URL}/api/exercise-library`, {
-					headers: {
-						Authorization: `Bearer ${token}`,
-					},
-				});
+		try {
+			const token = getToken();
+			if (!token) throw new Error('You must be signed in to load your exercise library.');
 
-				if (!response.ok) return;
-				const data = await response.json();
-				setUserExercises(Array.isArray(data.userExercises) ? data.userExercises : []);
-			} catch (err) {
-				console.error('Error loading exercise library:', err);
+			const response = await fetch(`${BASE_URL}/api/exercise-library`, {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+			const data = await response.json();
+			if (!response.ok) {
+				throw new Error(data?.message || 'Failed to load your exercise library.');
 			}
-		};
 
-		loadUserLibrary();
+			setUserExercises(Array.isArray(data.userExercises) ? data.userExercises : []);
+		} catch (err) {
+			console.error('Error loading exercise library:', err);
+			setLibraryError(err.message || 'Failed to load your exercise library.');
+		} finally {
+			setIsLoadingLibrary(false);
+		}
 	}, [BASE_URL, setUserExercises]);
+
+	useEffect(() => {
+		loadUserLibrary();
+	}, [loadUserLibrary]);
 
 	const filteredExistingExercises = filterExercisesByName(userExercises, newExerciseName);
 	const exactMatch = findExactExerciseMatch(userExercises, newExerciseName);
 	const normalizedInput = normalizeExerciseName(newExerciseName);
 	const shouldCreateExercise = Boolean(normalizedInput) && !exactMatch;
+	const exactMatchAlreadyInDay = exactMatch && isExerciseAlreadyInDay({
+		name: exactMatch.name,
+		exerciseUserLibraryId: exactMatch._id || exactMatch.id,
+	});
+
+	const handleSubmit = (event) => {
+		event.preventDefault();
+		if (!normalizedInput || isCreatingExercise || isLoadingLibrary) return;
+
+		if (exactMatch) {
+			if (exactMatchAlreadyInDay) {
+				setModalError('Exercise is already in this workout.');
+				return;
+			}
+			addExistingExerciseFromModal(exactMatch);
+			return;
+		}
+
+		createExerciseFromModal();
+	};
 
 	return (
-		<Popup isOpen={modalVisible} onClose={closeModal}>
-			<h2 style={popupStyle.title}>New Exercise</h2>
+		<Popup
+			isOpen={modalVisible}
+			onClose={closeModal}
+			closeDisabled={isCreatingExercise}
+			ariaLabel="Add an exercise"
+		>
+			<h2 style={popupStyle.title}>Add an exercise</h2>
+			<p style={{ margin: '-6px 0 2px', color: '#9aa5b2', fontSize: '14px', lineHeight: 1.45 }}>
+				Choose an exercise from your library or create a new one for this workout.
+			</p>
 
-			<div style={popupStyle.popupBodyContent}>
-				<input
-					type="text"
-					style={popupStyle.popupInput}
-					placeholder="Exercise name"
-					value={newExerciseName}
-					onChange={(e) => {
-						setModalError('');
-						setNewExerciseName(e.target.value);
-					}}
-					autoFocus
-				/>
-
-				{shouldCreateExercise && (
-					<MuscleGroupSelect
+			<form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+				<label htmlFor="new-exercise-name" style={{ display: 'flex', flexDirection: 'column', gap: '7px', color: '#c7d1db', fontSize: '13px', fontWeight: 600 }}>
+					Exercise name
+					<input
+						id="new-exercise-name"
+						type="text"
 						style={popupStyle.popupInput}
-						value={selectedMuscleGroup}
-						onChange={setSelectedMuscleGroup}
+						placeholder="e.g. Chest press"
+						value={newExerciseName}
+						onChange={(event) => {
+							setModalError('');
+							setNewExerciseName(event.target.value);
+						}}
+						autoFocus
+						autoComplete="off"
 						disabled={isCreatingExercise}
 					/>
+				</label>
+
+				{shouldCreateExercise && (
+					<label style={{ display: 'flex', flexDirection: 'column', gap: '7px', color: '#c7d1db', fontSize: '13px', fontWeight: 600 }}>
+						Muscle group
+						<MuscleGroupSelect
+							style={popupStyle.popupInput}
+							value={selectedMuscleGroup}
+							onChange={setSelectedMuscleGroup}
+							disabled={isCreatingExercise}
+						/>
+					</label>
 				)}
 
 				{exactMatch && (
-					<p style={{ ...styles.noExercises, margin: '0 0 8px 0', padding: '8px' }}>
-						Already in library: {exactMatch.name}
+					<p role="status" style={{ margin: 0, color: exactMatchAlreadyInDay ? '#ffb2b2' : '#9aa5b2', fontSize: '13px' }}>
+						{exactMatchAlreadyInDay
+							? 'This exercise is already in the workout.'
+							: `Already in your library: ${exactMatch.name}. Add it to this workout.`}
 					</p>
 				)}
 
 				{modalError && (
-					<p style={{ ...styles.error, margin: '0 0 8px 0', padding: '8px' }}>
+					<p role="alert" style={{ margin: 0, color: '#ff9b9b', fontSize: '13px', lineHeight: 1.4 }}>
 						{modalError}
 					</p>
 				)}
 
-				<div style={popupStyle.popupLibraryBlock}>
-					<h3 style={popupStyle.title}>Library</h3>
-					<div style={popupStyle.libraryList}>
-						{userExercises.length === 0 && (
-							<span style={{ color: '#c7d1db', fontSize: '14px' }}>Library is empty</span>
-						)}
-						{userExercises.length > 0 && filteredExistingExercises.length === 0 && (
-							<span style={{ color: '#c7d1db', fontSize: '14px' }}>No matches found</span>
-						)}
-						{filteredExistingExercises.map((item) => (
-							<button
-								key={item._id || item.id || item.name}
-								type="button"
-								onClick={() => addExistingExerciseFromModal(item)}
-								disabled={isCreatingExercise}
-								style={popupStyle.libraryItem}
-							>
-								{item.name}
-							</button>
-						))}
+				<section style={popupStyle.popupLibraryBlock} aria-label="Exercise library">
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+						<h3 style={{ ...popupStyle.title, fontSize: '15px' }}>Your library</h3>
+						<span style={{ color: '#7b849c', fontSize: '12px' }}>
+							{isLoadingLibrary ? 'Loading' : filteredExistingExercises.length}
+						</span>
 					</div>
-				</div>
-			</div>
 
-			<div style={commonStyle.popupButtons}>
-				<button
-					style={commonStyle.popupCreateButton}
-					onClick={createExerciseFromModal}
-					disabled={!newExerciseName.trim() || isCreatingExercise}
-				>
-					{isCreatingExercise
-						? 'Saving...'
-						: shouldCreateExercise
-							? 'Create Exercise'
-							: 'Add Exercise'}
-				</button>
-				<button
-					style={commonStyle.popupCancelButton}
-					onClick={closeModal}
-					disabled={isCreatingExercise}
-				>
-					Cancel
-				</button>
-			</div>
+					{isLoadingLibrary ? (
+						<div role="status" style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '14px 0', color: '#9aa5b2', fontSize: '13px' }}>
+							<InlineSpinner size={16} thickness={2} color={mainColor || '#92E33C'} />
+							Loading your exercise library…
+						</div>
+					) : libraryError ? (
+						<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', paddingTop: '10px' }}>
+							<p role="alert" style={{ margin: 0, color: '#ff9b9b', fontSize: '13px' }}>{libraryError}</p>
+							<button type="button" onClick={loadUserLibrary} style={popupStyle.libraryRetryButton}>
+								Retry
+							</button>
+						</div>
+					) : userExercises.length === 0 ? (
+						<p style={{ margin: '10px 0 0', color: '#9aa5b2', fontSize: '13px' }}>
+							Your library is empty. Create an exercise to get started.
+						</p>
+					) : filteredExistingExercises.length === 0 ? (
+						<p style={{ margin: '10px 0 0', color: '#9aa5b2', fontSize: '13px' }}>
+							No matching exercises. You can create “{normalizedInput}”.
+						</p>
+					) : (
+						<div style={popupStyle.libraryList}>
+							{filteredExistingExercises.map((item) => {
+								const alreadyInDay = isExerciseAlreadyInDay({
+									name: item.name,
+									exerciseUserLibraryId: item._id || item.id,
+								});
+
+								return (
+									<button
+										key={item._id || item.id || item.name}
+										type="button"
+										onClick={() => addExistingExerciseFromModal(item)}
+										disabled={isCreatingExercise || alreadyInDay}
+										style={{
+											...popupStyle.libraryItem,
+											opacity: alreadyInDay ? 0.6 : 1,
+											cursor: alreadyInDay ? 'default' : 'pointer',
+										}}
+									>
+										<span style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
+											<span>{item.name}</span>
+											<span style={{ color: '#7b849c', fontSize: '11px', fontWeight: 400 }}>
+												{normalizeExerciseMuscleGroup(item.muscleGroup)}
+											</span>
+										</span>
+										<span style={{ flexShrink: 0, color: alreadyInDay ? '#7b849c' : mainColor || '#92E33C', fontSize: '12px' }}>
+											{alreadyInDay ? 'Added' : '+ Add'}
+										</span>
+									</button>
+								);
+							})}
+						</div>
+					)}
+				</section>
+
+				<div style={commonStyle.popupButtons}>
+					<button
+						type="submit"
+						style={commonStyle.popupCreateButton}
+						disabled={!normalizedInput || isCreatingExercise || isLoadingLibrary || Boolean(exactMatchAlreadyInDay)}
+					>
+						{isCreatingExercise
+							? 'Adding…'
+							: exactMatch
+								? 'Add to workout'
+								: 'Create exercise'}
+					</button>
+					<button
+						type="button"
+						style={commonStyle.popupCancelButton}
+						onClick={closeModal}
+						disabled={isCreatingExercise}
+					>
+						Cancel
+					</button>
+				</div>
+			</form>
 		</Popup>
 	);
 }

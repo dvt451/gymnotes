@@ -28,11 +28,6 @@ export default function CalendarModal({
 					<div>
 						<h3 style={calendarStyles.modalTitle}>Training calendar</h3>
 					</div>
-					<div style={calendarStyles.modalActions}>
-						<button type="button" style={calendarStyles.iconButton} onClick={onCloseCalendar}>
-							X
-						</button>
-					</div>
 				</div>
 
 				<div style={calendarStyles.calendarShell}>

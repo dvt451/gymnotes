@@ -20,6 +20,20 @@ const normalizeSets = (sets = []) =>
 		};
 	});
 
+const getRelativeDate = (value) => {
+	const [year, month, day] = String(value || '').slice(0, 10).split('-').map(Number);
+	if (!year || !month || !day) return '';
+
+	const previousDay = Date.UTC(year, month - 1, day);
+	const now = new Date();
+	const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+	const daysAgo = Math.max(0, Math.round((today - previousDay) / 86400000));
+
+	if (daysAgo === 0) return 'today';
+	if (daysAgo === 1) return '1 day ago';
+	return `${daysAgo} days ago`;
+};
+
 export default function PrevWeights({
 	historyEntries = [],
 	weights = [],
@@ -56,100 +70,65 @@ export default function PrevWeights({
 	}
 
 	return (
-		<div style={{ ...styles.settingsRow, flexDirection: 'column-reverse' }}>
+		<div style={{ ...styles.settingsRow, marginTop: 0 }}>
 			{visibleEntries.map((entry, entryIndex) => {
 				const entryDate = entry?.date || previousDate;
 				const entryWeights = Array.isArray(entry?.weights) ? entry.weights : [];
 				const normalizedComment = (entry?.comment || '').trim();
+				const relativeDate = getRelativeDate(entryDate);
 
 				return (
-					<div key={`${entryDate}-${entryIndex}`} style={{ display: 'flex', flexDirection: 'column', gap: toRem(8), width: '100%' }}>
-						<div style={{ ...styles.PrevWeightBlock, flexDirection: 'column', alignItems: 'flex-start', gap: toRem(6), paddingBottom: toRem(8) }}>
-							<div
-								style={{
-									display: 'flex',
-									gap: toRem(6),
-								}}>
-								<div style={styles.prevWeightHeader}>
-									<div style={{ display: 'flex', alignItems: 'center' }}>
-										{entryDate}
-										<PiChartLineUp style={{ marginLeft: toRem(6), marginRight: toRem(2) }} />
-									</div>
-								</div>
+					<div key={`${entryDate}-${entryIndex}`} style={{ display: 'flex', flexDirection: 'column', gap: toRem(6), width: '100%' }}>
+						<div style={styles.PrevWeightBlock}>
+							<PiChartLineUp aria-hidden="true" style={{ color: 'var(--blueLight)', flexShrink: 0 }} />
+							<span>{relativeDate ? `Last time (${relativeDate}):` : 'Last time:'}</span>
+							<div style={{ display: 'flex', flexWrap: 'wrap', gap: toRem(6) }}>
+								{entryWeights.map((weight, weightIndex) => {
+									const normalizedSets = normalizeSets(weight.sets || []);
 
-								<div style={{ display: 'flex', flexDirection: 'column', gap: toRem(4) }}>
-									{entryWeights.map((weight, weightIndex) => {
-										const normalizedSets = normalizeSets(weight.sets || []);
-
-										return (
-											<div key={weight._id || `${weight.weight}-${weightIndex}`} >
-												<div style={{ display: 'flex', alignItems: 'center', gap: toRem(6), flexWrap: 'wrap' }}>
-													<span style={{ ...styles.PrevWeightText, color: colors.blueLight }}>
-														{weight.weight}kg
-													</span>
-													<div style={{ ...styles.repsContainer, gap: toRem(5) }}>
-														{normalizedSets.length > 0 && (
-															<span style={{ color: colors.blueLight }}>x</span>
-														)}
-														<div style={{ ...styles.repsContainerRow, paddingLeft: toRem(2), gap: toRem(2) }}>
-															{normalizedSets.map((set, index) => (
-																<div
-																	key={set._id}
-																	style={{
-																		background: 'none',
-																		paddingRight: toRem(0),
-																		border: 'none',
-																		color: colors.blueLight,
-																	}}
-																>
-																	<span style={styles.PrevSetText}>
-																		{set.reps}
-																		{index !== normalizedSets.length - 1 && <span style={styles.comma}>, </span>}
-																	</span>
-																</div>
-															))}
-														</div>
-													</div>
-												</div>
-											</div>
-										);
-									})}
-								</div>
+									return (
+										<span
+											key={weight._id || `${weight.weight}-${weightIndex}`}
+											style={{ color: 'var(--blueLight)', whiteSpace: 'nowrap' }}
+										>
+											{weight.weight} kg
+											{normalizedSets.length > 0 && ` × ${normalizedSets.map((set) => set.reps).join(', ')}`}
+										</span>
+									);
+								})}
 							</div>
+						</div>
 
-							{normalizedComment && (
-
-								<div style={{
-									width: '100%',
+						{normalizedComment && (
+							<div style={{
+								width: '100%',
+								display: 'flex',
+								alignItems: 'center',
+								gap: toRem(8),
+								padding: `${toRem(7)} ${toRem(10)}`,
+								color: 'var(--app-exercise-item-text-color, #ffffff)',
+								backgroundColor: 'color-mix(in srgb, var(--blueLight, #00C8FF) 4%, transparent)',
+								borderRadius: toRem(8),
+								borderLeft: `2px solid ${colors.blueLight}`,
+							}}>
+								<span style={{
 									display: 'flex',
 									alignItems: 'center',
-									gap: toRem(10),
-									padding: `${toRem(10)} ${toRem(15)}`,
-									color: colors.blueLight,
-									backgroundColor: 'rgb(0 200 255 / 1%)',
-									borderRadius: toRem(6),
-									borderLeft: `3px solid ${colors.blueLight}`,
-									marginLeft: toRem(10),
-
+									justifyContent: 'center',
+									borderRadius: '50%',
+									width: toRem(28),
+									height: toRem(28),
+									flex: '1.75rem 0 0',
+									backgroundColor: 'color-mix(in srgb, var(--blueLight) 19%, transparent)',
 								}}>
-									<span style={{
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										borderRadius: '50%',
-										width: toRem(40),
-										height: toRem(40),
-									    flex: '2.5rem 0 0',
-										backgroundColor: 'color-mix(in srgb, var(--blueLight) 19%, transparent)',
-									}}><BiMessageDetail style={{ fontSize: toRem(20) }} />
-									</span>
-									<div>
-										<p style={{ ...styles.exerciseCommentTitle, color: colors.blueLight }}>Previous note</p>
-										<span style={styles.exercisePreviousCommentText}>{normalizedComment}</span>
-									</div>
+									<BiMessageDetail style={{ fontSize: toRem(15) }} />
+								</span>
+								<div>
+									<p style={{ ...styles.exerciseCommentTitle, fontSize: toRem(11) }}>Previous note</p>
+									<span style={styles.exercisePreviousCommentText}>{normalizedComment}</span>
 								</div>
-							)}
-						</div>
+							</div>
+						)}
 					</div>
 				);
 			})}

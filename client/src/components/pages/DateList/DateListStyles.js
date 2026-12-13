@@ -1,133 +1,222 @@
-// DateListStyles.js
 import { colors, toRem } from '../../../styles/commonStyle';
 
 export const createDateListStyles = (mainColor) => ({
-	// Основной контейнер
 	container: {
-		padding: toRem(18),
+		boxSizing: 'border-box',
+		width: '100%',
+		maxWidth: toRem(1200),
+		minHeight: 'calc(100dvh - 66px)',
+		margin: '0 auto',
+		padding: `${toRem(10)} ${toRem(12)} calc(148px + env(safe-area-inset-bottom, 0px))`,
 	},
-
-	// Хедер с заголовком тренировки
 	trainingHeader: {
-		fontSize: toRem(24),
-		fontWeight: 'bold',
-		color: colors.white,
-		marginBottom: toRem(30),
-		paddingBottom: toRem(20),
-		borderBottom: `2px solid ${colors.blueLight}`,
-		textAlign: 'center',
-
+		display: 'flex',
+		flexDirection: 'column',
+		alignItems: 'stretch',
+		gap: toRem(5),
+		margin: `${toRem(7)} 0 ${toRem(18)}`,
+		paddingRight: toRem(66),
 	},
-
-	// Контейнер для контента
+	titleRow: {
+		display: 'flex',
+		alignItems: 'center',
+		gap: toRem(8),
+		minWidth: 0,
+	},
+	trainingTitle: {
+		margin: 0,
+		minWidth: 0,
+		color: 'var(--app-text-color, #ffffff)',
+		fontSize: toRem(21),
+		fontWeight: 800,
+		lineHeight: 1.2,
+		overflow: 'hidden',
+		textOverflow: 'ellipsis',
+		whiteSpace: 'nowrap',
+	},
+	workoutCountBadge: {
+		padding: `${toRem(4)} ${toRem(8)}`,
+		border: '1px solid var(--app-border-color, #29313b)',
+		borderRadius: toRem(8),
+		backgroundColor: 'var(--app-control-color, #171d25)',
+		color: 'var(--blueLight)',
+		fontSize: toRem(10),
+		fontWeight: 600,
+		whiteSpace: 'nowrap',
+	},
+	subtitle: {
+		margin: 0,
+		color: 'var(--app-muted-text-color, #9aa5b2)',
+		fontSize: toRem(12),
+		lineHeight: 1.4,
+	},
+	editControl: {
+		position: 'absolute',
+		right: 0,
+		top: 0,
+		minHeight: toRem(34),
+		padding: `${toRem(6)} ${toRem(10)}`,
+		display: 'flex',
+		alignItems: 'center',
+		gap: toRem(6),
+		border: '1px solid var(--app-border-color, #29313b)',
+		borderRadius: toRem(20),
+		backgroundColor: 'var(--app-control-color, #171d25)',
+		color: 'var(--app-text-color, #ffffff)',
+		fontSize: toRem(12),
+		fontWeight: 600,
+		cursor: 'pointer',
+	},
+	headerContent: {
+		position: 'relative',
+	},
 	content: {
 		display: 'flex',
 		flexDirection: 'column',
-		gap: toRem(30),
+		gap: toRem(12),
 	},
-
-	// Список дат
 	datesList: {
 		display: 'flex',
 		flexDirection: 'column',
-		gap: toRem(15),
-		overflowY: 'auto',
-		paddingRight: toRem(10),
+		gap: toRem(8),
 	},
-
-	// Карточка даты
 	dateItem: {
-		backgroundColor: colors.labelBG,
-		borderRadius: toRem(12),
-		padding: toRem(20),
+		width: '100%',
+		minHeight: toRem(70),
+		boxSizing: 'border-box',
+		backgroundColor: 'var(--app-label-color, #171c23)',
+		border: '1px solid var(--app-border-color, #252b34)',
+		borderRadius: toRem(17),
+		padding: `${toRem(12)} ${toRem(13)}`,
 		display: 'flex',
 		justifyContent: 'space-between',
 		alignItems: 'center',
 		cursor: 'pointer',
-		transition: 'all 0.3s ease',
-		border: `2px solid transparent`,
-		'&:hover': {
-			borderColor: colors.blueLight,
-			transform: 'translateY(-2px)',
-			boxShadow: `0 4px 12px color-mix(in srgb, ${colors.blueLight} 20%, transparent)`,
-		},
+		textAlign: 'left',
+		transition: 'border-color 0.2s ease, background-color 0.2s ease',
 	},
-
-	// Стиль для сегодняшней даты
 	dateItemToday: {
-		backgroundColor: `color-mix(in srgb, ${mainColor || colors.green} 10%, transparent)`,
-		border: `2px solid ${mainColor || colors.green}`,
+		borderColor: `color-mix(in srgb, ${mainColor || colors.green} 48%, var(--app-border-color, #252b34))`,
 	},
-
-	// Контейнер с информацией о дате
 	dateInfo: {
 		display: 'flex',
 		flexDirection: 'column',
-		gap: toRem(5),
+		gap: toRem(4),
 		flex: 1,
+		minWidth: 0,
 	},
-
-	// Дата
 	dateText: {
-		fontSize: toRem(18),
-		fontWeight: 'bold',
-		color: colors.white,
-	},
-
-	// Подпись "Сегодня"
-	todayBadge: {
-		fontSize: toRem(12),
-		color: mainColor || colors.green,
-		fontWeight: 'bold',
-		marginLeft: toRem(10),
-		padding: `${toRem(2)} ${toRem(6)}`,
-		backgroundColor: `color-mix(in srgb, ${mainColor || colors.green} 10%, transparent)`,
-		borderRadius: toRem(4),
-	},
-
-	// Количество упражнений
-	exercisesCount: {
-		fontSize: toRem(14),
-		color: colors.blueLight,
-		opacity: 0.8,
-	},
-
-	// Кнопки действий
-	actionButtons: {
 		display: 'flex',
-		gap: toRem(10),
+		alignItems: 'baseline',
+		gap: toRem(7),
+		fontSize: toRem(15),
+		fontWeight: 700,
+		color: 'var(--app-label-text-color, #ffffff)',
+		lineHeight: 1.25,
 	},
-
-	// Кнопка удаления
+	dateIso: {
+		color: 'color-mix(in srgb, var(--app-label-text-color, #ffffff) 58%, var(--app-label-color, #171c23))',
+		fontSize: toRem(10),
+		fontWeight: 400,
+	},
+	exercisePreview: {
+		maxWidth: '100%',
+		overflow: 'hidden',
+		color: 'color-mix(in srgb, var(--app-label-text-color, #ffffff) 72%, var(--app-label-color, #171c23))',
+		fontSize: toRem(11),
+		lineHeight: 1.3,
+		textOverflow: 'ellipsis',
+		whiteSpace: 'nowrap',
+	},
+	todayBadge: {
+		display: 'none',
+	},
+	exercisesCount: {
+		flexShrink: 0,
+		padding: `${toRem(5)} ${toRem(8)}`,
+		border: '1px solid var(--app-border-color, #29313b)',
+		borderRadius: toRem(9),
+		backgroundColor: 'var(--app-control-color, #202630)',
+		color: 'var(--blueLight)',
+		fontSize: toRem(10),
+		fontWeight: 600,
+	},
+	chevron: {
+		marginLeft: toRem(9),
+		color: 'color-mix(in srgb, var(--app-label-text-color, #ffffff) 58%, var(--app-label-color, #171c23))',
+		fontSize: toRem(20),
+	},
 	deleteButton: {
-		backgroundColor: 'transparent',
-		border: 'none',
-		color: colors.red,
-		fontSize: toRem(18),
+		flexShrink: 0,
+		alignSelf: 'center',
+		marginLeft: toRem(8),
+		width: toRem(48),
+		height: toRem(48),
+		display: 'flex',
+		alignItems: 'center',
+		justifyContent: 'center',
+		padding: 0,
+		backgroundColor: 'rgb(227 60 63 / 10%)',
+		border: '1px solid rgb(227 60 63 / 30%)',
+		borderRadius: toRem(14),
+		color: '#ff7378',
+		fontSize: toRem(16),
 		cursor: 'pointer',
-		padding: toRem(5),
-		borderRadius: toRem(5),
-		transition: 'all 0.3s ease',
-		'&:hover': {
-			backgroundColor: 'rgba(227, 60, 63, 0.1)',
-			transform: 'scale(1.1)',
-		},
+		transition: 'background-color 0.2s ease, border-color 0.2s ease',
 	},
-
-	// Контейнер для кнопок внизу
 	buttonContainer: {
 		display: 'flex',
 		flexDirection: 'column',
-		gap: toRem(15),
-		position: 'sticky',
-		bottom: 0,
-		backgroundColor: colors.blueDark,
-		paddingTop: toRem(20),
-		// borderTop: `1px solid ${colors.labelBG}`,
-		paddingBottom: toRem(20),
+		gap: toRem(8),
+		position: 'fixed',
+		zIndex: 99,
+		left: '50%',
+		bottom: 'calc(8px + env(safe-area-inset-bottom, 0px))',
+		transform: 'translateX(-50%)',
+		width: 'calc(100% - 24px)',
+		maxWidth: toRem(1200),
+		boxSizing: 'border-box',
+		padding: toRem(8),
+		border: '1px solid var(--app-border-color, #252b34)',
+		borderRadius: toRem(18),
+		backgroundColor: 'color-mix(in srgb, var(--app-card-color, #0d1014) 94%, transparent)',
+		boxShadow: 'var(--app-shadow, 0 10px 32px rgb(0 0 0 / 40%))',
+		backdropFilter: 'blur(14px)',
 	},
-
-	// Сообщение об ошибке
+	addTodayButton: {
+		minHeight: toRem(46),
+		display: 'flex',
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: toRem(8),
+		border: 'none',
+		borderRadius: toRem(14),
+		backgroundColor: mainColor || colors.green,
+		color: colors.accentText,
+		fontSize: toRem(13),
+		fontWeight: 700,
+		cursor: 'pointer',
+	},
+	chooseDateButton: {
+		minHeight: toRem(44),
+		display: 'flex',
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: toRem(8),
+		border: '1px solid var(--app-border-color, #343c47)',
+		borderRadius: toRem(14),
+		backgroundColor: 'var(--app-control-color, #1a2028)',
+		color: 'var(--app-text-color, #ffffff)',
+		fontSize: toRem(13),
+		fontWeight: 600,
+		cursor: 'pointer',
+	},
+	addError: {
+		margin: 0,
+		color: '#ff9b9b',
+		fontSize: toRem(12),
+		textAlign: 'center',
+	},
 	errorMessage: {
 		color: colors.red,
 		fontSize: toRem(18),
@@ -135,31 +224,23 @@ export const createDateListStyles = (mainColor) => ({
 		padding: toRem(50),
 		textAlign: 'center',
 	},
-
-	// Пустое состояние
 	emptyState: {
-		padding: toRem(50),
+		padding: `${toRem(28)} ${toRem(12)}`,
 		textAlign: 'center',
 	},
-
 	emptyStateText: {
-		color: colors.gray,
-		fontSize: toRem(16),
-		fontStyle: 'italic',
+		color: '#9aa5b2',
+		fontSize: toRem(13),
 	},
-
-	// Индикатор загрузки
 	loadingContainer: {
 		padding: toRem(50),
 	},
-
 	loadingText: {
 		color: colors.blueLight,
 		fontSize: toRem(18),
 	},
 });
 
-// Экспортируем также отдельные стили для использования в компонентах
 export const DateItemStyles = {
 	container: createDateListStyles.dateItem,
 	today: createDateListStyles.dateItemToday,
@@ -167,16 +248,5 @@ export const DateItemStyles = {
 	date: createDateListStyles.dateText,
 	todayBadge: createDateListStyles.todayBadge,
 	exercisesCount: createDateListStyles.exercisesCount,
-	actions: createDateListStyles.actionButtons,
 	deleteButton: createDateListStyles.deleteButton,
-};
-
-export const DatePickerModalStyles = {
-	overlay: createDateListStyles.modalOverlay,
-	layer: createDateListStyles.modalLayer,
-	content: createDateListStyles.modalContent,
-	header: createDateListStyles.modalHeader,
-	buttons: createDateListStyles.modalButtons,
-	cancelButton: createDateListStyles.modalCancelButton,
-	addButton: createDateListStyles.modalAddButton,
 };

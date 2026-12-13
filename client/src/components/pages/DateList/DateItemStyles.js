@@ -13,7 +13,7 @@ export const dateItemStyles = {
 	// Текст даты
 	dateText: {
 		fontSize: toRem(18),
-		color: colors.white,
+		color: 'var(--app-label-text-color, #ffffff)',
 		letterSpacing: '1px',
 	},
 
@@ -40,8 +40,8 @@ export const dateItemStyles = {
 		fontSize: toRem(12),
 		fontWeight: 'bold',
 		padding: `${toRem(2)} ${toRem(8)}`,
-		backgroundColor: colors.white,
-		color: colors.black,
+		backgroundColor: colors.card,
+		color: colors.text,
 		borderRadius: toRem(4),
 		marginLeft: toRem(10),
 	},

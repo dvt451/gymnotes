@@ -83,7 +83,7 @@ export default function CalendarPreview({
 									...(isMobile ? calendarStyles.weekDayNumberSmall : {}),
 									color: isToday
 										? (hasTraining ? activeColor : mainColor || colors.green)
-										: (hasTraining ? activeColor : colors.white),
+										: (hasTraining ? activeColor : 'var(--app-text-color, #ffffff)'),
 								}}
 							>
 								{day.getDate()}

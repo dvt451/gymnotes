@@ -4,9 +4,9 @@ import { FaPause } from 'react-icons/fa'
 const localColors = {
 	neonGreen: 'var(--green, #92E33C)',
 	neonYellow: 'var(--orange, #FFCC00)',
-	darkCard: '#0F121A',
-	darkSurface: '#171c27',
-	textMuted: '#7b849c',
+	darkCard: 'var(--app-card-color, #0F121A)',
+	darkSurface: 'var(--app-raised-color, #171c27)',
+	textMuted: 'var(--app-muted-text-color, #7b849c)',
 }
 
 export default function TimerDisplay({ time, isRunning, isPaused, isFinished, isReset, formatTime, totalTime }) {
@@ -68,7 +68,7 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 						cy={center}
 						r={RADIUS}
 						fill="none"
-						stroke="#252b38"
+						stroke="var(--app-border-color, #252b34)"
 						strokeWidth={strokeWidth}
 					/>
 					{/* Progress circle */}
@@ -118,7 +118,7 @@ export default function TimerDisplay({ time, isRunning, isPaused, isFinished, is
 						fontWeight: 700,
 						letterSpacing: '4px',
 						fontVariantNumeric: 'tabular-nums',
-						color: isFinished ? localColors.neonYellow : '#ffffff',
+						color: isFinished ? localColors.neonYellow : 'var(--app-text-color, #ffffff)',
 						textShadow: isFinished ?
 							`0 0 40px color-mix(in srgb, ${localColors.neonYellow} 27%, transparent)` :
 							`0 0 40px color-mix(in srgb, ${localColors.neonGreen} 20%, transparent)`,

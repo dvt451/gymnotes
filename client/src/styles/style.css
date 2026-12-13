@@ -17,7 +17,7 @@ body {
 }
 
 body {
-	color: #fff;
+	color: var(--app-text-color, #fff);
 	line-height: 1.5;
 	font-family: "Inter",
 		sans-serif;
@@ -68,7 +68,7 @@ button {
 input,
 textarea {
 	&::placeholder {
-		color: rgba(0, 0, 0, 0.4);
+		color: var(--app-muted-text-color, rgba(0, 0, 0, 0.4));
 	}
 
 	&:focus {
@@ -143,15 +143,15 @@ main {
 }
 
 .profile-input {
-	border: 1px solid #333;
+	border: 1px solid var(--app-border-color, #333);
 
 	&::placeholder {
-		color: #fff;
+		color: var(--app-muted-text-color, #fff);
 		opacity: .4;
 	}
 
 	&:focus {
-		border-color: #fff;
+		border-color: var(--green);
 	}
 }
 
@@ -175,7 +175,7 @@ main {
 .ui-skeleton {
 	position: relative;
 	overflow: hidden;
-	background: rgba(255, 255, 255, 0.08);
+	background: color-mix(in srgb, var(--app-text-color, #fff) 8%, transparent);
 	border-radius: 0.875rem;
 }
 
@@ -186,7 +186,7 @@ main {
 	transform: translateX(-100%);
 	background: linear-gradient(90deg,
 			transparent,
-			rgba(255, 255, 255, 0.12),
+			color-mix(in srgb, var(--app-text-color, #fff) 12%, transparent),
 			transparent);
 	animation: ui-skeleton-shimmer 1.4s ease-in-out infinite;
 }
@@ -199,16 +199,16 @@ main {
 	padding: 1.5rem;
 	background:
 		radial-gradient(circle at top, color-mix(in srgb, var(--green) 16%, transparent), transparent 38%),
-		#21272f;
+		var(--app-background, #21272f);
 }
 
 .app-loading-shell {
 	width: min(100%, 28rem);
 	padding: 2rem;
 	border-radius: 1.5rem;
-	background: rgba(12, 14, 20, 0.72);
-	border: 1px solid color-mix(in srgb, var(--green) 28%, transparent);
-	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+	background: var(--app-card-color, rgba(12, 14, 20, 0.72));
+	border: 1px solid var(--app-border-color, color-mix(in srgb, var(--green) 28%, transparent));
+	box-shadow: var(--app-shadow, 0 20px 60px rgba(0, 0, 0, 0.35));
 	backdrop-filter: blur(16px);
 	display: flex;
 	flex-direction: column;
@@ -242,7 +242,7 @@ main {
 }
 
 .app-loading-text {
-	color: rgba(255, 255, 255, 0.72);
+	color: var(--app-muted-text-color, rgba(255, 255, 255, 0.72));
 }
 
 @keyframes ui-spin {

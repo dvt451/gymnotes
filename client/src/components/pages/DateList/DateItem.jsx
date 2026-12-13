@@ -1,31 +1,62 @@
 import React, { useContext, useState } from 'react';
-import { dateItemStyles } from './DateItemStyles';
+import { FaChevronRight } from 'react-icons/fa';
+import { FiTrash2 } from 'react-icons/fi';
 import DatePickerModal from './DatePickerModal';
-import { colors, createCommonStyle, toRem } from '../../../styles/commonStyle';
-import { FaPen, FaTrash } from 'react-icons/fa';
+import { colors, createCommonStyle } from '../../../styles/commonStyle';
 import { GlobalContext } from '../../../context/GlobalContext';
+import { createDateListStyles } from './DateListStyles';
 import Popup from '../../widgets/Popup';
-import ButtonType from '../../widgets/ButtonType';
+
+const parseLocalDate = (dateString) => {
+	const [year, month, day] = String(dateString || '').split('-').map(Number);
+	return year && month && day ? new Date(year, month - 1, day) : new Date();
+};
+
+const formatWorkoutDate = (dateString) => {
+	const date = parseLocalDate(dateString);
+	return {
+		weekday: new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date),
+		shortDate: new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(date),
+		isoDate: String(dateString || ''),
+	};
+};
 
 export default function DateItem({
-	item, today, onOpen, deleteDate, onUpdate, editState, requestDeleteDate,
-	deletePopupOpen, setDeletePopupOpen
+	item,
+	today,
+	onOpen,
+	deleteDate,
+	onUpdate,
+	editState,
+	requestDeleteDate,
+	deletePopupOpen,
+	setDeletePopupOpen,
+	mainColor,
 }) {
 	const isToday = item.date === today;
 	const [showEditPicker, setShowEditPicker] = useState(false);
-	const [selectedDate, setSelectedDate] = useState(new Date(item.date));
+	const [selectedDate, setSelectedDate] = useState(() => parseLocalDate(item.date));
 	const [localError, setLocalError] = useState(null);
+	const [deleteError, setDeleteError] = useState('');
+	const [isDeleting, setIsDeleting] = useState(false);
 
-	const { mainColor } = useContext(GlobalContext);
-	const commonStyle = createCommonStyle(mainColor);
+	const context = useContext(GlobalContext);
+	const resolvedMainColor = mainColor || context.mainColor;
+	const commonStyle = createCommonStyle(resolvedMainColor);
+	const styles = createDateListStyles(resolvedMainColor);
 
 	const handleEdit = () => {
+		setSelectedDate(parseLocalDate(item.date));
 		setShowEditPicker(true);
 		setLocalError(null);
 	};
 
 	const handleUpdate = async () => {
-		const formatted = selectedDate.toISOString().split('T')[0];
+		const formatted = [
+			selectedDate.getFullYear(),
+			String(selectedDate.getMonth() + 1).padStart(2, '0'),
+			String(selectedDate.getDate()).padStart(2, '0'),
+		].join('-');
 		try {
 			await onUpdate(item._id, formatted);
 			setShowEditPicker(false);
@@ -41,65 +72,74 @@ export default function DateItem({
 	};
 
 	const exerciseCount = Number(item.exerciseCount ?? item.exercises?.length ?? 0);
+	const dateParts = formatWorkoutDate(item.date);
+	const exerciseNames = Array.isArray(item.exerciseNames)
+		? item.exerciseNames
+		: Array.isArray(item.exercises)
+			? item.exercises.map((exercise) => exercise.name).filter(Boolean)
+			: [];
+	const exercisePreview = exerciseNames.slice(0, 2).join(' • ');
 
-	const handleDeleteClick = (e) => {
-		e.stopPropagation();
-		console.log('Delete clicked for date:', item._id); // Для отладки
-		requestDeleteDate(); // Вызываем функцию без передачи ID, так как она уже замкнута на item._id в родителе
+	const handleDeleteClick = (event) => {
+		event.stopPropagation();
+		requestDeleteDate();
 	};
 
 	const handleClosePopup = () => {
+		if (isDeleting) return;
+		setDeleteError('');
 		setDeletePopupOpen(false);
 	};
 
 	const handleConfirmDelete = async () => {
-		console.log('Confirming delete'); // Для отладки
-		await deleteDate();
+		setIsDeleting(true);
+		setDeleteError('');
+		try {
+			await deleteDate();
+		} catch (err) {
+			setDeleteError(err.message || 'Could not delete this workout.');
+		} finally {
+			setIsDeleting(false);
+		}
 	};
 
 	return (
 		<>
-			<div
-				style={{
-					display: 'flex',
-					borderRadius: toRem(10),
-					overflow: 'hidden',
-				}}
-			>
+			<div style={{ display: 'flex', alignItems: 'stretch' }}>
 				<button
+					type="button"
 					style={{
-						...commonStyle.label,
-						borderRadius: toRem(0),
-						...(isToday && dateItemStyles.todayHighlight)
+						...styles.dateItem,
+						...(isToday && styles.dateItemToday),
 					}}
-					onClick={() => !editState ? onOpen(item.date) : handleEdit()}
+					onClick={() => (editState ? handleEdit() : onOpen(item.date))}
+					aria-label={`${dateParts.weekday}, ${dateParts.shortDate}. ${exerciseCount} ${exerciseCount === 1 ? 'exercise' : 'exercises'}. ${exercisePreview}`}
 				>
-					<span style={{
-						...dateItemStyles.dateText,
-						...(isToday && dateItemStyles.todayText)
-					}}>
-						{item.date}
-					</span>
-
-					{editState && (
-						<div style={{ ...commonStyle.EditButton, marginInline: '10px' }}>
-							<FaPen aria-hidden="true" style={{ width: '24px', height: '24px', color: colors.orange }} />
-						</div>
-					)}
-					{isToday && <span style={dateItemStyles.todayBadge}>Today</span>}
-					{exerciseCount > 0 && (
-						<span style={{ ...dateItemStyles.exercisesCount, ...(isToday && { color: colors.white, fontWeight: '700' }) }}>
-							{exerciseCount} ex.
+					<span style={styles.dateInfo}>
+						<span style={styles.dateText}>
+							<span>{dateParts.weekday}, {dateParts.shortDate}</span>
+							<span style={styles.dateIso}>{dateParts.isoDate}</span>
 						</span>
-					)}
+						<span style={styles.exercisePreview}>
+							{exercisePreview || (exerciseCount > 0 ? `${exerciseCount} exercises logged` : 'No exercises yet')}
+							{exerciseNames.length > 2 ? ` +${exerciseNames.length - 2} more` : ''}
+						</span>
+					</span>
+					<span style={styles.exercisesCount}>
+						{exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'}
+					</span>
+					<FaChevronRight aria-hidden="true" style={styles.chevron} />
 				</button>
 
 				{editState && (
 					<button
-						style={dateItemStyles.deleteButton}
+						type="button"
+						style={styles.deleteButton}
 						onClick={handleDeleteClick}
+						aria-label={`Delete workout on ${dateParts.shortDate}`}
+						title="Delete workout"
 					>
-						<FaTrash style={dateItemStyles.deleteIcon} />
+						<FiTrash2 aria-hidden="true" />
 					</button>
 				)}
 			</div>
@@ -111,25 +151,42 @@ export default function DateItem({
 				onClose={handleCloseEditPicker}
 				onAdd={handleUpdate}
 				error={localError}
-				title="Изменить дату"
-				buttonText="Сохранить"
+				title="Change workout date"
+				buttonText="Save date"
 			/>
 
-			{/* Всегда рендерим попап, но показываем только когда deletePopupOpen === true */}
-			<Popup isOpen={deletePopupOpen} onClose={handleClosePopup}>
-				<div style={{ textAlign: 'center' }}>
-					<h3 style={{ ...commonStyle.titleHeader, color: '#fff' }}>Удалить дату?</h3>
-					<p style={{ color: colors.blueLight }}>Вы уверены, что хотите удалить эту тренировку?</p>
-
-					<div style={{ display: 'flex', gap: '10px', flexDirection: 'column', justifyContent: 'center', marginTop: '20px' }}>
-						<ButtonType buttonType={9} functionOnClick={handleConfirmDelete}>
-							удалить
-						</ButtonType>
-
-						<ButtonType buttonType={5} functionOnClick={handleClosePopup}>
-							Отмена
-						</ButtonType>
-					</div>
+			<Popup
+				isOpen={deletePopupOpen}
+				onClose={handleClosePopup}
+				closeDisabled={isDeleting}
+				ariaLabel="Delete workout confirmation"
+			>
+				<h2 style={{ ...commonStyle.title, margin: 0 }}>Delete workout?</h2>
+				<p style={{ margin: 0, color: colors.blueLight, lineHeight: 1.5 }}>
+					This removes the workout and its recorded exercises. This action cannot be undone.
+				</p>
+				{deleteError && (
+					<p role="alert" style={{ margin: 0, color: colors.red, fontSize: '13px' }}>
+						{deleteError}
+					</p>
+				)}
+				<div style={commonStyle.popupButtons}>
+					<button
+						type="button"
+						style={{ ...commonStyle.popupDeleteButton, flex: '1 1 130px' }}
+						onClick={handleConfirmDelete}
+						disabled={isDeleting}
+					>
+						{isDeleting ? 'Deleting…' : 'Delete workout'}
+					</button>
+					<button
+						type="button"
+						style={commonStyle.popupCancelButton}
+						onClick={handleClosePopup}
+						disabled={isDeleting}
+					>
+						Cancel
+					</button>
 				</div>
 			</Popup>
 		</>

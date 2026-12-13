@@ -4,8 +4,8 @@ import ScrollPicker from './ScrollPicker'
 const localColors = {
 	neonGreen: 'var(--green, #92E33C)',
 	neonYellow: 'var(--orange, #FFCC00)',
-	darkCard: '#0F121A',
-	textMuted: '#7b849c',
+	darkCard: 'var(--app-card-color, #11161d)',
+	textMuted: 'var(--app-muted-text-color, #aeb8c7)',
 }
 
 export default function TimerSettings({

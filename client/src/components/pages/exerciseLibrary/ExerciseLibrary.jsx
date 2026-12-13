@@ -196,7 +196,7 @@ export default function ExerciseLibrary() {
 					onClose={() => setExercisePendingDeletion(null)}
 				>
 					<h3 style={popupStyle.title}>Confirm Deletion</h3>
-					<p style={{ color: '#fff' }}>
+					<p style={{ color: 'var(--app-text-color, #f8fafc)' }}>
 						Delete "{exercisePendingDeletion?.name}" from the global library?
 					</p>
 					<div style={popupStyle.popupButtons}>

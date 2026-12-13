@@ -4,7 +4,7 @@ import Weights from './Weights/Weights';
 import DeleteExerciseItem from './DeleteExerciseItem';
 import Popup from '../../../widgets/Popup';
 import { GlobalContext } from '../../../../context/GlobalContext';
-import { colors, createCommonStyle } from '../../../../styles/commonStyle';
+import { createCommonStyle } from '../../../../styles/commonStyle';
 import { getToken } from '../../../utils/getToken';
 import { FaPen } from 'react-icons/fa';
 import { createPopupStyle } from '../../../widgets/popupStyle';
@@ -127,89 +127,66 @@ export default function ExerciseItem({
 				style={{ ...styles.exerciseBlock, width: '100%', ...(!isExpanded && { cursor: 'pointer' }) }}
 				onClick={toggleExpand}
 			>
-
 				<div style={styles.exerciseHeader}>
 					<span style={styles.exerciseNumber}>{index + 1}</span>
-					<div
-						style={{
-							display: 'flex',
-							alignItems: 'center',
-							flex: 1,
-							gap: '8px',
-						}}
-					>
-						<div
-							style={{
-								...styles.exerciseTitle,
-								...(isExpanded && styles.exerciseTitleActive),
-							}}
-						>
-							{item.name}
+					<div style={styles.exerciseHeaderContent}>
+						<div style={styles.exerciseHeaderTitleRow}>
+							<div style={styles.exerciseTitle}>{item.name}</div>
+							<div style={styles.exerciseHeaderActions}>
+								{!isReordering && (
+									<button
+										type="button"
+										onClick={openRenamePopup}
+										style={styles.exerciseActionButton}
+										aria-label={`Rename ${item.name}`}
+										title="Rename exercise"
+									>
+										<FaPen aria-hidden="true" />
+									</button>
+								)}
+								<button
+									type="button"
+									onClick={(event) => {
+										event.stopPropagation();
+										setShowHistory(true);
+									}}
+									style={{
+										...styles.exerciseActionButton,
+										...(!item.exerciseUserLibraryId && { opacity: 0.45, cursor: 'not-allowed' }),
+									}}
+									aria-label={`View ${item.name} history`}
+									title="Exercise history"
+									disabled={!item.exerciseUserLibraryId}
+								>
+									<FaHistory aria-hidden="true" />
+								</button>
+								{editState && isExpanded && !isReordering && (
+									<DeleteExerciseItem
+										item={item}
+										setExercises={setExercises}
+										date={date}
+										trainingId={trainingId}
+										BASE_URL={BASE_URL}
+									/>
+								)}
+							</div>
 						</div>
-						<button
-							type="button"
-							onClick={(event) => {
-								event.stopPropagation();
-								setShowHistory(true);
-							}}
-							style={{
-								background: 'transparent',
-								border: 'none',
-								color: colors.blueLight,
-								cursor: 'pointer',
-								padding: '6px',
-								fontSize: '16px',
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								flexShrink: 0,
-							}}
-							aria-label={`View ${item.name} history`}
-							title="Exercise history"
-							disabled={!item.exerciseUserLibraryId}
-						>
-							<FaHistory />
-						</button>
-					</div>
-
-
-
-					{editState && isExpanded && !isReordering && (
-						<button
-							type="button"
-							onClick={openRenamePopup}
-							style={{ ...styles.deleteExerciseBtn, color: colors.blueLight }}
-							aria-label="Переименовать упражнение"
-							title="Переименовать"
-						>
-							<FaPen />
-						</button>
-					)}
-
-					{editState && isExpanded && !isReordering && (
-						<DeleteExerciseItem
+						<PreviousData
 							item={item}
 							setExercises={setExercises}
 							date={date}
 							trainingId={trainingId}
 							BASE_URL={BASE_URL}
+							isExpanded={isExpanded}
+							isReordering={isReordering}
+							prevHistoryEntries={prevHistoryEntries}
+							prevWeights={prevWeights}
+							prevComment={prevComment}
+							previousDate={previousDate}
+							isPreviousHistoryLoading={isPreviousHistoryLoading}
 						/>
-					)}
+					</div>
 				</div>
-				<PreviousData
-					item={item}
-					setExercises={setExercises}
-					date={date}
-					trainingId={trainingId}
-					BASE_URL={BASE_URL}
-					isExpanded={isExpanded}
-					isReordering={isReordering}
-					prevHistoryEntries={prevHistoryEntries}
-					prevWeights={prevWeights}
-					prevComment={prevComment}
-					previousDate={previousDate}
-					isPreviousHistoryLoading={isPreviousHistoryLoading}
-				/>
 
 				<Weights
 					editState={editState}

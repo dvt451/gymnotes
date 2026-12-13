@@ -1,4 +1,5 @@
 ﻿import express from 'express';
+import mongoose from 'mongoose';
 import TrainingFile from '../models/TrainingFile.js';
 import TrainingDate from '../models/TrainingDate.js';
 import ExerciseEntry from '../models/ExerciseEntry.js';
@@ -12,7 +13,37 @@ router.use(authMiddleware);
 router.get('/', async (req, res) => {
 	try {
 		const files = await TrainingFile.find({ userId: req.userId }).sort({ order: 1, createdAt: 1 });
-		res.json(files);
+		const summaries = files.length > 0
+			? await TrainingDate.aggregate([
+				{
+					$match: {
+						userId: new mongoose.Types.ObjectId(req.userId),
+						trainingFileId: { $in: files.map((file) => file._id) },
+					},
+				},
+				{
+					$group: {
+						_id: '$trainingFileId',
+						sessionCount: { $sum: 1 },
+						lastSessionDate: { $max: '$date' },
+					},
+				},
+			])
+			: [];
+		const summaryByTrainingId = new Map(
+			summaries.map((summary) => [String(summary._id), summary])
+		);
+
+		res.json(files.map((file) => {
+			const summary = summaryByTrainingId.get(String(file._id));
+			return {
+				...file.toObject(),
+				sessionCount: summary?.sessionCount || 0,
+				lastSessionDate: summary?.lastSessionDate
+					? summary.lastSessionDate.toISOString().split('T')[0]
+					: null,
+			};
+		}));
 	} catch (err) {
 		res.status(500).json({ message: err.message });
 	}

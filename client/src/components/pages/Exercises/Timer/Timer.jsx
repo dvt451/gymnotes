@@ -3,25 +3,26 @@ import ScrollPicker from './ScrollPicker'
 import TimerDisplay from './TimerDisplay'
 import TimerSettings from './TimerSettings'
 import TimerActions from './TimerActions'
-import { FaPause } from 'react-icons/fa'
+import { FaPause, FaPlay } from 'react-icons/fa'
+import { LuRotateCcw } from 'react-icons/lu'
 import { GlobalContext } from '../../../../context/GlobalContext'
 
 // Custom colors matching the design
 const localColors = {
 	neonGreen: 'var(--green, #92E33C)',
 	neonYellow: 'var(--orange, #FFCC00)',
-	darkBg: '#0C0E14',
-	darkCard: '#0F121A',
-	darkSurface: '#171c27',
-	textLight: '#eef3fc',
-	textMuted: '#7b849c',
+	darkBg: 'var(--app-background, #0C0E14)',
+	darkCard: 'var(--app-card-color, #0F121A)',
+	darkSurface: 'var(--app-raised-color, #171c27)',
+	textLight: 'var(--app-text-color, #eef3fc)',
+	textMuted: 'var(--app-muted-text-color, #7b849c)',
 }
 
 export default function Timer() {
 	// Timer settings
 	const [minutes, setMinutes] = useState(1)
-	const [seconds, setSeconds] = useState(24)
-	const [currentTime, setCurrentTime] = useState(84)
+	const [seconds, setSeconds] = useState(30)
+	const [currentTime, setCurrentTime] = useState(90)
 	const totalTime = minutes * 60 + seconds
 	const [isRunning, setIsRunning] = useState(false)
 	const [isPaused, setIsPaused] = useState(false)
@@ -143,6 +144,26 @@ export default function Timer() {
 		setIsReset(true) // Set reset state to show START button
 		const total = getTotalSeconds(minutes, seconds)
 		setCurrentTime(total)
+		setShowTimer(true)
+	}
+
+	const adjustTime = (change) => {
+		const nextTime = Math.min(5999, Math.max(15, currentTime + change))
+		setMinutes(Math.floor(nextTime / 60))
+		setSeconds(nextTime % 60)
+		setCurrentTime(nextTime)
+		setIsFinished(false)
+		setIsReset(false)
+	}
+
+	const handleCompactToggle = () => {
+		if (isRunning) {
+			handlePause()
+		} else if (isPaused || isFinished || isReset) {
+			handleResume()
+		} else {
+			handleStart()
+		}
 	}
 
 	// Timer logic
@@ -181,9 +202,148 @@ export default function Timer() {
 	}, [isRunning, showTimer])
 
 	return (
+		<>
+			<div style={{
+				position: 'fixed',
+				zIndex: 100,
+				left: '50%',
+				bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+				transform: 'translateX(-50%)',
+				width: 'calc(100% - 24px)',
+				maxWidth: '1200px',
+				boxSizing: 'border-box',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '8px',
+				padding: '9px 10px',
+				borderRadius: '18px',
+				border: '1px solid var(--app-border-color, #252b34)',
+				backgroundColor: 'var(--app-card-color, #11161d)',
+				boxShadow: '0 8px 24px rgb(0 0 0 / 35%)',
+			}}>
+				<button
+					type="button"
+					onClick={handleCompactToggle}
+					aria-label={isRunning ? 'Pause rest timer' : 'Start or resume rest timer'}
+					style={{
+						width: '40px',
+						height: '40px',
+						flexShrink: 0,
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						borderRadius: '12px',
+						border: '1px solid color-mix(in srgb, var(--green, #92E33C) 35%, transparent)',
+						backgroundColor: 'color-mix(in srgb, var(--green, #92E33C) 15%, var(--app-card-color, #11161d))',
+						color: localColors.neonGreen,
+						fontSize: '14px',
+					}}
+				>
+					{isRunning ? <FaPause aria-hidden="true" /> : <FaPlay aria-hidden="true" />}
+				</button>
+				<button
+					type="button"
+					onClick={() => setTimerDisplayState(true)}
+					aria-label={`Rest timer, ${formatTime(currentTime)} remaining. Open timer settings`}
+					style={{
+						flex: 1,
+						minWidth: 0,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'flex-start',
+						justifyContent: 'center',
+						gap: '1px',
+						padding: '0 2px',
+						border: 'none',
+						background: 'transparent',
+						color: localColors.textLight,
+						textAlign: 'left',
+					}}
+				>
+					<span style={{
+						color: localColors.textMuted,
+						fontSize: '11px',
+						fontWeight: 600,
+						lineHeight: 1.1,
+						textTransform: 'uppercase',
+					}}>
+						{isFinished ? 'Отдых завершен' : 'Отдых'}
+					</span>
+					<span style={{
+						fontSize: '18px',
+						fontWeight: 700,
+						fontVariantNumeric: 'tabular-nums',
+						lineHeight: 1.2,
+					}}>
+						{formatTime(currentTime)}
+					</span>
+				</button>
+				<button
+					type="button"
+					onClick={() => adjustTime(-15)}
+					aria-label="Decrease rest time by 15 seconds"
+					disabled={currentTime <= 15}
+					style={{
+						height: '38px',
+						minWidth: '44px',
+						padding: '0 7px',
+						borderRadius: '11px',
+						border: '1px solid var(--app-border-color, #252b34)',
+						backgroundColor: 'var(--app-control-color, #1a2028)',
+						color: localColors.textLight,
+						fontSize: '12px',
+						fontWeight: 600,
+						opacity: currentTime <= 15 ? 0.45 : 1,
+					}}
+				>
+					-15с
+				</button>
+				<button
+					type="button"
+					onClick={() => adjustTime(15)}
+					aria-label="Increase rest time by 15 seconds"
+					disabled={currentTime >= 5999}
+					style={{
+						height: '38px',
+						minWidth: '44px',
+						padding: '0 7px',
+						borderRadius: '11px',
+						border: '1px solid var(--app-border-color, #252b34)',
+						backgroundColor: 'var(--app-control-color, #1a2028)',
+						color: localColors.textLight,
+						fontSize: '12px',
+						fontWeight: 600,
+						opacity: currentTime >= 5999 ? 0.45 : 1,
+					}}
+				>
+					+15с
+				</button>
+				<button
+					type="button"
+					onClick={handleReset}
+					aria-label="Reset rest timer"
+					title="Reset timer"
+					style={{
+						width: '38px',
+						height: '38px',
+						flexShrink: 0,
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						borderRadius: '11px',
+						border: '1px solid var(--app-border-color, #252b34)',
+						backgroundColor: 'var(--app-control-color, #1a2028)',
+						color: localColors.textMuted,
+						fontSize: '16px',
+					}}
+				>
+					<LuRotateCcw aria-hidden="true" />
+				</button>
+			</div>
+
 		<div style={{
 			position: 'fixed',
-			zIndex: 100,
+			zIndex: 110,
 			left: '0',
 			bottom: timerDisplayState ? '0' : '-100%',
 			width: '100%',
@@ -197,7 +357,7 @@ export default function Timer() {
 				background: localColors.darkBg,
 				borderRadius: '56px 56px 0 0',
 				padding: '16px 10px 24px',
-				boxShadow: `0 40px 70px rgba(0,0,0,0.9), 0 0 0 2px color-mix(in srgb, ${localColors.neonGreen} 13%, transparent), 0 0 0 6px #13171f`,
+				boxShadow: `0 40px 70px rgba(0,0,0,0.9), 0 0 0 2px color-mix(in srgb, ${localColors.neonGreen} 13%, transparent), 0 0 0 6px var(--app-card-color, #11161d)`,
 			}}>
 				<div style={{
 					background: localColors.darkBg,
@@ -277,5 +437,6 @@ export default function Timer() {
 				}
 			`}</style>
 		</div >
+		</>
 	)
 }

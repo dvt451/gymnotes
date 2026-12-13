@@ -28,12 +28,12 @@ const ensureFile = async (userId, fileId) => {
   return TrainingFile.findOne({ _id: fileId, userId }).select('_id');
 };
 
-const loadExerciseCountsByDateId = async (userId, fileId, trainingDateIds) => {
+const loadExerciseSummariesByDateId = async (userId, fileId, trainingDateIds) => {
   if (!Array.isArray(trainingDateIds) || trainingDateIds.length === 0) {
     return new Map();
   }
 
-  const counts = await ExerciseEntry.aggregate([
+  const summaries = await ExerciseEntry.aggregate([
     {
       $match: {
         userId: new mongoose.Types.ObjectId(userId),
@@ -41,15 +41,34 @@ const loadExerciseCountsByDateId = async (userId, fileId, trainingDateIds) => {
         trainingDateId: { $in: trainingDateIds.map((id) => new mongoose.Types.ObjectId(id)) },
       },
     },
+    { $sort: { order: 1, createdAt: 1 } },
     {
       $group: {
         _id: '$trainingDateId',
         count: { $sum: 1 },
+        exerciseLibraryIds: { $push: '$exerciseUserLibraryId' },
       },
     },
   ]);
 
-  return new Map(counts.map((item) => [String(item._id), item.count]));
+  const libraryIds = [...new Set(summaries.flatMap((item) =>
+    item.exerciseLibraryIds.map((id) => String(id))
+  ))];
+  const libraryItems = await ExerciseUserLibrary.find({
+    _id: { $in: libraryIds },
+    userId,
+  }).select('_id name').lean();
+  const nameById = new Map(libraryItems.map((item) => [String(item._id), item.name]));
+
+  return new Map(summaries.map((item) => [
+    String(item._id),
+    {
+      count: item.count,
+      exerciseNames: item.exerciseLibraryIds
+        .map((id) => nameById.get(String(id)))
+        .filter(Boolean),
+    },
+  ]));
 };
 
 const mapEntriesToExercises = async (entries) => {
@@ -79,7 +98,7 @@ router.get('/', async (req, res) => {
       .select('_id userId trainingFileId date createdAt updatedAt')
       .sort({ date: 1, createdAt: 1 })
       .lean();
-    const exerciseCountsByDateId = await loadExerciseCountsByDateId(
+    const exerciseSummariesByDateId = await loadExerciseSummariesByDateId(
       req.userId,
       req.params.fileId,
       dates.map((dateItem) => dateItem._id)
@@ -91,7 +110,8 @@ router.get('/', async (req, res) => {
         userId: d.userId,
         trainingFileId: d.trainingFileId,
         date: normalizeDateString(d.date),
-        exerciseCount: exerciseCountsByDateId.get(String(d._id)) || 0,
+        exerciseCount: exerciseSummariesByDateId.get(String(d._id))?.count || 0,
+        exerciseNames: exerciseSummariesByDateId.get(String(d._id))?.exerciseNames || [],
         createdAt: d.createdAt,
         updatedAt: d.updatedAt,
       }))

@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { createCommonStyle } from '../../../../../styles/commonStyle';
 import { GlobalContext } from '../../../../../context/GlobalContext';
+import { colors } from '../../../../../styles/commonStyle';
 import Popup from '../../../../widgets/Popup';
 import { createPopupStyle } from '../../../../widgets/popupStyle';
 import LoadingButton from '../../../../widgets/LoadingButton';
@@ -14,8 +15,8 @@ function DeleteConfirmationModal({ isOpen, trainingName, isLoading, onConfirm, o
 	return (
 		<Popup isOpen={isOpen} onClose={onCancel}>
 			<h3 style={popupStyle.title}>Confirm Deletion</h3>
-			<p style={{ color: '#fff' }}>Delete training "{trainingName}"?</p>
-			<p style={{ color: 'red', fontSize: '14px' }}>
+			<p style={{ color: colors.text }}>Delete training "{trainingName}"?</p>
+			<p style={{ color: colors.red, fontSize: '14px' }}>
 				This action cannot be undone.
 			</p>
 

@@ -41,6 +41,8 @@ import exerciseLibraryRoutes from './routes/exerciseLibrary.js';
 import progressRoutes from './routes/progress.js';
 import goalsRoutes from './routes/goals.js';
 import adminRoutes from './routes/admin.js';
+import supportRoutes from './routes/support.js';
+import notificationRoutes from './routes/notifications.js';
 import { createCorsOptions } from './utils/cors.js';
 
 const app = express();
@@ -60,6 +62,8 @@ app.use('/api', (_req, res, next) => {
 // Маршруты
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/support', supportRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Основные роутеры
 app.use('/api/trainings', trainingRoutes); // Основные операции с тренировками
@@ -112,6 +116,7 @@ app.get('/', (req, res) => {
 			exercise_library: '/api/exercise-library',
 			progress: '/api/progress',
 			admin: '/api/admin',
+			support: '/api/support',
 			test_weights: '/api/test-weights',
 			health: '/health'
 		}

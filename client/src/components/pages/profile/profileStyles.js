@@ -21,7 +21,7 @@ export const createProfileStyles = (mainColor) => ({
 		display: 'block',
 		marginBottom: '8px',
 		fontSize: '14px',
-		color: '#555',
+		color: colors.mutedText,
 		fontWeight: '500',
 	},
 	input: {
@@ -31,11 +31,12 @@ export const createProfileStyles = (mainColor) => ({
 		fontSize: '15px',
 		boxSizing: 'border-box',
 		transition: 'border-color 0.2s',
-		color: '#fff',
-		backgroundColor: colors.labelBG,
+		color: colors.text,
+		backgroundColor: colors.control,
+		border: `1px solid ${colors.border}`,
 	},
 	inputFocus: {
-		borderColor: '#4a90e2',
+		borderColor: colors.blueLight,
 		outline: 'none',
 	},
 	buttonGroup: {
@@ -46,8 +47,8 @@ export const createProfileStyles = (mainColor) => ({
 	saveButton: {
 		flex: 1,
 		padding: '12px',
-		backgroundColor: '#4a90e2',
-		color: 'white',
+		backgroundColor: mainColor || colors.green,
+		color: colors.accentText,
 		border: 'none',
 		borderRadius: '8px',
 		fontSize: '15px',
@@ -60,7 +61,8 @@ export const createProfileStyles = (mainColor) => ({
 		gap: '8px',
 	},
 	saveButtonDisabled: {
-		backgroundColor: '#ccc',
+		backgroundColor: colors.control,
+		color: colors.mutedText,
 		cursor: 'not-allowed',
 	},
 	infoSection: {
@@ -78,23 +80,23 @@ export const createProfileStyles = (mainColor) => ({
 	},
 	infoLabel: {
 		fontSize: '15px',
-		color: '#fff',
+		color: colors.text,
 		fontWeight: 'bold',
 	},
 	infoValue: {
 		fontSize: '16px',
-		color: '#fff',
+		color: colors.text,
 		fontWeight: '600',
 	},
 	editButtonHover: {
-		backgroundColor: '#4a90e2',
-		color: 'white',
+		backgroundColor: mainColor || colors.green,
+		color: colors.accentText,
 	},
 	logoutButton: {
 		width: '100%',
 		padding: '12px',
-		backgroundColor: '#ff6b6b',
-		color: colors.black,
+		backgroundColor: colors.red,
+		color: 'var(--app-error-text-color, #11171e)',
 		border: 'none',
 		borderRadius: '8px',
 		fontSize: '15px',
@@ -107,7 +109,7 @@ export const createProfileStyles = (mainColor) => ({
 		gap: '8px',
 	},
 	logoutButtonHover: {
-		backgroundColor: '#ff5252',
+		backgroundColor: colors.red,
 	},
 	infoEditRow: {
 		display: 'flex',
@@ -117,8 +119,8 @@ export const createProfileStyles = (mainColor) => ({
 	},
 
 	submitButton: {
-		backgroundColor: '#4CAF50',
-		color: 'white',
+		backgroundColor: mainColor || colors.green,
+		color: colors.accentText,
 		border: 'none',
 		borderRadius: '4px',
 		padding: '8px 12px',
@@ -129,8 +131,8 @@ export const createProfileStyles = (mainColor) => ({
 	},
 
 	cancelButton: {
-		backgroundColor: '#f44336',
-		color: 'white',
+		backgroundColor: colors.red,
+		color: 'var(--app-error-text-color, #11171e)',
 		border: 'none',
 		borderRadius: '4px',
 		padding: '8px 12px',
@@ -150,10 +152,10 @@ export const createProfileStyles = (mainColor) => ({
 		width: toRem(34),
 		height: toRem(18),
 		borderRadius: toRem(30),
-		borderColor: `#797979`,
+		borderColor: colors.border,
 		borderWidth: toRem(1),
 		borderStyle: 'solid',
-		backgroundColor: colors.white,
+		backgroundColor: colors.control,
 		display: 'flex',
 		alignItems: 'center',
 		transition: 'all 0.3s ease 0s',
@@ -164,7 +166,7 @@ export const createProfileStyles = (mainColor) => ({
 		width: toRem(14),
 		height: toRem(14),
 		borderRadius: '50%',
-		backgroundColor: colors.blueDark,
+		backgroundColor: colors.card,
 		transition: 'all 0.3s ease 0s',
 		position: 'absolute',
 		top: toRem(1),
@@ -178,13 +180,14 @@ export const createProfileStyles = (mainColor) => ({
 	checkBoxDottChecked: {
 		left: toRem(17),
 		backgroundColor: mainColor || colors.green,
+		color: colors.accentText,
 	},
 
 
 	colorInput: {
 		width: '50px',
 		height: '30px',
-		border: '2px solid #ddd',
+		border: `2px solid ${colors.border}`,
 		borderRadius: '6px',
 		cursor: 'pointer',
 		padding: '2px',
@@ -213,7 +216,7 @@ export const createProfileStyles = (mainColor) => ({
 
 		// Hover эффект
 		'&:hover': {
-			borderColor: '#ff8c00',
+			borderColor: colors.orange,
 			transform: 'scale(1.05)',
 			transition: 'all 0.2s',
 		},
@@ -221,8 +224,8 @@ export const createProfileStyles = (mainColor) => ({
 		// Focus эффект
 		'&:focus': {
 			outline: 'none',
-			borderColor: '#ff8c00',
-			boxShadow: '0 0 0 2px rgba(255, 140, 0, 0.3)',
+			borderColor: colors.orange,
+			boxShadow: `0 0 0 2px color-mix(in srgb, ${colors.orange} 30%, transparent)`,
 		}
 	},
 
@@ -241,7 +244,7 @@ export const createProfileStyles = (mainColor) => ({
 		width: '30px',
 		height: '30px',
 		borderRadius: '6px',
-		border: '2px solid #ddd',
+		border: `2px solid ${colors.border}`,
 		marginLeft: '10px',
 	},
 
@@ -263,12 +266,12 @@ export const createProfileStyles = (mainColor) => ({
 
 		'&:hover': {
 			transform: 'scale(1.1)',
-			borderColor: '#333',
+			borderColor: mainColor || colors.green,
 		},
 
 		'&.selected': {
-			borderColor: '#ff8c00',
-			boxShadow: '0 0 0 2px rgba(255, 140, 0, 0.3)',
+			borderColor: colors.orange,
+			boxShadow: `0 0 0 2px color-mix(in srgb, ${colors.orange} 30%, transparent)`,
 		}
 	},
 });

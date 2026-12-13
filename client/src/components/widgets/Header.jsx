@@ -3,15 +3,15 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import PWAInstallButton from './PWAInstallButton';
 import { headerStyle } from './headerStyle';
-import { toRem } from '../../styles/commonStyle';
 import BurgerButton from './BurgerButton';
 import BurgerMenu from './BurgerMenu';
 import { GlobalContext } from '../../context/GlobalContext';
-import { FaBell } from 'react-icons/fa';
+import { FaBell, FaRegUserCircle } from 'react-icons/fa';
+import { FiArrowLeft } from 'react-icons/fi';
 
 const NotificationPopover = lazy(() => import('./NotificationPopover'));
 
-export default function Header({ profileLayout = false }) {
+export default function Header() {
 	const { user = {} } = useContext(AuthContext);
 	const {
 		unreadNotificationCount,
@@ -21,6 +21,7 @@ export default function Header({ profileLayout = false }) {
 	const navigate = useNavigate();
 	const [isNotificationPopoverOpen, setIsNotificationPopoverOpen] = useState(false)
 	const notificationPopoverRef = useRef(null)
+	const burgerButtonRef = useRef(null)
 	const theUser = user.user || {};
 	const showBackButton = !['/home', '/profile', '/progress'].includes(location.pathname);
 
@@ -45,104 +46,85 @@ export default function Header({ profileLayout = false }) {
 	}, [isNotificationPopoverOpen])
 
 	const handleGoBack = () => {
-		navigate(-1); // Возврат на предыдущую страницу
+		if (window.history.state?.idx > 0) {
+			navigate(-1)
+			return
+		}
+
+		navigate('/home', { replace: true })
 	};
 
 	return (
-		<header
-			style={{
-				...headerStyle.header,
-				...(profileLayout && {
-					padding: 'calc(12px + env(safe-area-inset-top, 0px)) 18px 0',
-					flexDirection: 'row',
-					gap: 0,
-				}),
-			}}
-		>
-			<PWAInstallButton />
-			<BurgerMenu />
-			<div style={{
-				display: 'flex',
-				alignItems: 'center',
-				justifyContent: 'space-between',
-				width: '100%',
-			}}>
-				{/* Install Button */}
-				<div style={{
-					zIndex: 1000,
-					whiteSpace: 'nowrap',
-				}}>
-					<div style={{
-						display: 'flex',
-						gap: toRem(30),
-						alignItems: 'center',
-						zIndex: 100,
-					}}>
-						{/* Кнопка "Назад" */}
-						{showBackButton && (
-							<button
-								onClick={handleGoBack}
-								style={headerStyle.backButton}
-								aria-label="Назад"
-							>
-								<i style={headerStyle.icon}>←</i>
-							</button>
-						)}
+		<header style={headerStyle.header}>
+			<BurgerMenu triggerRef={burgerButtonRef} />
+			<div style={headerStyle.mainRow}>
+				<div style={headerStyle.identityGroup}>
+					{showBackButton && (
+						<button
+							type="button"
+							onClick={handleGoBack}
+							style={headerStyle.backButton}
+							aria-label={window.history.state?.idx > 0 ? 'Go back' : 'Go to home'}
+						>
+							<FiArrowLeft aria-hidden="true" />
+						</button>
+					)}
 
-						{/* Аватар */}
-						<div style={headerStyle.user}>
-							<Link to="/home" style={headerStyle.avatar} onClick={() => setShowBurgerMenu(false)}>
-								<img
-									style={headerStyle.avatarImage}
-									src={'/user.png'}
-									alt="User avatar"
-								/>
-							</Link>
-							<Link to="/profile" style={headerStyle.userInfo} onClick={() => setShowBurgerMenu(false)}>
-								<h1 style={headerStyle.userName}>{theUser.name || 'Гость'}</h1>
-								<p style={headerStyle.userWeight}>Weight - {theUser.weight ? `${theUser.weight}kg` : '—'}</p>
-							</Link>
-						</div>
+					<div style={headerStyle.user}>
+						<Link
+							to="/home"
+							style={headerStyle.avatar}
+							onClick={() => setShowBurgerMenu(false)}
+							aria-label="Go to home"
+						>
+							<FaRegUserCircle aria-hidden="true" />
+						</Link>
+						<Link
+							to="/profile"
+							style={headerStyle.userInfo}
+							onClick={() => setShowBurgerMenu(false)}
+						>
+							<span style={headerStyle.userName}>{theUser.name || 'Guest'}</span>
+							<span style={headerStyle.userWeight}>
+								Weight - {theUser.weight ? `${theUser.weight}kg` : '—'}
+							</span>
+						</Link>
 					</div>
 				</div>
-				<div style={{
-					paddingRight: '22px',
-					display: 'flex',
-					width: '100%',
-					justifyContent: 'flex-end',
-				}}>
+
+				<div style={headerStyle.actions}>
+					<div style={headerStyle.installPrompt}>
+						<PWAInstallButton />
+					</div>
 					<div style={headerStyle.notificationContainer} ref={notificationPopoverRef}>
-							<button
-								type="button"
-								aria-label={`Notifications: ${unreadNotificationCount} unread`}
-								aria-expanded={isNotificationPopoverOpen}
-								aria-controls="notification-popover"
-								onClick={() => {
-									setIsNotificationPopoverOpen((current) => !current)
-									setShowBurgerMenu(false)
-								}}
-								style={headerStyle.notificationButton}
-							>
-								<FaBell aria-hidden="true" />
-								{unreadNotificationCount > 0 && (
-									<span style={headerStyle.notificationBadge}>
-										{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
-									</span>
-								)}
-							</button>
-							{isNotificationPopoverOpen && (
-								<Suspense fallback={null}>
-									<NotificationPopover
-										onClose={() => setIsNotificationPopoverOpen(false)}
-										onNavigate={() => setShowBurgerMenu(false)}
-									/>
-								</Suspense>
+						<button
+							type="button"
+							aria-label={`Notifications: ${unreadNotificationCount} unread`}
+							aria-expanded={isNotificationPopoverOpen}
+							aria-controls="notification-popover"
+							onClick={() => {
+								setIsNotificationPopoverOpen((current) => !current);
+								setShowBurgerMenu(false);
+							}}
+							style={headerStyle.notificationButton}
+						>
+							<FaBell aria-hidden="true" />
+							{unreadNotificationCount > 0 && (
+								<span style={headerStyle.notificationBadge}>
+									{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+								</span>
 							)}
-						</div>
-				</div>
-				<div style={{ display: 'flex', alignItems: 'center', gap: '12px',zIndex: '1001' }}>
-					
-					<BurgerButton />
+						</button>
+						{isNotificationPopoverOpen && (
+							<Suspense fallback={null}>
+								<NotificationPopover
+									onClose={() => setIsNotificationPopoverOpen(false)}
+									onNavigate={() => setShowBurgerMenu(false)}
+								/>
+							</Suspense>
+						)}
+					</div>
+					<BurgerButton buttonRef={burgerButtonRef} />
 				</div>
 			</div>
 		</header>

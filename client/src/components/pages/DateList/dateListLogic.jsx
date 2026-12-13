@@ -66,6 +66,7 @@ export function useDateListLogic(trainingId, trainingText, trainingTitle) {
 				date: dateItem.date ? dateItem.date.split('T')[0] : '',
 				exercises: dateItem.exercises || [],
 				exerciseCount: Number(dateItem.exerciseCount) || 0,
+				exerciseNames: Array.isArray(dateItem.exerciseNames) ? dateItem.exerciseNames : [],
 			}));
 
 			setDatesByTraining(prev => ({
@@ -144,6 +145,7 @@ export function useDateListLogic(trainingId, trainingText, trainingTitle) {
 				date: dateItem.date ? dateItem.date.split('T')[0] : '',
 				exercises: dateItem.exercises || [],
 				exerciseCount: Number(dateItem.exerciseCount) || 0,
+				exerciseNames: Array.isArray(dateItem.exerciseNames) ? dateItem.exerciseNames : [],
 			}));
 
 			setDatesByTraining(prev => ({
@@ -250,6 +252,7 @@ export function useDateListLogic(trainingId, trainingText, trainingTitle) {
 		} catch (err) {
 			console.error('Error deleting date:', err);
 			setError('Не удалось удалить дату: ' + err.message);
+			throw err;
 		} finally {
 			setIsLoading(false);
 		}
@@ -281,6 +284,7 @@ export function useDateListLogic(trainingId, trainingText, trainingTitle) {
 		requestDeleteDate,
 		deletePopupOpen,
 		setDeletePopupOpen,
+		dateToDelete,
 		openDayDetails,
 		isLoading,
 		error,

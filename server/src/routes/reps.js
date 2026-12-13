@@ -2,6 +2,10 @@
 import TrainingDate from '../models/TrainingDate.js';
 import ExerciseEntry from '../models/ExerciseEntry.js';
 import { authMiddleware } from '../middleware/auth.js';
+import {
+	captureExerciseGoalAchievementState,
+	notifyNewlyAchievedExerciseGoals,
+} from '../utils/automaticNotifications.js';
 
 const router = express.Router({ mergeParams: true });
 
@@ -72,10 +76,13 @@ router.post('/', async (req, res) => {
 
     if (data.error) return res.status(data.status).json({ message: data.error });
 
+    const exerciseLibraryId = data.exercise.exerciseUserLibraryId;
+    const previousGoalState = await captureExerciseGoalAchievementState(req.userId, exerciseLibraryId);
     data.weight.sets.push(reps);
     await data.exercise.save();
 
     const setIndex = data.weight.sets.length - 1;
+    await notifyNewlyAchievedExerciseGoals(req.userId, previousGoalState, exerciseLibraryId);
     res.status(201).json({ setIndex, reps: data.weight.sets[setIndex] });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -101,9 +108,12 @@ router.put('/:setId', async (req, res) => {
     if (data.error) return res.status(data.status).json({ message: data.error });
     if (setIndex >= data.weight.sets.length) return res.status(404).json({ message: 'Set not found' });
 
+    const exerciseLibraryId = data.exercise.exerciseUserLibraryId;
+    const previousGoalState = await captureExerciseGoalAchievementState(req.userId, exerciseLibraryId);
     data.weight.sets[setIndex] = reps;
     await data.exercise.save();
 
+    await notifyNewlyAchievedExerciseGoals(req.userId, previousGoalState, exerciseLibraryId);
     res.status(200).json({ setIndex, reps: data.weight.sets[setIndex] });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -129,9 +139,12 @@ router.patch('/:setId', async (req, res) => {
     if (data.error) return res.status(data.status).json({ message: data.error });
     if (setIndex >= data.weight.sets.length) return res.status(404).json({ message: 'Set not found' });
 
+    const exerciseLibraryId = data.exercise.exerciseUserLibraryId;
+    const previousGoalState = await captureExerciseGoalAchievementState(req.userId, exerciseLibraryId);
     data.weight.sets[setIndex] = reps;
     await data.exercise.save();
 
+    await notifyNewlyAchievedExerciseGoals(req.userId, previousGoalState, exerciseLibraryId);
     res.status(200).json({ setIndex, reps: data.weight.sets[setIndex] });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });

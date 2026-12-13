@@ -21,13 +21,13 @@
 
 .notifications-page-heading h2 {
 	margin: 4px 0 8px;
-	color: #fff;
+	color: var(--app-text-color, #fff);
 	font-size: clamp(28px, 5vw, 40px);
 }
 
 .notifications-page-heading p {
 	margin: 0;
-	color: #c5ccd7;
+	color: var(--app-muted-text-color, #c5ccd7);
 }
 
 .notifications-eyebrow {
@@ -47,10 +47,10 @@
 
 .notification-secondary-button,
 .notification-card-actions button {
-	border: 1px solid rgba(255, 255, 255, 0.14);
+	border: 1px solid var(--app-border-color, rgba(255, 255, 255, 0.14));
 	border-radius: 10px;
-	background: rgba(255, 255, 255, 0.07);
-	color: #f3f5f8;
+	background: var(--app-control-color, rgba(255, 255, 255, 0.07));
+	color: var(--app-text-color, #f3f5f8);
 	cursor: pointer;
 }
 
@@ -68,12 +68,12 @@
 	align-items: center;
 	gap: 10px;
 	margin: 0 0 12px;
-	color: #f6f7f9;
+	color: var(--app-text-color, #f6f7f9);
 	font-size: 16px;
 }
 
 .notification-group h3 span {
-	color: #aeb8c7;
+	color: var(--app-muted-text-color, #aeb8c7);
 	font-size: 13px;
 }
 
@@ -87,10 +87,10 @@
 	align-items: flex-start;
 	gap: 14px;
 	padding: 16px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
+	border: 1px solid var(--app-border-color, rgba(255, 255, 255, 0.1));
 	border-radius: 14px;
-	background: rgba(255, 255, 255, 0.06);
-	color: #f3f5f8;
+	background: var(--app-raised-color, rgba(255, 255, 255, 0.06));
+	color: var(--app-text-color, #f3f5f8);
 }
 
 .notification-card.is-read {
@@ -115,7 +115,7 @@
 }
 
 .notification-card-heading time {
-	color: #aeb8c7;
+	color: var(--app-muted-text-color, #aeb8c7);
 	font-size: 12px;
 	text-align: right;
 }
@@ -140,15 +140,15 @@
 
 .notification-card-actions button:hover,
 .notification-secondary-button:hover {
-	background: rgba(255, 255, 255, 0.14);
+	background: var(--app-control-color, rgba(255, 255, 255, 0.14));
 }
 
 .notifications-empty-state,
 .notifications-error {
 	padding: 22px;
 	border-radius: 14px;
-	background: rgba(255, 255, 255, 0.06);
-	color: #c5ccd7;
+	background: var(--app-raised-color, rgba(255, 255, 255, 0.06));
+	color: var(--app-muted-text-color, #c5ccd7);
 	text-align: center;
 }
 

@@ -11,11 +11,12 @@ export const createFooterStyle = (mainColor) => ({
 	footerContainer: {
 		width: `min(calc(100% - ${toRem(24)}), ${toRem(1200)})`,
 		margin: '0 auto',
-		border: '1px solid color-mix(in srgb, var(--green) 28%, transparent)',
-		backgroundColor: 'rgba(5, 10, 7, 0.94)',
+		border: '1px solid var(--app-border-color, color-mix(in srgb, var(--green) 28%, transparent))',
+		backgroundColor: 'color-mix(in srgb, var(--app-navigation-color, var(--app-card-color, #050a07)) 94%, transparent)',
+		color: 'var(--app-navigation-text-color, var(--app-text-color, #f8fafc))',
 		padding: `${toRem(10)} ${toRem(14)}`,
 		borderRadius: toRem(30),
-		boxShadow: '0 12px 34px rgba(0, 0, 0, 0.62)',
+		boxShadow: 'var(--app-shadow, 0 12px 34px rgba(0, 0, 0, 0.62))',
 		backdropFilter: 'blur(18px)',
 	},
 	linkList: {
@@ -31,6 +32,7 @@ export const createFooterStyle = (mainColor) => ({
 		justifyContent: 'center',
 		gap: toRem(3),
 		flex: 1,
+		color: 'var(--app-navigation-text-color, var(--app-text-color, #f8fafc))',
 		textAlign: 'center',
 		padding: `${toRem(5)} ${toRem(2)} ${toRem(9)}`,
 		borderRadius: toRem(12),
@@ -61,7 +63,7 @@ export const createFooterStyle = (mainColor) => ({
 		color: mainColor || colors.green,
 	},
 	footerLinkDott: {
-		backgroundColor: '#fff',
+		backgroundColor: 'var(--app-text-color, #fff)',
 		width: toRem(10),
 		height: toRem(10),
 		borderRadius: '50%',

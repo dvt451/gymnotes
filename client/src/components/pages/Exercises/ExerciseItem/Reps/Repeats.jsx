@@ -3,6 +3,7 @@ import { createExercisesStyles } from '../../ExersicesStyles';
 import { colors, toRem } from '../../../../../styles/commonStyle';
 import { getToken } from '../../../../utils/getToken';
 import { GlobalContext } from '../../../../../context/GlobalContext';
+import InlineSpinner from '../../../../widgets/InlineSpinner';
 
 export default function Repeats({
 	BASE_URL,
@@ -16,6 +17,7 @@ export default function Repeats({
 	editingSetIndex,
 	setEditingSetIndex,
 	showAddInput = false,
+	isWeightPending = false,
 	setShowAddInput = () => { },
 	repsInput = '',
 	setRepsInput = () => { },
@@ -235,20 +237,14 @@ export default function Repeats({
 				}}>
 					<div style={{
 						...styles.repsContainerRow,
-						gridTemplateColumns: editState && isExpanded ? `repeat(3, 1fr)` : `repeat(4, 1fr)`
-
 					}}>
 						{weight.sets.map((setValue, index) => (
 							<div
 								key={index}
 								style={{
-									display: 'inline-block',
-									background: editState && isExpanded && colors.orange,
-									border: toRem(1) + ' solid ' + colors.popupBorderColor,
-									padding: toRem(5) + ' ' + toRem(18),
-									borderRadius: '0.4em',
+									...styles.setTile,
+									backgroundColor: editState && isExpanded ? colors.orange : undefined,
 									cursor: editState && isExpanded ? 'pointer' : 'default',
-									margin: '0',
 								}}
 								ref={el => editInputRefs.current[index] = el}
 							>
@@ -261,29 +257,40 @@ export default function Repeats({
 										onKeyDown={(e) => handleEditKeyPress(e, index)}
 										onBlur={() => handleSaveSet(index)}
 										style={{
-											width: '50px',
-											padding: '4px 6px',
-											borderRadius: '6px',
+											width: '100%',
+											height: '100%',
+											padding: '4px',
+											borderRadius: '12px',
 											border: `1px solid ${mainColor}`,
 											textAlign: 'center',
 											fontSize: '14px',
-											backgroundColor: 'white',
-											color: colors.blueDark,
+											backgroundColor: colors.control,
+											color: colors.text,
+											boxSizing: 'border-box',
 										}}
 										autoFocus
 										disabled={isSubmitting}
 									/>
 								) : (
 									<button
+										type="button"
 										onClick={() => startEditing(setValue, index)}
 										title={editState && isExpanded ? "Нажмите для редактирования\nВведите 0 для удаления" : ""}
+										style={{
+											width: '100%',
+											height: '100%',
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+											background: 'transparent',
+										}}
 									>
 										<span style={{
 											...styles.setText,
-											...(editState && isExpanded && {
-												borderRadius: '4px',
-												color: colors.black,
-											})
+											color: editState && isExpanded
+												? colors.orangeText
+												: 'var(--app-exercise-item-text-color, #ffffff)',
+											fontWeight: '700',
 										}}>
 											{getRepsValue(setValue)}
 										</span>
@@ -292,6 +299,28 @@ export default function Repeats({
 								)}
 							</div>
 						))}
+
+						{!editState && isExpanded && !showAddInput && (
+							<button
+								type="button"
+								onClick={() => {
+									setRepsInput('');
+									setShowAddInput(true);
+								}}
+								style={{
+									...styles.addSetBtn,
+									opacity: isWeightPending || isAddingRep ? 0.6 : 1,
+									cursor: isWeightPending || isAddingRep ? 'not-allowed' : 'pointer',
+								}}
+								disabled={isWeightPending || isAddingRep}
+								aria-label="Add set"
+								title={isWeightPending ? 'Saving weight...' : 'Add set'}
+							>
+								{isWeightPending || isAddingRep
+									? <InlineSpinner size={16} thickness={2} color={mainColor || colors.green} />
+									: '+'}
+							</button>
+						)}
 
 						{!editState && isExpanded && showAddInput && (<div ref={addInputRef} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 							<input
@@ -321,13 +350,15 @@ export default function Repeats({
 								}}
 								style={{
 									backgroundColor: 'transparent',
-									border: toRem(1) + ' dashed ' + colors.popupBorderColor,
-									padding: '6px 10px',
-									borderRadius: '8px',
+									border: toRem(1) + ' solid ' + (mainColor || colors.green),
+									padding: '4px',
+									borderRadius: '12px',
 									fontSize: '16px',
-									width: '60px',
+									width: '44px',
+									height: '44px',
 									textAlign: 'center',
-									color: colors.white,
+									color: 'var(--app-exercise-item-text-color, #ffffff)',
+									boxSizing: 'border-box',
 								}}
 								autoFocus
 								min="1"

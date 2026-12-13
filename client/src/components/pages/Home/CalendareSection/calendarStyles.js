@@ -14,7 +14,7 @@ export const createCalendarStyles = (mainColor) => ({
 		gap: toRem(16),
 		cursor: 'pointer',
 		textAlign: 'left',
-		color: colors.white,
+		color: 'var(--app-text-color, #ffffff)',
 	},
 	previewHeader: {
 		display: 'flex',
@@ -26,7 +26,7 @@ export const createCalendarStyles = (mainColor) => ({
 		fontSize: toRem(12),
 		letterSpacing: '0.08em',
 		textTransform: 'uppercase',
-		color: `${colors.white}99`,
+		color: 'var(--app-muted-text-color, #aeb8c7)',
 		margin: 0,
 	},
 	previewMonth: {
@@ -51,13 +51,13 @@ export const createCalendarStyles = (mainColor) => ({
 	weekDayCard: {
 		borderRadius: toRem(14),
 		padding: `${toRem(12)} ${toRem(8)}`,
-		backgroundColor: `${colors.white}08`,
+		backgroundColor: 'var(--app-control-color, rgba(255, 255, 255, 0.08))',
 		display: 'flex',
 		flexDirection: 'column',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		gap: toRem(10),
-		border: `1px solid transparent`,
+		border: '1px solid var(--app-border-color, transparent)',
 	},
 	weekDayCardMobile: {
 		gap: toRem(4),
@@ -67,7 +67,7 @@ export const createCalendarStyles = (mainColor) => ({
 		fontSize: toRem(11),
 		textTransform: 'uppercase',
 		letterSpacing: '0.08em',
-		color: `${colors.white}80`,
+		color: 'var(--app-muted-text-color, #aeb8c7)',
 	},
 	weekDayNumber: {
 		fontSize: toRem(24),
@@ -86,7 +86,7 @@ export const createCalendarStyles = (mainColor) => ({
 	},
 	statusText: {
 		fontSize: toRem(14),
-		color: `${colors.white}c0`,
+		color: 'var(--app-muted-text-color, #aeb8c7)',
 		margin: 0,
 	},
 	retryButton: {
@@ -103,7 +103,7 @@ export const createCalendarStyles = (mainColor) => ({
 		display: 'flex',
 		flexDirection: 'column',
 		gap: toRem(18),
-		color: colors.white,
+		color: 'var(--app-text-color, #ffffff)',
 	},
 	modalHeader: {
 		display: 'flex',
@@ -118,7 +118,7 @@ export const createCalendarStyles = (mainColor) => ({
 	},
 	modalSubtitle: {
 		fontSize: toRem(13),
-		color: `${colors.white}99`,
+		color: 'var(--app-muted-text-color, #aeb8c7)',
 		margin: `${toRem(4)} 0 0`,
 	},
 	modalActions: {
@@ -130,14 +130,14 @@ export const createCalendarStyles = (mainColor) => ({
 		width: toRem(38),
 		height: toRem(38),
 		borderRadius: '50%',
-		border: `1px solid ${colors.white}22`,
-		backgroundColor: `${colors.white}08`,
-		color: colors.white,
+		border: '1px solid var(--app-border-color, rgba(255, 255, 255, 0.14))',
+		backgroundColor: 'var(--app-control-color, rgba(255, 255, 255, 0.08))',
+		color: 'var(--app-text-color, #ffffff)',
 		cursor: 'pointer',
 		fontSize: toRem(18),
 	},
 	calendarShell: {
-		backgroundColor: `${colors.blueDark}d9`,
+		backgroundColor: 'var(--app-card-color, #06090d)',
 		borderRadius: toRem(18),
 		padding: toRem(16),
 	},
@@ -165,7 +165,7 @@ export const createCalendarStyles = (mainColor) => ({
 		fontWeight: 700,
 		textTransform: 'uppercase',
 		letterSpacing: '0.08em',
-		color: `${colors.white}80`,
+		color: 'var(--app-muted-text-color, #aeb8c7)',
 	},
 	monthGrid: {
 		display: 'grid',
@@ -175,12 +175,12 @@ export const createCalendarStyles = (mainColor) => ({
 	monthDay: {
 		borderRadius: toRem(14),
 		padding: `${toRem(10)} ${toRem(8)}`,
-		backgroundColor: `${colors.white}06`,
+		backgroundColor: 'var(--app-control-color, rgba(255, 255, 255, 0.06))',
 		display: 'flex',
 		flexDirection: 'column',
 		justifyContent: 'space-between',
 		alignItems: 'center',
-		border: `1px solid ${colors.white}08`,
+		border: '1px solid var(--app-border-color, rgba(255, 255, 255, 0.08))',
 	},
 	monthDayNumber: {
 		fontSize: toRem(16),
@@ -188,21 +188,21 @@ export const createCalendarStyles = (mainColor) => ({
 	},
 	monthDayText: {
 		fontSize: toRem(11),
-		color: `${colors.white}80`,
+		color: 'var(--app-muted-text-color, #aeb8c7)',
 	},
 	trainingPill: {
 		fontSize: toRem(10),
 		fontWeight: 700,
 		textTransform: 'uppercase',
 		letterSpacing: '0.08em',
-		color: colors.black,
+		color: colors.accentText,
 		backgroundColor: mainColor || colors.green,
 		padding: `${toRem(4)} ${toRem(8)}`,
 		borderRadius: toRem(999),
 	},
 	emptyState: {
 		fontSize: toRem(14),
-		color: `${colors.white}b3`,
+		color: 'var(--app-muted-text-color, #aeb8c7)',
 		margin: 0,
 	},
 });

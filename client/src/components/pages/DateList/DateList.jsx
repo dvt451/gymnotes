@@ -5,11 +5,16 @@ import DatePickerModal from './DatePickerModal';
 import { useDateListLogic } from './dateListLogic';
 import Header from '../../widgets/Header';
 import { createDateListStyles } from './DateListStyles';
-import { colors, createCommonStyle } from '../../../styles/commonStyle';
-import DateListControls from './DateListControls';
 import { GlobalContext } from '../../../context/GlobalContext';
-import ButtonType from '../../widgets/ButtonType';
 import SectionSkeleton from '../../widgets/Loading/SectionSkeleton';
+import { FaPen } from 'react-icons/fa';
+import { FiCalendar, FiPlus } from 'react-icons/fi';
+
+const getLocalDateString = (date) => [
+	date.getFullYear(),
+	String(date.getMonth() + 1).padStart(2, '0'),
+	String(date.getDate()).padStart(2, '0'),
+].join('-');
 
 export default function DateList() {
 	const location = useLocation();
@@ -26,20 +31,19 @@ export default function DateList() {
 		deleteDate,
 		openDayDetails,
 		isLoading,
-		error,
 		updateDate,
 		requestDeleteDate,
 		deletePopupOpen,
 		setDeletePopupOpen,
+		dateToDelete,
 	} = useDateListLogic(trainingId, trainingText, trainingTitle);
 
 	const { mainColor } = useContext(GlobalContext);
 	const [addError, setAddError] = useState(null);
-	const commonStyle = createCommonStyle(mainColor);
 	const dateListStyles = createDateListStyles(mainColor);
 
-	const handleAddDate = async () => {
-		const formatted = selectedDate.toISOString().split('T')[0];
+	const handleAddDate = async (date = selectedDate) => {
+		const formatted = getLocalDateString(date);
 		try {
 			await addDate(formatted);
 			setShowPicker(false);
@@ -48,6 +52,8 @@ export default function DateList() {
 			setAddError(err.message);
 		}
 	};
+
+	const handleAddToday = () => handleAddDate(new Date());
 
 	const handleClosePicker = () => {
 		setShowPicker(false);
@@ -60,7 +66,7 @@ export default function DateList() {
 		return <div style={dateListStyles.errorMessage}>Error: training ID is missing</div>;
 	}
 
-	const today = new Date().toISOString().split('T')[0];
+	const today = getLocalDateString(new Date());
 	const currentDates = datesByTraining[trainingId] || [];
 	const todayExists = currentDates.some((item) => item.date === today);
 	const hasLoadedDates = Object.prototype.hasOwnProperty.call(datesByTraining, trainingId);
@@ -72,33 +78,44 @@ export default function DateList() {
 			<div style={dateListStyles.container}>
 				{isInitialLoading ? (
 					<>
-						<div style={{ ...dateListStyles.trainingHeader, ...commonStyle.titleHeader }}>
-							<div className="ui-skeleton" style={{ width: '54%', height: '32px', margin: '0 auto' }}></div>
+						<div style={dateListStyles.trainingHeader}>
+							<div className="ui-skeleton" style={{ width: '54%', height: '27px' }}></div>
+							<div className="ui-skeleton" style={{ width: '75%', height: '15px' }}></div>
 						</div>
 						<div style={dateListStyles.content}>
 							<SectionSkeleton
 								showHeader={false}
-								cards={5}
-								cardHeight={76}
-								cardGap={15}
+								cards={3}
+								cardHeight={70}
+								cardGap={8}
 								style={dateListStyles.datesList}
 							/>
-							<div style={dateListStyles.buttonContainer}>
-								<div className="ui-skeleton" style={{ height: '56px', borderRadius: '14px' }}></div>
-								<div className="ui-skeleton" style={{ height: '56px', borderRadius: '14px' }}></div>
-							</div>
 						</div>
 					</>
 				) : (
 					<>
-						<div style={{ ...dateListStyles.trainingHeader, ...commonStyle.titleHeader }}>
-							{trainingText ? `${trainingText} - ` : ''}
-							{trainingTitle}
+						<div style={dateListStyles.headerContent}>
+							<div style={dateListStyles.trainingHeader}>
+								<div style={dateListStyles.titleRow}>
+									<h1 style={dateListStyles.trainingTitle}>
+										{trainingText || trainingTitle || 'Workout'}
+									</h1>
+									<span style={dateListStyles.workoutCountBadge}>
+										{currentDates.length} {currentDates.length === 1 ? 'workout' : 'workouts'} logged
+									</span>
+								</div>
+								<p style={dateListStyles.subtitle}>Select a session to view or log sets</p>
+							</div>
 							{currentDates.length > 0 && (
-								<DateListControls
-									editState={editState}
-									onToggleEdit={handleToggleEdit}
-								/>
+								<button
+									type="button"
+									style={dateListStyles.editControl}
+									onClick={handleToggleEdit}
+									aria-pressed={editState}
+								>
+									<FaPen aria-hidden="true" style={{ color: mainColor || 'var(--green)' }} />
+									{editState ? 'Done' : 'Edit'}
+								</button>
 							)}
 						</div>
 						<div style={dateListStyles.content}>
@@ -119,38 +136,45 @@ export default function DateList() {
 												deleteDate={() => deleteDate()}
 												editState={editState}
 												onUpdate={updateDate}
-												error={error}
 												requestDeleteDate={() => requestDeleteDate(item._id)}
-												deletePopupOpen={deletePopupOpen}
+												deletePopupOpen={deletePopupOpen && dateToDelete === item._id}
 												setDeletePopupOpen={setDeletePopupOpen}
+												mainColor={mainColor}
 											/>
 										))
 								)}
 							</div>
 
 							<div style={dateListStyles.buttonContainer}>
-								<ButtonType
-									addStyle={
-										todayExists
-											? {
-												backgroundColor: colors.gray,
-												opacity: 0.5,
-												cursor: 'not-allowed',
-											}
-											: undefined
-									}
-									functionOnClick={() => addDate(today)}
+								{addError && <p role="alert" style={dateListStyles.addError}>{addError}</p>}
+								<button
+									type="button"
+									style={{
+										...dateListStyles.addTodayButton,
+										...(todayExists && { opacity: 0.55, cursor: 'not-allowed' }),
+										...(isLoading && { opacity: 0.7, cursor: 'wait' }),
+									}}
+									onClick={handleAddToday}
+									disabled={todayExists || isLoading}
 								>
-									{todayExists ? 'Already added' : 'Add today'}
-								</ButtonType>
-
-								<ButtonType
-									addStyle={dateListStyles.pickerButton}
-									functionOnClick={() => setShowPicker(true)}
-									buttonType={4}
+									<FiPlus aria-hidden="true" style={{ fontSize: '18px' }} />
+									{todayExists ? 'Today added' : 'Add today'}
+									<span style={{ fontSize: '11px', fontWeight: 500, opacity: 0.75 }}>
+										({new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date())})
+									</span>
+								</button>
+								<button
+									type="button"
+									style={dateListStyles.chooseDateButton}
+									onClick={() => {
+										setAddError(null);
+										setShowPicker(true);
+									}}
+									disabled={isLoading}
 								>
+									<FiCalendar aria-hidden="true" />
 									Choose date
-								</ButtonType>
+								</button>
 							</div>
 						</div>
 					</>

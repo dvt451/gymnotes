@@ -16,9 +16,8 @@ import {
 import { createPopupStyle } from '../../../widgets/popupStyle';
 import ButtonType from '../../../widgets/ButtonType';
 import MuscleGroupSelect from '../../../widgets/MuscleGroupSelect';
-import { FaArrowDown, FaArrowUp, FaPen, FaTrash } from 'react-icons/fa';
-import EditExerciseListMove from './EditTemplatePopup/EditExerciseListMove';
-import EditExerciseTrash from './EditTemplatePopup/EditExerciseTrash';
+import { FaDumbbell, FaPlus } from 'react-icons/fa';
+import EditExerciseList from './EditTemplatePopup/EditExerciseList';
 
 export default function CreateTemplatePopup({
 	modalVisible,
@@ -51,12 +50,10 @@ export default function CreateTemplatePopup({
 	const [selectedMuscleGroup, setSelectedMuscleGroup] = useState(DEFAULT_MUSCLE_GROUP);
 	const errorStyle = {
 		backgroundColor: colors.red,
-		color: '#fff',
+		color: 'var(--app-text-color, #fff)',
 		borderRadius: '8px',
 		fontSize: '14px',
 	};
-	const [reordrer, setReordrer] = useState(false)
-
 	const normalizedInput = normalizeExerciseName(newExerciseName);
 	const shouldCreateExercise = Boolean(normalizedInput) && !exactMatch;
 
@@ -180,25 +177,39 @@ export default function CreateTemplatePopup({
 		<Popup
 			isOpen={modalVisible}
 			onClose={closeModal}
-			contentStyle={{ ...templatesStyles.modalContent, ...commonStyle.popupContent }}
+			ariaLabel="Create exercise template"
+			contentStyle={{ ...commonStyle.popupContent, ...templatesStyles.modalContent }}
 			contentLayerStyle={{ ...templatesStyles.modalContentLayer, ...commonStyle.popupContentLayer }}
-			containerStyle={{ ...templatesStyles.modalContentContainer, ...commonStyle.popupContentContainer }}
+			containerStyle={{ ...commonStyle.popupContentContainer, ...templatesStyles.modalContentContainer }}
 		>
-			<h3 style={popupStyle.title}>New Template</h3>
+			<div style={templatesStyles.modalHeader}>
+				<span style={templatesStyles.modalHeaderIcon}><FaDumbbell aria-hidden="true" /></span>
+				<div style={templatesStyles.modalHeaderCopy}>
+					<span style={templatesStyles.modalEyebrow}>Create a template</span>
+					<h2 style={templatesStyles.modalTitle}>New Template</h2>
+					<p style={templatesStyles.modalDescription}>Name your workout and choose its exercises.</p>
+				</div>
+			</div>
 
-			<div style={popupStyle.popupBodyContent}>
-				<input
-					type="text"
-					placeholder="Template name"
-					value={newTemplateName}
-					onChange={(e) => setNewTemplateName(e.target.value)}
-					style={popupStyle.popupInput}
-				/>
-
-				<div style={popupStyle.popupContentInputs}>
+			<div style={templatesStyles.modalForm}>
+				<label style={templatesStyles.modalField}>
+					<span style={templatesStyles.modalFieldLabel}>Template name</span>
 					<input
 						type="text"
-						placeholder="Add exercise"
+						placeholder="e.g. Upper body"
+						value={newTemplateName}
+						onChange={(e) => setNewTemplateName(e.target.value)}
+						style={popupStyle.popupInput}
+					/>
+				</label>
+
+				<div style={templatesStyles.modalField}>
+					<span style={templatesStyles.modalFieldLabel}>Add an exercise</span>
+					<div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+					<input
+						type="text"
+						aria-label="Search or enter an exercise"
+						placeholder="Search or enter an exercise"
 						value={newExerciseName}
 						onChange={(e) => setNewExerciseName(e.target.value)}
 						onKeyDown={(e) => {
@@ -207,24 +218,35 @@ export default function CreateTemplatePopup({
 								addExerciseToNewTemplate();
 							}
 						}}
-						style={popupStyle.popupInput}
+						style={{ ...popupStyle.popupInput, flex: '1 1 180px', width: 'auto' }}
 					/>
 					<ButtonType
-						addStyle={{ width: 'auto', flex: '1 1 auto', whiteSpace: 'nowrap' }}
+						addStyle={{
+							width: 'auto',
+							minHeight: '46px',
+							flex: '1 1 140px',
+							borderRadius: '12px',
+							fontWeight: 700,
+							whiteSpace: 'nowrap',
+						}}
 						buttonType={7}
 						functionOnClick={addExerciseToNewTemplate}
 					>
-						{shouldCreateExercise ? 'Create Exercise' : '+ Exercise'}
+						{shouldCreateExercise ? 'Create Exercise' : <><FaPlus aria-hidden="true" /> Add Exercise</>}
 					</ButtonType>
+					</div>
 				</div>
 
 				{shouldCreateExercise && (
-					<MuscleGroupSelect
-						style={popupStyle.popupInput}
-						value={selectedMuscleGroup}
-						onChange={setSelectedMuscleGroup}
-						disabled={isCreatingExercise}
-					/>
+					<label style={templatesStyles.modalField}>
+						<span style={templatesStyles.modalFieldLabel}>Muscle group</span>
+						<MuscleGroupSelect
+							style={popupStyle.popupInput}
+							value={selectedMuscleGroup}
+							onChange={setSelectedMuscleGroup}
+							disabled={isCreatingExercise}
+						/>
+					</label>
 				)}
 
 				{exactMatch && (
@@ -239,114 +261,60 @@ export default function CreateTemplatePopup({
 					</p>
 				)}
 
-				<div style={popupStyle.popupLibraryBlock}>
-					<h3 style={popupStyle.title}>Library</h3>
-					<div style={popupStyle.libraryList}>
-						{userExercises.length === 0 && (
-							<span style={{ color: '#c7d1db', fontSize: '14px' }}>Empty</span>
-						)}
-						{userExercises.length > 0 && filteredExistingExercises.length === 0 && (
-							<span style={{ color: '#c7d1db', fontSize: '14px' }}>No matches</span>
-						)}
-						{filteredExistingExercises.map((item) => (
+				<section style={templatesStyles.modalSection}>
+					<div style={templatesStyles.modalSectionHeader}>
+						<h3 style={templatesStyles.modalSectionTitle}>Exercise library</h3>
+						<span style={templatesStyles.modalSectionCount}>
+							{filteredExistingExercises.length} available
+						</span>
+					</div>
+					{filteredExistingExercises.length > 0 ? (
+						<div style={templatesStyles.modalLibraryList}>
+							{filteredExistingExercises.map((item) => (
 							<button
 								key={item._id || item.id || item.name}
 								type="button"
+								aria-label={`Add ${item.name} to template`}
 								onClick={() => {
 									setSelectedMuscleGroup(
 										normalizeExerciseMuscleGroup(item.muscleGroup)
 									);
 									addExistingExerciseToTemplate(item, 'new');
 								}}
-								style={popupStyle.libraryItem}
+								style={templatesStyles.modalLibraryButton}
 							>
-								{item.name}
+								<FaPlus style={templatesStyles.modalLibraryButtonIcon} aria-hidden="true" />
+								<span>{item.name}</span>
 							</button>
-						))}
-					</div>
-				</div>
-				<div style={popupStyle.popupLibraryBlock}>
-					<div style={templatesStyles.header}>
-						<h3 style={popupStyle.title}>List</h3>
-						<button
-							style={{
-								...templatesStyles.editButton,
-								...(reordrer && templatesStyles.editButtonEditing)
-							}}
-							onClick={() => setReordrer(!reordrer)}
-						>
-							{reordrer ? 'Reorder...' : 'Reorder'}
-							<FaPen style={{ marginLeft: '5px' }} />
-						</button>
-					</div>
-					<div style={popupStyle.libraryList}>
-						{newTemplateExercises.map((ex, i) => (
-							<div
-								key={`${ex}_${i}`}
-							>
-								<div
-									style={{ ...popupStyle.ListItems, alignItems: 'normal' }}
-								>
-									<span style={popupStyle.ListItem}>{ex}</span>
+							))}
+						</div>
+					) : (
+						<p style={templatesStyles.modalEmptyState}>
+							{userExercises.length === 0 ? 'Your exercise library is empty.' : 'No exercises match your search.'}
+						</p>
+					)}
+				</section>
 
-									{
-										reordrer ?
-											<div style={{
-												display: 'flex',
-											}}>
-												< button
-													type="button"
-
-													style={{
-														...popupStyle.removeExerciseButton,
-														backgroundColor: colors.green,
-														height: '100%',
-													}}
-													onClick={() => moveExerciseInNewTemplate(i, -1)}
-													disabled={i === 0}
-												>
-													<FaArrowUp />
-												</button>
-												<button
-													type="button"
-													style={{
-														...popupStyle.removeExerciseButton,
-														backgroundColor: colors.blueLight,
-														height: '100%',
-													}}
-													onClick={() => moveExerciseInNewTemplate(i, 1)}
-													disabled={i === newTemplateExercises.length - 1}
-												>
-													<FaArrowDown />
-												</button>
-											</div>
-											:
-											<button
-												style={popupStyle.removeExerciseButton}
-												onClick={() =>
-													setNewTemplateExercises((prev) => prev.filter((e) => e !== ex))
-												}
-											>
-												<FaTrash />
-											</button>
-									}
-
-								</div>
-
-							</div>
-						))}
-					</div>
-				</div>
-			</div >
+				<EditExerciseList
+					editingExercises={newTemplateExercises}
+					removeExerciseFromEditing={(exercise) =>
+						setNewTemplateExercises((current) => current.filter((item) => item !== exercise))
+					}
+					moveExerciseInEditingList={moveExerciseInNewTemplate}
+					title="Exercises in this template"
+				/>
+			</div>
 			<div style={templatesStyles.modalButtonsHorizontal}>
 				<button
-					style={{ ...templatesStyles.cancelButton, ...commonStyle.popupCancelButton }}
+					type="button"
+					style={{ ...commonStyle.popupCancelButton, ...templatesStyles.modalActionButton }}
 					onClick={closeModal}
 				>
 					Cancel
 				</button>
 				<button
-					style={{ ...templatesStyles.saveButton, ...commonStyle.popupCreateButton }}
+					type="button"
+					style={{ ...commonStyle.popupCreateButton, ...templatesStyles.modalActionButton }}
 					onClick={saveNewTemplate}
 				>
 					Save

@@ -6,8 +6,6 @@ import Repeats from '../Reps/Repeats';
 import { colors, toRem } from '../../../../../styles/commonStyle';
 import { getToken } from '../../../../utils/getToken';
 import { GlobalContext } from '../../../../../context/GlobalContext';
-import { getToken as getAuthToken } from '../../../../utils/getToken';
-import InlineSpinner from '../../../../widgets/InlineSpinner';
 
 const isTemporaryWeight = (weight) =>
 	typeof weight._id === 'string' && weight._id.startsWith('pending-weight-');
@@ -129,11 +127,6 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 		}
 	};
 
-	const openAddRepInput = (weightId) => {
-		setShowAddInputForWeight(weightId);
-		setRepsInputForWeight('');
-	};
-
 	const cancelAddRepInput = () => {
 		setShowAddInputForWeight(null);
 		setRepsInputForWeight('');
@@ -169,7 +162,7 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 		cancelAddRepInput();
 
 		try {
-			const token = await getAuthToken();
+			const token = await getToken();
 			const url = `${BASE_URL}/api/trainings/${trainingId}/dates/${date}/exercises/${item._id}/weights/${weightId}/sets`;
 
 			const res = await fetch(url, {
@@ -234,8 +227,8 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 										border: `1px solid ${mainColor}`,
 										textAlign: 'center',
 										fontSize: '14px',
-										backgroundColor: 'white',
-										color: colors.blueDark
+										backgroundColor: colors.control,
+										color: colors.text
 									}}
 									autoFocus
 									disabled={isSubmitting}
@@ -247,27 +240,15 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 							<button
 								style={{
 									...styles.weightButton,
-									...(editState && isExpanded && {
-										cursor: 'pointer',
-										position: 'relative',
-									})
+									cursor: isExpanded ? 'pointer' : 'default',
 								}}
-								onClick={() => editState && isExpanded ? startEditing(w) : null}
-								title={editState && isExpanded ? "Нажмите для редактирования веса" : ""}
+								onClick={() => isExpanded && startEditing(w)}
+								title={isExpanded ? 'Edit weight' : undefined}
 							>
 								<span style={{
 									...styles.weightText,
-									...(editState && isExpanded && {
-										backgroundColor: colors.blueLight,
-										padding: '0 4px',
-										borderRadius: '4px',
-										color: colors.black,
-										transition: 'all 0.2s ease',
-									})
 								}}>
-									{w.weight} <span style={{
-										fontSize: toRem(16),
-									}}>kg</span>
+									{w.weight} <span style={styles.weightUnit}>kg</span>
 								</span>
 							</button>
 						)}
@@ -284,6 +265,7 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 							editingSetIndex={editingSetIndex}
 							setEditingSetIndex={setEditingSetIndex}
 							showAddInput={showAddInputForWeight === w._id}
+							isWeightPending={isTemporaryWeight(w)}
 							setShowAddInput={(value) => setShowAddInputForWeight(value ? w._id : null)}
 							repsInput={repsInputForWeight}
 							setRepsInput={setRepsInputForWeight}
@@ -304,36 +286,6 @@ export default function Weights({ item, editState, setExercises, date, trainingI
 						)}
 					</div>
 
-					{!editState && isExpanded && (
-						<div style={{ marginTop: toRem(8) }}>
-							<button
-								type="button"
-								onClick={() => openAddRepInput(w._id)}
-								disabled={isTemporaryWeight(w)}
-								title={isTemporaryWeight(w) ? 'Saving weight...' : undefined}
-								style={{
-									...styles.addSetBtn,
-									color: mainColor,
-									width: '100%',
-									...(isTemporaryWeight(w) && {
-										display: 'inline-flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										gap: '8px',
-										cursor: 'not-allowed',
-										opacity: 0.6,
-									}),
-								}}
-							>
-								{isTemporaryWeight(w) ? (
-									<>
-										<InlineSpinner size={14} thickness={2} color={mainColor} />
-										<span>Saving weight...</span>
-									</>
-								) : '+ Add reps'}
-							</button>
-						</div>
-					)}
 				</div>
 			))}
 

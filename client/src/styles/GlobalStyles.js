@@ -21,7 +21,7 @@ const GlobalStyles = createGlobalStyle`
   }
 
   body {
-    color: ${colors.white};
+    color: ${colors.text};
     line-height: 1.5;
     font-family: "Inter", sans-serif;
     font-size: 1rem;
@@ -70,7 +70,7 @@ const GlobalStyles = createGlobalStyle`
   input,
   textarea {
     &::placeholder {
-      color: rgba(0, 0, 0, 0.4);
+      color: var(--app-muted-text-color, rgba(0, 0, 0, 0.4));
     }
     
     &:focus {

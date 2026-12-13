@@ -13,13 +13,13 @@ export const createProgressStyles = (mainColor) => ({
 		gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
 		gap: toRem(8),
 		padding: toRem(5),
-		backgroundColor: colors.labelBG,
+		backgroundColor: colors.raised,
 		borderRadius: toRem(12),
 	},
 	viewTab: {
 		padding: `${toRem(10)} ${toRem(12)}`,
 		backgroundColor: 'transparent',
-		color: colors.white,
+		color: colors.text,
 		border: '1px solid transparent',
 		borderRadius: toRem(8),
 		fontSize: toRem(15),
@@ -28,7 +28,7 @@ export const createProgressStyles = (mainColor) => ({
 	},
 	viewTabActive: {
 		backgroundColor: mainColor || colors.green,
-		color: colors.black,
+		color: colors.accentText,
 	},
 	section: {
 		display: 'flex',
@@ -42,7 +42,7 @@ export const createProgressStyles = (mainColor) => ({
 		gap: toRem(10),
 	},
 	card: {
-		backgroundColor: colors.labelBG,
+		backgroundColor: colors.card,
 		borderRadius: toRem(14),
 		padding: toRem(18),
 		display: 'flex',
@@ -77,7 +77,7 @@ export const createProgressStyles = (mainColor) => ({
 		gap: toRem(10),
 	},
 	statItem: {
-		backgroundColor: 'rgba(255, 255, 255, 0.04)',
+		backgroundColor: colors.raised,
 		borderRadius: toRem(12),
 		padding: toRem(12),
 		display: 'flex',
@@ -109,7 +109,7 @@ export const createProgressStyles = (mainColor) => ({
 		gap: toRem(12),
 	},
 	muscleGroupCard: {
-		backgroundColor: colors.labelBG,
+		backgroundColor: colors.raised,
 		borderRadius: toRem(14),
 		padding: toRem(16),
 		display: 'flex',
@@ -140,7 +140,7 @@ export const createProgressStyles = (mainColor) => ({
 		marginTop: toRem(20),
 	},
 	exerciseGroupCard: {
-		backgroundColor: colors.labelBG,
+		backgroundColor: colors.raised,
 		borderRadius: toRem(14),
 		padding: toRem(16),
 		display: 'flex',
@@ -161,15 +161,15 @@ export const createProgressStyles = (mainColor) => ({
 		width: '100%',
 		borderRadius: toRem(12),
 		border: `1px solid ${mainColor || colors.green}44`,
-		backgroundColor: colors.labelBG,
-		color: colors.white,
+		backgroundColor: colors.raised,
+		color: colors.text,
 		padding: `${toRem(12)} ${toRem(14)}`,
 		fontSize: toRem(15),
 		outline: 'none',
 
 	},
 	exerciseStatCard: {
-		backgroundColor: 'rgba(255, 255, 255, 0.03)',
+		backgroundColor: colors.raised,
 		borderRadius: toRem(14),
 		padding: toRem(16),
 		display: 'flex',
@@ -223,7 +223,7 @@ export const createProgressStyles = (mainColor) => ({
 	},
 	ellipseProgressTrack: {
 		fill: 'none',
-		stroke: 'rgba(255, 255, 255, 0.08)',
+		stroke: colors.border,
 		strokeWidth: toRem(24),
 	},
 	ellipseProgressFill: {
@@ -261,7 +261,7 @@ export const createProgressStyles = (mainColor) => ({
 		width: '100%',
 		height: toRem(14),
 		borderRadius: toRem(999),
-		backgroundColor: 'rgba(255, 255, 255, 0.08)',
+		backgroundColor: colors.control,
 		overflow: 'hidden',
 	},
 	progressBarFill: {
@@ -281,12 +281,12 @@ export const createProgressStyles = (mainColor) => ({
 		stroke: colors.red,
 	},
 	progressNeutral: {
-		color: colors.white,
-		backgroundColor: colors.white,
-		stroke: colors.white,
+		color: colors.mutedText,
+		backgroundColor: colors.mutedText,
+		stroke: colors.mutedText,
 	},
 	statusCard: {
-		backgroundColor: colors.labelBG,
+		backgroundColor: colors.raised,
 		borderRadius: toRem(14),
 		padding: toRem(20),
 		textAlign: 'center',

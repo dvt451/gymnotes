@@ -3,7 +3,7 @@ import { colors, toRem } from '../../styles/commonStyle';
 export const createSelectStyle = (mainColor) => ({
 	container: {
 		position: 'relative',
-		color: colors.black,
+		color: colors.text,
 		zIndex: 1,
 		minWidth: toRem(130),
 	},
@@ -18,8 +18,8 @@ export const createSelectStyle = (mainColor) => ({
 		width: '100%',
 		border: `${toRem(1)} solid ${colors.inputBorder}`,
 		borderRadius: toRem(5),
-		backgroundColor: colors.white,
-		color: colors.black,
+		backgroundColor: colors.control,
+		color: colors.text,
 		padding: `${toRem(10)} ${toRem(12)}`,
 		cursor: 'pointer',
 		fontSize: toRem(16),
@@ -27,7 +27,7 @@ export const createSelectStyle = (mainColor) => ({
 	},
 	triggerOpen: {
 		backgroundColor: mainColor || colors.green,
-		color: colors.white,
+		color: colors.accentText,
 		fontWeight: 700,
 	},
 	triggerDisabled: {
@@ -67,7 +67,7 @@ export const createSelectStyle = (mainColor) => ({
 		maxHeight: toRem(130),
 		borderRadius: toRem(5),
 		boxShadow: '0 5px 5px rgba(0, 0, 0, 1)',
-		backgroundColor: '#fcf9f9',
+		backgroundColor: colors.card,
 	},
 	optionListOpen: {
 		display: 'block',
@@ -77,8 +77,8 @@ export const createSelectStyle = (mainColor) => ({
 		width: '100%',
 		textAlign: 'left',
 		border: `${toRem(1)} solid ${colors.inputBorder}`,
-		backgroundColor: '#fcf9f9',
-		color: colors.black,
+		backgroundColor: colors.raised,
+		color: colors.text,
 		padding: toRem(10),
 		cursor: 'pointer',
 	},
@@ -90,7 +90,7 @@ export const createSelectStyle = (mainColor) => ({
 	},
 	optionActive: {
 		backgroundColor: colors.blueLight,
-		color: colors.block,
+		color: colors.blueText,
 		fontWeight: 700,
 	},
 });

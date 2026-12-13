@@ -6,11 +6,11 @@ import Footer from '../../widgets/Footer';
 import './notifications.css';
 
 const notificationMetadata = {
-	update: { label: 'App Updates', Icon: FaBullhorn, color: '#64b5f6' },
-	weight: { label: 'Workout', Icon: FaDumbbell, color: '#72c472' },
-	goal: { label: 'Goal achieved', Icon: FaBullseye, color: '#f0b74d' },
-	info: { label: 'Information', Icon: FaBell, color: '#64b5f6' },
-	success: { label: 'Update', Icon: FaCheckCircle, color: '#72c472' },
+	update: { label: 'App Updates', Icon: FaBullhorn, color: 'var(--blueLight)' },
+	weight: { label: 'Workout', Icon: FaDumbbell, color: 'var(--green)' },
+	goal: { label: 'Goal achieved', Icon: FaBullseye, color: 'var(--orange)' },
+	info: { label: 'Information', Icon: FaBell, color: 'var(--blueLight)' },
+	success: { label: 'Update', Icon: FaCheckCircle, color: 'var(--green)' },
 	error: { label: 'Important', Icon: FaExclamationCircle, color: '#f16c62' },
 };
 

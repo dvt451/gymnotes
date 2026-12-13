@@ -1,18 +1,30 @@
 // styles/commonStyle.js
 
 export const colors = {
-	blueDark: '#11171e',
+	blueDark: 'var(--app-background, #11171e)',
 	blueLight: 'var(--blueLight, #00C8FF)',
-	labelBG: '#181E23',
+	labelBG: 'var(--app-label-color, #181E23)',
 	green: 'var(--green, #92E33C)',
 	orange: 'var(--orange, #FFCC00)',
 	red: '#E33C3F',
-	gray: "#4d4d4d",
+	gray: 'var(--app-muted-text-color, #4d4d4d)',
+	text: 'var(--app-text-color, #ffffff)',
+	mutedText: 'var(--app-muted-text-color, #aeb8c7)',
+	accentText: 'var(--app-accent-text-color, #11171e)',
+	labelText: 'var(--app-label-text-color, #ffffff)',
+	exerciseText: 'var(--app-exercise-item-text-color, #ffffff)',
+	errorText: 'var(--app-error-text-color, #11171e)',
+	blueText: 'var(--app-blue-text-color, #11171e)',
+	orangeText: 'var(--app-orange-text-color, #11171e)',
+	card: 'var(--app-card-color, #11161d)',
+	raised: 'var(--app-raised-color, #1a2028)',
+	control: 'var(--app-control-color, #202630)',
+	border: 'var(--app-border-color, #252b34)',
 	white: '#FFFFFF',
 	black: '#000000',
-	inputBorder: '#BFBFBF',
-	popupBG: '#3A393D',
-	popupBorderColor: '#4E4D51'
+	inputBorder: 'var(--app-border-color, #BFBFBF)',
+	popupBG: 'var(--app-card-color, #3A393D)',
+	popupBorderColor: 'var(--app-border-color, #4E4D51)'
 };
 
 export const toRem = (value) => {
@@ -44,12 +56,12 @@ export const createCommonStyle = (mainColor) => ({
 		fontWeight: 'bold',
 	},
 	commonSection: {
-		backgroundColor: `${colors.blueDark}99`,
-		border: `1px solid color-mix(in srgb, ${mainColor || colors.green} 20%, transparent)`,
+		backgroundColor: 'var(--app-card-color, #11171e)',
+		border: '1px solid var(--app-border-color, color-mix(in srgb, var(--green) 20%, transparent))',
 		borderRadius: toRem(18),
 		padding: toRem(18),
 		backdropFilter: 'blur(12px)',
-		boxShadow: `0 18px 40px ${colors.black}30`,
+		boxShadow: 'var(--app-shadow, 0 18px 40px rgba(0, 0, 0, 0.19))',
 		width: '100%',
 	},
 	EditButton: {
@@ -70,6 +82,7 @@ export const createCommonStyle = (mainColor) => ({
 		justifyContent: 'center',
 		alignItems: 'center',
 		backgroundColor: colors.labelBG,
+		color: colors.labelText,
 		opacity: 0.9,
 	},
 	exerciseEditButtonEditing: {
@@ -111,44 +124,50 @@ export const createCommonStyle = (mainColor) => ({
 		opacity: 0.5,
 	},
 	popupCreateButton: {
-		padding: toRem(10),
+		minHeight: toRem(44),
+		flex: '1 1 130px',
+		padding: `${toRem(10)} ${toRem(14)}`,
 		backgroundColor: mainColor || colors.green,
-		color: colors.white,
+		color: colors.accentText,
 		border: 'none',
-		borderRadius: toRem(5),
+		borderRadius: toRem(12),
 		cursor: 'pointer',
-		fontWeight: 'bold',
+		fontWeight: 700,
 		'&:hover': {
 			opacity: 0.9,
 		}
 	},
 	popupCancelButton: {
-		padding: toRem(10),
-		backgroundColor: colors.orange,
-		color: colors.black,
-		border: 'none',
-		borderRadius: toRem(5),
+		minHeight: toRem(44),
+		flex: '1 1 130px',
+		padding: `${toRem(10)} ${toRem(14)}`,
+		backgroundColor: colors.labelBG,
+		color: colors.labelText,
+		border: `1px solid ${colors.popupBorderColor}`,
+		borderRadius: toRem(12),
 		cursor: 'pointer',
-		fontWeight: 'bold',
+		fontWeight: 600,
 		'&:hover': {
 			opacity: 0.9,
 		}
 	},
 	popupDeleteButton: {
-		padding: toRem(10),
+		minHeight: toRem(44),
+		padding: `${toRem(10)} ${toRem(14)}`,
 		backgroundColor: colors.red,
-		color: colors.white,
+		color: colors.errorText,
 		border: 'none',
-		borderRadius: toRem(5),
+		borderRadius: toRem(12),
 		cursor: 'pointer',
-		fontWeight: 'bold',
+		fontWeight: 700,
 		'&:hover': {
 			opacity: 0.9,
 		}
 	},
 	popupButtons: {
 		display: 'flex',
-		flexDirection: 'column',
-		gap: toRem(15),
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		gap: toRem(10),
 	},
 });

@@ -1,11 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { FaCheck, FaPen } from 'react-icons/fa';
+import { FaCheck } from 'react-icons/fa';
 import { GlobalContext } from '../../../../context/GlobalContext';
 import { createExercisesStyles } from '../ExersicesStyles';
 import { getToken } from '../../../utils/getToken';
 import InlineSpinner from '../../../widgets/InlineSpinner';
 import { BiMessageAdd } from "react-icons/bi";
-import { colors, toRem } from '../../../../styles/commonStyle';
+import { toRem } from '../../../../styles/commonStyle';
 
 export default function ExerciseCurrentCommentSection({
 	item,
@@ -113,7 +113,13 @@ export default function ExerciseCurrentCommentSection({
 
 	return (
 		<div style={styles.exerciseCommentSection}>
-			<div style={styles.exerciseCommentRow}>
+			<div style={
+				isCommentEditingId === item._id
+					? styles.exerciseCommentInputRow
+					: normalizedCurrentComment
+						? styles.exerciseCommentRow
+						: styles.exerciseCommentAddRow
+			}>
 				{isCommentEditingId === item._id ? (
 					<>
 						<input
@@ -168,11 +174,14 @@ export default function ExerciseCurrentCommentSection({
 								style={{
 									...styles.exerciseCommentEditButton,
 								}}
-								aria-label="Edit comment"
-								title="Edit comment"
+								aria-label="Add a note"
+								title="Add a note"
 							>
-								<FaPen />
-								<span>Add Note</span>
+								<span style={styles.exerciseCommentAddIcon}>
+									<BiMessageAdd aria-hidden="true" />
+								</span>
+								<span style={styles.exerciseCommentAddLabel}>Add a note</span>
+								<span style={styles.exerciseCommentAddPlus} aria-hidden="true">+</span>
 							</button>
 						)}
 						{normalizedCurrentComment && <button
@@ -195,7 +204,7 @@ export default function ExerciseCurrentCommentSection({
 									height: toRem(40),
 									flex: '2.5rem 0 0',
 									backgroundColor: 'color-mix(in srgb, var(--green) 19%, transparent)',
-									color: colors.green,
+									color: 'var(--app-exercise-item-text-color, #ffffff)',
 								}}
 							><BiMessageAdd style={{ fontSize: toRem(20), marginTop: toRem(3) }} />
 							</span>

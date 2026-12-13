@@ -156,9 +156,9 @@ export default function Select({
 							width: '100%',
 							padding: '8px 12px',
 							border: 'none',
-							borderBottom: `1px solid rgba(255,255,255,0.1)`,
-							backgroundColor: 'rgba(255,255,255,0.05)',
-							color: 'white',
+							borderBottom: '1px solid var(--app-border-color, rgba(255,255,255,0.1))',
+							backgroundColor: 'var(--app-control-color, rgba(255,255,255,0.05))',
+							color: 'var(--app-text-color, #fff)',
 							fontSize: '14px',
 							boxSizing: 'border-box',
 							outline: 'none',
@@ -172,7 +172,7 @@ export default function Select({
 						style={{
 							padding: '12px',
 							textAlign: 'center',
-							color: 'rgba(255,255,255,0.5)',
+							color: 'var(--app-muted-text-color, rgba(255,255,255,0.5))',
 							fontSize: '14px',
 						}}
 					>

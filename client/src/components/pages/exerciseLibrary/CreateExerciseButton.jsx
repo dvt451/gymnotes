@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { createExercisesStyles } from './ExersicesStyles';
 import { GlobalContext } from '../../../context/GlobalContext';
-import { createCommonStyle } from '../../../styles/commonStyle';
+import { colors, createCommonStyle } from '../../../styles/commonStyle';
 import Popup from '../../widgets/Popup';
 import { createPopupStyle } from '../../widgets/popupStyle';
 import MuscleGroupSelect from '../../widgets/MuscleGroupSelect';
@@ -79,7 +79,7 @@ export default function CreateExerciseButton({
 				<span>Add Exercise</span>
 			</button>
 			<Popup isOpen={modalVisible} onClose={closeModal}>
-				<h2 style={{ textAlign: 'center', margin: '0 0 15px 0', color: '#fff' }}>New Exercise</h2>
+				<h2 style={{ textAlign: 'center', margin: '0 0 15px 0', color: colors.text }}>New Exercise</h2>
 
 				<div style={popupStyle.popupContentInputs}>
 					<input
@@ -116,10 +116,10 @@ export default function CreateExerciseButton({
 					<h3 style={popupStyle.title}>Library</h3>
 					<div style={popupStyle.libraryList}>
 						{existingExercises.length === 0 && (
-							<span style={{ color: '#c7d1db', fontSize: '14px' }}>Empty</span>
+							<span style={{ color: colors.mutedText, fontSize: '14px' }}>Empty</span>
 						)}
 						{existingExercises.length > 0 && filteredExercises.length === 0 && (
-							<span style={{ color: '#c7d1db', fontSize: '14px' }}>No matches found</span>
+							<span style={{ color: colors.mutedText, fontSize: '14px' }}>No matches found</span>
 						)}
 						{filteredExercises.map((item) => (
 							<button

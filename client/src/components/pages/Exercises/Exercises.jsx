@@ -15,8 +15,7 @@ import EditButton from './EditButton';
 import SectionSkeleton from '../../widgets/Loading/SectionSkeleton';
 import InlineSpinner from '../../widgets/InlineSpinner';
 import Timer from './Timer/Timer';
-import { PiBarbellLight } from "react-icons/pi";
-import TimerButton from './TimerButton';
+import { PiPlus } from 'react-icons/pi';
 
 const normalizeExercisePayload = (ex) => ({
 	...ex,
@@ -217,11 +216,14 @@ export default function Exercises() {
 							previousExercisesByLibraryId={previousExercisesByLibraryId}
 							isApplyingTemplate={isApplyingTemplate}
 						/>
-						<ButtonType addStyle={{
-							...styles.addButton,
-						}} functionOnClick={openCreateModal}>
-							<div style={{ fontSize: '24px', display: 'flex' }}><PiBarbellLight /></div>
-						</ButtonType>
+						<button
+							type="button"
+							style={styles.addButton}
+							onClick={openCreateModal}
+						>
+							<PiPlus aria-hidden="true" />
+							Add exercise
+						</button>
 					</>
 				)}
 			</div>
@@ -232,9 +234,6 @@ export default function Exercises() {
 				/>
 			)}
 			<Timer />
-			{!isExercisesLoading && !exercisesError && (
-				<TimerButton />
-			)}
 			<AddExercisePopup
 				userExercises={userExercises}
 				BASE_URL={BASE_URL}

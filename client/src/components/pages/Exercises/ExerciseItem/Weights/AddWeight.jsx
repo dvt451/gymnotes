@@ -121,7 +121,7 @@ export default function AddWeight({ setExercises, itemID, trainingId, date, BASE
 							border: `1px solid ${mainColor}`,
 							fontSize: '14px',
 							width: '100px',
-							color: colors.blueDark,
+							color: colors.text,
 						}}
 						onBlur={handleAddWeight}
 						disabled={isSubmitting}
@@ -142,7 +142,7 @@ export default function AddWeight({ setExercises, itemID, trainingId, date, BASE
 					>
 						{isSubmitting ? (
 							<>
-								<InlineSpinner size={14} thickness={2} color={colors.white} />
+								<InlineSpinner size={14} thickness={2} color={colors.accentText} />
 								<span>Saving</span>
 							</>
 						) : 'OK'}

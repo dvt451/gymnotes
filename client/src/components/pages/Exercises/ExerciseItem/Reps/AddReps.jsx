@@ -124,6 +124,8 @@ export default function AddReps({
 							fontSize: '14px',
 							width: '70px',
 							textAlign: 'center',
+							backgroundColor: 'var(--app-card-color, #ffffff)',
+							color: 'var(--app-text-color, #11171e)',
 						}}
 						autoFocus
 						min="1"
@@ -136,7 +138,7 @@ export default function AddReps({
 							padding: '6px 12px',
 							margin: 0,
 							backgroundColor: mainColor,
-							color: 'white',
+							color: 'var(--app-accent-text-color, #11171e)',
 						}}
 						disabled={!repsInput.trim() || addIsSubmitting}
 					>
@@ -146,7 +148,8 @@ export default function AddReps({
 						onClick={handleCancel}
 						style={{
 							padding: '6px 10px',
-							backgroundColor: '#ccc',
+							backgroundColor: 'var(--app-control-color, #ccc)',
+							color: 'var(--app-text-color, #11171e)',
 							border: 'none',
 							borderRadius: '8px',
 							cursor: 'pointer',

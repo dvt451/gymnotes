@@ -2,6 +2,11 @@ import User from '../models/User.js';
 import TrainingFile from '../models/TrainingFile.js';
 import { generateToken, verifyGoogleToken } from '../utils/jwt.js';
 import { sendPasswordResetEmail } from '../utils/email.js';
+import {
+	APP_UI_COLOR_KEYS,
+	isValidAppUiColors,
+	mergeAppUiColors,
+} from '../utils/appUiColors.js';
 import crypto from 'crypto';
 
 const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
@@ -15,6 +20,7 @@ const serializeUser = (user, extra = {}) => ({
   weight: user.weight,
 	showScheduleSection: user.showScheduleSection !== false,
 	showNutritionSection: user.showNutritionSection !== false,
+  appUiColors: user.appUiColors || null,
   role: user.role || 'user',
   accountStatus: user.accountStatus || 'active',
   suspendedAt: user.suspendedAt || null,
@@ -269,6 +275,43 @@ export const resetPassword = async (req, res) => {
   }
 };
 
+export const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const user = await User.findById(req.userId).select('+password');
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    if (user.password && (!currentPassword || !(await user.comparePassword(currentPassword)))) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password is incorrect',
+      });
+    }
+
+    user.password = newPassword;
+    user.passwordResetToken = null;
+    user.passwordResetExpiresAt = null;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Password updated successfully',
+    });
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while changing password',
+    });
+  }
+};
+
 export const loginWithGoogle = async (req, res) => {
   try {
     const { token } = req.body;
@@ -381,7 +424,7 @@ export const getProfile = async (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const { name, weight, showScheduleSection, showNutritionSection } = req.body;
+    const { name, weight, showScheduleSection, showNutritionSection, appUiColors } = req.body;
     const user = await User.findById(req.userId);
 
     if (!user) {
@@ -405,10 +448,21 @@ export const updateProfile = async (req, res) => {
       });
     }
 
+    if (appUiColors !== undefined && !isValidAppUiColors(appUiColors)) {
+      return res.status(400).json({
+        success: false,
+        message: 'appUiColors must contain valid colors for all app color settings',
+      });
+    }
+
     if (name) user.name = name;
     if (weight !== undefined) user.weight = weight;
 	if (showScheduleSection !== undefined) user.showScheduleSection = showScheduleSection;
 	if (showNutritionSection !== undefined) user.showNutritionSection = showNutritionSection;
+    if (appUiColors !== undefined) {
+      const storedColors = user.appUiColors?.toObject?.() || user.appUiColors || {};
+      user.appUiColors = mergeAppUiColors(storedColors, appUiColors);
+    }
 
     await user.save();
 

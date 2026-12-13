@@ -5,6 +5,7 @@ import {
 	login,
 	forgotPassword,
 	resetPassword,
+	changePassword,
 	loginWithGoogle,
 	getProfile,
 	updateProfile,
@@ -15,6 +16,7 @@ import {
 	validateLogin,
 	validateForgotPassword,
 	validateResetPassword,
+	validateChangePassword,
 } from '../middleware/validation.js';
 
 const router = express.Router();
@@ -23,6 +25,7 @@ router.post('/register', validateRegister, register);
 router.post('/login', validateLogin, login);
 router.post('/forgot-password', validateForgotPassword, forgotPassword);
 router.post('/reset-password', validateResetPassword, resetPassword);
+router.post('/change-password', authMiddleware, validateChangePassword, changePassword);
 
 router.get('/profile', authMiddleware, getProfile);
 router.post('/profile', authMiddleware, updateProfile);

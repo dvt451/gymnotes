@@ -199,25 +199,25 @@ export default function TrainingsSection() {
 
 	if (showInitialSkeleton) {
 		return (
-			<div style={commonStyle.commonSection}>
-				<div style={commonStyle.titleHeader}>
-					<h2 style={commonStyle.title}>Trainings</h2>
+			<section style={homeStyle.section} aria-labelledby="training-section-title">
+				<div style={homeStyle.sectionHeader}>
+					<h2 id="training-section-title" style={homeStyle.sectionTitle}>Trainings</h2>
 				</div>
 				<SectionSkeleton
 					showHeader={false}
 					cards={3}
-					cardHeight={88}
-					cardGap={15}
+					cardHeight={64}
+					cardGap={8}
 				/>
-			</div>
+			</section>
 		);
 	}
 
 	if (showLoadError) {
 		return (
-			<div style={commonStyle.commonSection}>
-				<div style={commonStyle.titleHeader}>
-					<h2 style={commonStyle.title}>Trainings</h2>
+			<section style={homeStyle.section} aria-labelledby="training-section-title">
+				<div style={homeStyle.sectionHeader}>
+					<h2 id="training-section-title" style={homeStyle.sectionTitle}>Trainings</h2>
 				</div>
 				<div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px' }}>
 					<p style={{ color: '#E33C3F' }}>{state.error}</p>
@@ -225,15 +225,15 @@ export default function TrainingsSection() {
 						Try Again
 					</button>
 				</div>
-			</div>
+			</section>
 		);
 	}
 
 	return (
 		<>
-			<div style={commonStyle.commonSection}>
-				<div style={commonStyle.titleHeader}>
-					<h2 style={commonStyle.title}>Trainings</h2>
+			<section style={homeStyle.section} aria-labelledby="training-section-title">
+				<div style={homeStyle.sectionHeader}>
+					<h2 id="training-section-title" style={homeStyle.sectionTitle}>Trainings</h2>
 					{state.trainingDays.length > 0 && (
 						<TrainingControls
 							editState={editState}
@@ -282,7 +282,7 @@ export default function TrainingsSection() {
 					state={state}
 					handleSaveReorder={handleSaveReorder}
 				/>
-			</div>
+			</section>
 
 			<TrainingPopup
 				isOpen={state.showCreatePopup}

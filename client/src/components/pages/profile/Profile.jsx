@@ -2,8 +2,10 @@ import React, { lazy, Suspense, useContext, useEffect, useState } from 'react';
 import {
 	FaCalendarAlt,
 	FaCheck,
+	FaChevronRight,
 	FaDumbbell,
 	FaHome,
+	FaPalette,
 	FaPen,
 	FaSignOutAlt,
 	FaTimes,
@@ -11,6 +13,7 @@ import {
 	FaUtensils,
 	FaWeight,
 } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 import { AuthContext } from '../../../context/AuthContext';
 import { GlobalContext } from '../../../context/GlobalContext';
 import { createCommonStyle } from '../../../styles/commonStyle';
@@ -44,7 +47,9 @@ const Notification = ({ message, type, onClose }) => {
 			top: '20px',
 			right: '20px',
 			backgroundColor: type === 'success' ? '#4CAF50' : '#f44336',
-			color: 'white',
+			color: type === 'success'
+				? 'var(--app-success-text-color, #11171e)'
+				: 'var(--app-toast-error-text-color, #11171e)',
 			padding: '15px 20px',
 			borderRadius: '8px',
 			boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
@@ -66,7 +71,7 @@ const Notification = ({ message, type, onClose }) => {
 				style={{
 					background: 'none',
 					border: 'none',
-					color: 'white',
+					color: 'inherit',
 					cursor: 'pointer',
 					fontSize: '18px',
 					padding: '0 5px',
@@ -418,6 +423,17 @@ export default function Profile() {
 										</button>
 									</div>
 								</div>
+							</section>
+
+							<section className="profile-card profile-app-ui-link-card">
+								<Link className="profile-app-ui-link" to="/profile/app-ui">
+									<span className="profile-section-icon" aria-hidden="true"><FaPalette /></span>
+									<span className="profile-app-ui-link-copy">
+										<strong>App UI</strong>
+										<small>Customize colors, surfaces, text, and navigation</small>
+									</span>
+									<FaChevronRight className="profile-app-ui-link-arrow" aria-hidden="true" />
+								</Link>
 							</section>
 
 							<Suspense fallback={null}>

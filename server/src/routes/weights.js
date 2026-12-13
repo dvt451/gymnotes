@@ -3,6 +3,11 @@ import mongoose from 'mongoose';
 import TrainingDate from '../models/TrainingDate.js';
 import ExerciseEntry from '../models/ExerciseEntry.js';
 import { authMiddleware } from '../middleware/auth.js';
+import {
+	captureExerciseGoalAchievementState,
+	createAutomaticNotification,
+	notifyNewlyAchievedExerciseGoals,
+} from '../utils/automaticNotifications.js';
 
 const router = express.Router({ mergeParams: true });
 
@@ -72,6 +77,10 @@ router.post('/', async (req, res) => {
 
     if (data.error) return res.status(data.status).json({ message: data.error });
 
+    const exerciseLibraryId = data.exercise.exerciseUserLibraryId;
+    const previousGoalState = await captureExerciseGoalAchievementState(req.userId, exerciseLibraryId);
+    await data.exercise.populate('exerciseUserLibraryId', 'name');
+    const exerciseName = data.exercise.exerciseUserLibraryId?.name || 'exercise';
     data.exercise.weights.push({
       _id: new mongoose.Types.ObjectId(),
       weight: parsedWeight,
@@ -81,6 +90,12 @@ router.post('/', async (req, res) => {
     await data.exercise.save();
 
     const createdWeight = data.exercise.weights[data.exercise.weights.length - 1];
+    await createAutomaticNotification(
+      req.userId,
+      `You recorded ${parsedWeight} kg for ${exerciseName}.`,
+      'weight'
+    );
+    await notifyNewlyAchievedExerciseGoals(req.userId, previousGoalState, exerciseLibraryId);
     res.status(201).json(createdWeight);
   } catch (err) {
     res.status(500).json({
@@ -106,8 +121,11 @@ router.put('/:weightId', async (req, res) => {
     const weightObj = data.exercise.weights.id(weightId);
     if (!weightObj) return res.status(404).json({ message: 'Вес не найден' });
 
+    const exerciseLibraryId = data.exercise.exerciseUserLibraryId;
+    const previousGoalState = await captureExerciseGoalAchievementState(req.userId, exerciseLibraryId);
     weightObj.weight = parsedWeight;
     await data.exercise.save();
+    await notifyNewlyAchievedExerciseGoals(req.userId, previousGoalState, exerciseLibraryId);
 
     res.json(weightObj);
   } catch (err) {

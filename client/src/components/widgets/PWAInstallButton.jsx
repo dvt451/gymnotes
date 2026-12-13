@@ -8,10 +8,10 @@ const InstallButtonWrapper = styled.div`
 `
 
 const StyledButton = styled.button`
-	padding: 8px 16px;
-	background-color: #fff;
-	color: #1a1a1a;
-	border: none;
+	padding: 10px 14px;
+	background-color: var(--app-control-color, #fff);
+	color: var(--app-text-color, #1a1a1a);
+	border: 1px solid var(--app-border-color, #d5d9df);
 	border-radius: 6px;
 	font-size: 14px;
 	font-weight: 600;
@@ -23,7 +23,7 @@ const StyledButton = styled.button`
 	transition: all 0.3s ease;
 	width: 100%;
 	&:hover {
-		background-color: #2d2d2d;
+		background-color: var(--app-raised-color, #2d2d2d);
 		transform: translateY(-1px);
 	}
 
@@ -38,17 +38,21 @@ const StyledButton = styled.button`
 `
 
 const CloseButton = styled.button`
-	background: none;
-	border: none;
-	color: #666;
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	background: var(--app-control-color, #fff);
+	border: 1px solid var(--app-border-color, #d5d9df);
+	border-radius: 50%;
+	color: var(--app-muted-text-color, #666);
 	cursor: pointer;
 	font-size: 18px;
-	padding: 0;
 	display: flex;
 	align-items: center;
+	justify-content: center;
 
 	&:hover {
-		color: #1a1a1a;
+		color: var(--app-text-color, #1a1a1a);
 	}
 `
 
@@ -65,18 +69,17 @@ export default function PWAInstallButton() {
 			// Show the install button
 			setShowInstallButton(true)
 		}
-
-		window.addEventListener('beforeinstallprompt', handler)
-
-		// Check if app is already installed
-		window.addEventListener('appinstalled', () => {
+		const handleAppInstalled = () => {
 			setShowInstallButton(false)
 			setDeferredPrompt(null)
-		})
+		}
+
+		window.addEventListener('beforeinstallprompt', handler)
+		window.addEventListener('appinstalled', handleAppInstalled)
 
 		return () => {
 			window.removeEventListener('beforeinstallprompt', handler)
-			window.removeEventListener('appinstalled', () => { })
+			window.removeEventListener('appinstalled', handleAppInstalled)
 		}
 	}, [])
 
@@ -102,7 +105,7 @@ export default function PWAInstallButton() {
 
 	return (
 		<InstallButtonWrapper>
-			<StyledButton onClick={handleInstallClick}>
+			<StyledButton type="button" onClick={handleInstallClick}>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					viewBox="0 0 24 24"
@@ -116,7 +119,11 @@ export default function PWAInstallButton() {
 				</svg>
 				Install App
 			</StyledButton>
-			<CloseButton onClick={() => setShowInstallButton(false)}>
+			<CloseButton
+				type="button"
+				onClick={() => setShowInstallButton(false)}
+				aria-label="Dismiss install prompt"
+			>
 				✕
 			</CloseButton>
 		</InstallButtonWrapper>

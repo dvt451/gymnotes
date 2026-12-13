@@ -35,7 +35,13 @@ function SortableTrainingCard({ item, editState, style }) {
 			<div style={{ ...homeStyle.trainingCard, ...homeStyle.dragDropeState }}>
 				<div style={homeStyle.trainingCardDetails}>
 					<h3 style={homeStyle.trainingCardName}>{item.name}</h3>
-					<p style={homeStyle.trainingCardDescription}>{item.text}</p>
+					<p style={homeStyle.trainingCardDescription}>
+						{item.sessionCount || 0} {item.sessionCount === 1 ? 'session' : 'sessions'}
+						{item.lastSessionDate
+							? ` • Last: ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+								.format(new Date(`${item.lastSessionDate.slice(0, 10)}T00:00:00`))}`
+							: ''}
+					</p>
 					{editState && (
 						<div style={homeStyle.editBadge}>
 							✏️ Drag and drop cards to change the order

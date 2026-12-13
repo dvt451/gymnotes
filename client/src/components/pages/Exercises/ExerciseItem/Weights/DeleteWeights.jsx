@@ -89,9 +89,10 @@ export default function DeleteWeights({
 					textAlign: 'center',
 					marginBottom: '20px',
 					padding: '10px',
-					backgroundColor: '#fff9f9',
+					backgroundColor: 'var(--app-raised-color, #1a2028)',
+					color: 'var(--app-text-color, #f8fafc)',
 					borderRadius: '5px',
-					border: '1px solid #ffcccc'
+					border: '1px solid var(--app-border-color, #252b34)'
 				}}>
 					<p style={{ fontWeight: 'bold' }}>
 						Вы уверены, что хотите удалить этот вес?

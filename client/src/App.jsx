@@ -21,6 +21,7 @@ const Progress = lazy(() => import('./components/pages/Progress/Progress'));
 const Support = lazy(() => import('./components/pages/Support/Support'));
 const Notifications = lazy(() => import('./components/pages/Notifications/Notifications'));
 const Profile = lazy(() => import('./components/pages/profile/Profile'));
+const AppUiSettings = lazy(() => import('./components/pages/profile/AppUiSettings'));
 
 function AppRoutes() {
 	const { isBootstrapping, userToken } = useContext(AuthContext);
@@ -37,6 +38,7 @@ function AppRoutes() {
 				<Route element={<Login />} path='/' />
 				<Route element={requireAuth(<Home />)} path='/home' />
 				<Route element={requireAuth(<Profile />)} path='/profile' />
+				<Route element={requireAuth(<AppUiSettings />)} path='/profile/app-ui' />
 				<Route element={<Register />} path='/register' />
 				<Route element={<ForgotPassword />} path='/forgot-password' />
 				<Route element={<ResetPassword />} path='/reset-password/:token' />

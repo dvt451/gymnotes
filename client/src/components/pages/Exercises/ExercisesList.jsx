@@ -106,7 +106,7 @@ export default function ExercisesList({
 						<span
 							style={{
 								...commonStyle.EditButtonText,
-								color: isReordering ? colors.black : colors.blueLight,
+								color: isReordering ? colors.orangeText : colors.blueLight,
 								opacity: 1,
 								fontSize: '16px',
 							}}

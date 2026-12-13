@@ -14,18 +14,12 @@ export default function Home() {
 	const { user } = useContext(AuthContext);
 	const showScheduleSection = user?.user?.showScheduleSection !== false;
 	const showNutritionSection = user?.user?.showNutritionSection !== false;
+	const homeStyle = createHomeStyle(mainColor);
 	return (
 		<>
 			<div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
 				<Header />
-				<main style={{
-					...createHomeStyle(mainColor).main, ...{
-						paddingBottom: '115px',
-						display: 'flex',
-						flexDirection: 'column',
-						gap: '20px',
-					}
-				}}>
+				<main style={homeStyle.main}>
 					{showScheduleSection && <Calendare />}
 					{showNutritionSection && <Nutritions />}
 					<TrainingsSection />

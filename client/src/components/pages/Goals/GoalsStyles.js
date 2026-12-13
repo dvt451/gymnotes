@@ -55,7 +55,7 @@ export const createGoalsStyles = (mainColor) => ({
 	},
 	ellipseProgressTrack: {
 		fill: 'none',
-		stroke: 'rgba(255, 255, 255, 0.08)',
+		stroke: 'var(--app-border-color, rgba(255, 255, 255, 0.08))',
 		strokeWidth: toRem(24),
 	},
 	ellipseProgressFill: {
@@ -139,7 +139,7 @@ export const createGoalsStyles = (mainColor) => ({
 		gap: toRem(16),
 	},
 	goalCard: {
-		backgroundColor: 'rgba(255,255,255,0.04)',
+		backgroundColor: 'var(--app-raised-color, rgba(255,255,255,0.04))',
 		borderRadius: toRem(14),
 		padding: toRem(18),
 		display: 'flex',
@@ -154,7 +154,7 @@ export const createGoalsStyles = (mainColor) => ({
 		gap: toRem(12),
 	},
 	goalTitle: {
-		color: colors.white,
+		color: colors.text,
 		fontSize: toRem(24),
 		fontWeight: 700,
 	},
@@ -180,7 +180,7 @@ export const createGoalsStyles = (mainColor) => ({
 	metaLabel: {
 		fontSize: toRem(12),
 		opacity: 0.7,
-		color: colors.white,
+		color: colors.text,
 	},
 	metaValue: {
 		fontSize: toRem(16),
@@ -190,7 +190,7 @@ export const createGoalsStyles = (mainColor) => ({
 		width: '100%',
 		height: toRem(12),
 		borderRadius: toRem(999),
-		backgroundColor: 'rgba(255,255,255,0.08)',
+		backgroundColor: 'var(--app-control-color, rgba(255,255,255,0.08))',
 		overflow: 'hidden',
 	},
 	progressPercent: {
@@ -215,7 +215,7 @@ export const createGoalsStyles = (mainColor) => ({
 		border: 'none',
 		cursor: 'pointer',
 		backgroundColor: colors.red,
-		color: colors.white,
+		color: colors.text,
 	},
 	formRow: {
 		display: 'grid',
@@ -230,8 +230,8 @@ export const createGoalsStyles = (mainColor) => ({
 		padding: `${toRem(12)} ${toRem(14)}`,
 		borderRadius: toRem(12),
 		border: `1px solid ${colors.inputBorder}`,
-		backgroundColor: colors.labelBG,
-		color: colors.white,
+		backgroundColor: colors.control,
+		color: colors.text,
 		outline: 'none',
 		fontSize: toRem(14),
 	},
@@ -241,14 +241,14 @@ export const createGoalsStyles = (mainColor) => ({
 		padding: `${toRem(12)} ${toRem(14)}`,
 		borderRadius: toRem(12),
 		border: `1px solid ${colors.inputBorder}`,
-		backgroundColor: colors.labelBG,
-		color: colors.white,
+		backgroundColor: colors.control,
+		color: colors.text,
 		outline: 'none',
 		fontSize: toRem(14),
 		resize: 'vertical',
 	},
 	statusCard: {
-		backgroundColor: 'rgba(255,255,255,0.04)',
+		backgroundColor: 'var(--app-raised-color, rgba(255,255,255,0.04))',
 		borderRadius: toRem(14),
 		padding: toRem(18),
 		textAlign: 'center',

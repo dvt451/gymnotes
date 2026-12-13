@@ -24,7 +24,7 @@ function DateListControls({
 			>
 				<span style={{
 					...commonStyle.EditButtonText,
-					color: editState ? colors.orange : '#fff',
+					color: editState ? colors.orange : colors.text,
 					opacity: editState ? 1 : 0.25
 				}}>
 					{editState ? 'Editing...' : 'Edit...'}

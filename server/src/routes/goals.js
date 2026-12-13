@@ -1,137 +1,25 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import ExerciseEntry from '../models/ExerciseEntry.js';
 import ExerciseUserLibrary from '../models/ExerciseUserLibrary.js';
 import Goal from '../models/Goal.js';
 import { authMiddleware } from '../middleware/auth.js';
+import {
+	buildGoalProgress,
+	loadUserExerciseEntries,
+	normalizeString,
+	parseGoalType,
+	parseNumber,
+} from '../utils/goalProgress.js';
+import { createAutomaticNotification } from '../utils/automaticNotifications.js';
 
 const router = express.Router();
 router.use(authMiddleware);
 
 const isValidObjectId = (value) => mongoose.isValidObjectId(value);
 
-const normalizeString = (value) => String(value || '').trim();
 const parsePositiveNumber = (value) => {
 	const numberValue = Number(value);
 	return Number.isFinite(numberValue) && numberValue >= 0 ? numberValue : null;
-};
-const parseNumber = (value, fallback = 0) => {
-	const numberValue = Number(value);
-	return Number.isFinite(numberValue) ? numberValue : fallback;
-};
-const parseGoalType = (value) => {
-	const goalType = normalizeString(value).toLowerCase();
-	return goalType === 'body' || goalType === 'skill' ? goalType : 'exercise';
-};
-
-const buildGoalProgress = (goal, entries = []) => {
-	const goalType = parseGoalType(goal.goalType);
-
-	if (goalType === 'body') {
-		const targetValue = parseNumber(goal.targetValue, 0);
-		const currentValue = parseNumber(goal.currentValue, 0);
-		const progressPercent = targetValue > 0 ? Math.min(100, Math.round((currentValue / targetValue) * 100)) : 0;
-		const isAchieved = targetValue > 0 ? currentValue >= targetValue : false;
-
-		return {
-			goalType,
-			targetValue,
-			currentValue,
-			progressPercent,
-			isAchieved,
-			achievedAt: isAchieved ? goal.updatedAt || new Date() : null,
-		};
-	}
-
-	if (goalType === 'skill') {
-		const isAchieved = Boolean(goal.isCompleted);
-		return {
-			goalType,
-			isAchieved,
-			progressPercent: isAchieved ? 100 : 0,
-			achievedAt: isAchieved ? goal.updatedAt || new Date() : null,
-		};
-	}
-
-	const targetWeight = parseNumber(goal.targetWeight, 1);
-	const targetSets = parseNumber(goal.targetSets, 1);
-	const targetReps = parseNumber(goal.targetReps, 0);
-	const normalizedTargetWeight = targetWeight > 0 ? targetWeight : 1;
-	const normalizedTargetSets = targetSets > 0 ? targetSets : 1;
-	const normalizedTargetReps = targetReps > 0 ? targetReps : 0;
-
-	const matchingEntries = entries.filter((entry) => {
-		if (!entry || !Array.isArray(entry.weights)) return false;
-
-		if (goal.exerciseUserLibraryId) {
-			return (
-				entry.exerciseUserLibraryId &&
-				String(entry.exerciseUserLibraryId._id) === String(goal.exerciseUserLibraryId)
-			);
-		}
-
-		const entryName = normalizeString(entry.exerciseUserLibraryId?.name);
-		const goalName = normalizeString(goal.exerciseName);
-		return entryName && goalName && entryName.toLowerCase() === goalName.toLowerCase();
-	});
-
-	let highestWeight = 0;
-	let highestRepAtHighestWeight = 0;
-	let achievedAt = null;
-
-	for (const entry of matchingEntries) {
-		const date = entry.trainingDateId?.date || entry.trainingDateId;
-
-		for (const weightRecord of entry.weights) {
-			if (!Number.isFinite(weightRecord?.weight)) continue;
-			const weightValue = Number(weightRecord.weight);
-			const repsValuesAtWeight = Array.isArray(weightRecord.sets)
-				? weightRecord.sets
-					.map((rep) => Number(rep))
-					.filter((repsValue) => Number.isFinite(repsValue) && repsValue >= 0)
-				: [];
-			const highestRepForWeight = repsValuesAtWeight.length > 0 ? Math.max(...repsValuesAtWeight) : 0;
-
-			if (weightValue > highestWeight) {
-				highestWeight = weightValue;
-				highestRepAtHighestWeight = highestRepForWeight;
-			} else if (weightValue === highestWeight) {
-				highestRepAtHighestWeight = Math.max(highestRepAtHighestWeight, highestRepForWeight);
-			}
-
-			if (!achievedAt && weightValue >= normalizedTargetWeight && normalizedTargetReps > 0 && highestRepForWeight >= normalizedTargetReps) {
-				achievedAt = new Date(date || Date.now());
-			}
-		}
-	}
-
-	const currentWeight = highestWeight;
-	const weightAchieved = currentWeight >= normalizedTargetWeight;
-	const matchedReps = highestRepAtHighestWeight;
-	const weightProgressPercent = Math.min(100, Math.round((currentWeight / normalizedTargetWeight) * 100));
-	const repsProgressPercent = currentWeight < normalizedTargetWeight
-		? 0
-		: currentWeight > normalizedTargetWeight
-			? 100
-			: normalizedTargetReps > 0
-				? Math.min(100, Math.round((matchedReps / normalizedTargetReps) * 100))
-				: 0;
-	const hasReachedTargetReps = normalizedTargetReps > 0 ? matchedReps >= normalizedTargetReps : true;
-	const isAchieved = weightAchieved && hasReachedTargetReps;
-	const finalAchievedAt = isAchieved && !achievedAt ? goal.updatedAt || new Date() : achievedAt;
-
-	return {
-		targetSets: normalizedTargetSets,
-		targetReps: normalizedTargetReps,
-		matchedReps,
-		highestWeight,
-		weightProgressPercent,
-		repsProgressPercent,
-		progressPercent: weightProgressPercent,
-		weightAchieved,
-		isAchieved,
-		achievedAt: finalAchievedAt,
-	};
 };
 
 const buildGoalResponse = (goal, entries) => {
@@ -155,12 +43,6 @@ const buildGoalResponse = (goal, entries) => {
 		progress,
 	};
 };
-
-const loadUserExerciseEntries = async (userId) =>
-	ExerciseEntry.find({ userId })
-		.populate('exerciseUserLibraryId', 'name')
-		.populate('trainingDateId', 'date')
-		.lean();
 
 router.get('/', async (req, res) => {
 	try {
@@ -229,6 +111,13 @@ router.post('/', async (req, res) => {
 
 			const entries = await loadUserExerciseEntries(req.userId);
 			const mappedGoal = buildGoalResponse(goal.toObject(), entries);
+			if (mappedGoal.progress.isAchieved) {
+				await createAutomaticNotification(
+					req.userId,
+					`Goal achieved: ${mappedGoal.exerciseName} - ${mappedGoal.targetWeight} kg for ${mappedGoal.targetReps} reps.`,
+					'goal'
+				);
+			}
 			return res.status(201).json({ success: true, goal: mappedGoal });
 		}
 
@@ -263,6 +152,13 @@ router.post('/', async (req, res) => {
 
 			const entries = await loadUserExerciseEntries(req.userId);
 			const mappedGoal = buildGoalResponse(goal.toObject(), entries);
+			if (mappedGoal.progress.isAchieved) {
+				await createAutomaticNotification(
+					req.userId,
+					`Goal achieved: ${mappedGoal.bodyPart} ${mappedGoal.targetValue} ${mappedGoal.measurementUnit}.`,
+					'goal'
+				);
+			}
 			return res.status(201).json({ success: true, goal: mappedGoal });
 		}
 
@@ -281,6 +177,13 @@ router.post('/', async (req, res) => {
 
 		const entries = await loadUserExerciseEntries(req.userId);
 		const mappedGoal = buildGoalResponse(goal.toObject(), entries);
+		if (mappedGoal.progress.isAchieved) {
+			await createAutomaticNotification(
+				req.userId,
+				`Goal achieved: ${mappedGoal.exerciseName}.`,
+				'goal'
+			);
+		}
 		return res.status(201).json({ success: true, goal: mappedGoal });
 	} catch (err) {
 		res.status(500).json({ success: false, message: 'Failed to create goal' });
@@ -300,6 +203,7 @@ router.patch('/:goalId', async (req, res) => {
 		}
 
 		const goalType = parseGoalType(goal.goalType);
+		const wasAchieved = buildGoalProgress(goal.toObject()).isAchieved;
 		if (goalType === 'body') {
 			const currentValue = parseNumber(req.body.currentValue, null);
 			if (currentValue === null) {
@@ -316,6 +220,10 @@ router.patch('/:goalId', async (req, res) => {
 
 		const entries = await loadUserExerciseEntries(req.userId);
 		const updatedGoal = buildGoalResponse(goal.toObject(), entries);
+		if (!wasAchieved && updatedGoal.progress.isAchieved) {
+			const goalName = updatedGoal.bodyPart || updatedGoal.exerciseName;
+			await createAutomaticNotification(req.userId, `Goal achieved: ${goalName}.`, 'goal');
+		}
 		res.json({ success: true, goal: updatedGoal });
 	} catch (err) {
 		res.status(500).json({ success: false, message: 'Failed to update goal' });

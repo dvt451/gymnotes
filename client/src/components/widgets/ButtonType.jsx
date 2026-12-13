@@ -8,42 +8,42 @@ export default function ButtonType({ children, functionOnClick, buttonType = 1, 
 	const buttonStyles = [
 		{
 			backgroundColor: mainColor || colors.green,
-			color: colors.black,
+			color: colors.accentText,
 			padding: toRem(20),
 		},
 		{
 			backgroundColor: mainColor || colors.green,
-			color: colors.black,
+			color: colors.accentText,
 			padding: toRem(10),
 		},
 		{
 			backgroundColor: mainColor || colors.green,
-			color: colors.white,
+			color: colors.accentText,
 			padding: toRem(10),
 		},
 		{
 			backgroundColor: colors.orange,
-			color: colors.black,
+			color: colors.orangeText,
 			padding: toRem(20),
 		},
 		{
 			backgroundColor: colors.orange,
-			color: colors.black,
+			color: colors.orangeText,
 			padding: toRem(10),
 		},
 		{
 			backgroundColor: colors.orange,
-			color: colors.white,
+			color: colors.orangeText,
 			padding: toRem(10),
 		},
 		{
 			backgroundColor: colors.blueLight,
-			color: colors.white,
+			color: colors.blueText,
 			padding: toRem(10),
 		},
 		{
 			backgroundColor: colors.red,
-			color: colors.black,
+			color: colors.white,
 			padding: toRem(10),
 		},
 		{

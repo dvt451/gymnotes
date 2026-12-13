@@ -6,8 +6,8 @@ import { FaPlay } from "react-icons/fa";
 const localColors = {
 	neonGreen: 'var(--green, #92E33C)',
 	neonYellow: 'var(--orange, #FFCC00)',
-	darkBg: '#0C0E14',
-	darkSurface: '#171c27',
+	darkBg: 'var(--app-background, #0C0E14)',
+	darkSurface: 'var(--app-raised-color, #171c27)',
 }
 
 export default function TimerActions({
@@ -42,7 +42,7 @@ export default function TimerActions({
 						padding: '14px 26px',
 						fontWeight: 600,
 						fontSize: '1rem',
-						color: colors.white,
+						color: 'var(--app-text-color, #ffffff)',
 						display: 'inline-flex',
 						alignItems: 'center',
 						justifyContent: 'center',
@@ -169,7 +169,7 @@ export default function TimerActions({
 						justifyContent: 'center',
 						fontSize: '1.6rem',
 						boxShadow: `0 4px 14px rgba(0,0,0,0.6), 0 0 0 1px color-mix(in srgb, ${localColors.neonGreen} 7%, transparent)`,
-						color: '#d3dae8',
+						color: 'var(--app-muted-text-color, #d3dae8)',
 						cursor: 'pointer',
 						transition: 'all 0.15s',
 					}}>

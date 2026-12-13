@@ -103,15 +103,15 @@ export default function GoalForm({
 												textAlign: 'left',
 												background:
 													formState.exerciseUserLibraryId === exercise._id
-														? '#22c55e'
+														? mainColor || colors.green
 														: colors.blueLight,
 												color:
 													formState.exerciseUserLibraryId === exercise._id
-														? '#fff'
-														: undefined,
+														? colors.accentText
+														: colors.blueText,
 												border:
 													formState.exerciseUserLibraryId === exercise._id
-														? '1px solid #22c55e'
+														? `1px solid ${mainColor || colors.green}`
 														: undefined,
 											}}
 										>
@@ -120,9 +120,9 @@ export default function GoalForm({
 									))}
 								</div>
 							)}
-							{libraryError && <p style={{ color: 'tomato', margin: 0 }}>{libraryError}</p>}
+							{libraryError && <p style={{ color: colors.red, margin: 0 }}>{libraryError}</p>}
 							{!libraryLoading && libraryExercises.length === 0 && (
-								<p style={{ color: 'rgba(255,255,255,0.75)', margin: 0 }}>
+								<p style={{ color: colors.mutedText, margin: 0 }}>
 									Add exercises in the library before creating a goal.
 								</p>
 							)}
@@ -238,7 +238,7 @@ export default function GoalForm({
 					/>
 				</div>
 
-				{error && <p style={{ color: 'tomato' }}>{error}</p>}
+				{error && <p style={{ color: colors.red }}>{error}</p>}
 
 				<button
 					type="submit"
