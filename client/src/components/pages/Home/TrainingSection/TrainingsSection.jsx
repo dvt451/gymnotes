@@ -252,10 +252,8 @@ export default function TrainingsSection() {
 
 				{state.trainingDays.length === 0 && !state.isLoading && (
 					<div style={homeStyle.emptyState}>
-						<p style={homeStyle.emptyStateTitle}>Welcome to LiftLog</p>
 						<p style={homeStyle.emptyStateText}>
-							Start by creating a training, for example "Legs", "Back" or "Upper body".
-							Then open it, pick a day and log your exercises.
+							No trainings yet. Create your first training!
 						</p>
 					</div>
 				)}

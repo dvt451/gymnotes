@@ -6,7 +6,6 @@ import TimerActions from './TimerActions'
 import { FaPause, FaPlay } from 'react-icons/fa'
 import { LuRotateCcw } from 'react-icons/lu'
 import { GlobalContext } from '../../../../context/GlobalContext'
-import { subscribeToRestTimerStart } from './restTimerEvents'
 
 // Custom colors matching the design
 const localColors = {
@@ -201,13 +200,6 @@ export default function Timer() {
 			}
 		}
 	}, [isRunning, showTimer])
-
-	// Completing a set elsewhere in the app restarts the rest countdown.
-	const handleStartRef = useRef(handleStart)
-	useEffect(() => {
-		handleStartRef.current = handleStart
-	})
-	useEffect(() => subscribeToRestTimerStart(() => handleStartRef.current()), [])
 
 	return (
 		<>

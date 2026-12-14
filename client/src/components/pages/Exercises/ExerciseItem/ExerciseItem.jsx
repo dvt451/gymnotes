@@ -1,8 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { createExercisesStyles } from '../ExersicesStyles';
 import Weights from './Weights/Weights';
-import ExerciseSetTable from './SetTable/ExerciseSetTable';
-import useExerciseSets from './SetTable/useExerciseSets';
 import DeleteExerciseItem from './DeleteExerciseItem';
 import Popup from '../../../widgets/Popup';
 import { GlobalContext } from '../../../../context/GlobalContext';
@@ -52,15 +50,6 @@ export default function ExerciseItem({
 	const [isRenaming, setIsRenaming] = useState(false);
 	const [showHistory, setShowHistory] = useState(false);
 	const popupStyle = createPopupStyle(mainColor);
-	const setTable = useExerciseSets({
-		item,
-		setExercises,
-		date,
-		trainingId,
-		BASE_URL,
-		prevHistoryEntries,
-		prevWeights,
-	});
 
 	const toggleExpand = (e) => {
 		e.stopPropagation();
@@ -199,21 +188,15 @@ export default function ExerciseItem({
 					</div>
 				</div>
 
-				{isExpanded && !isReordering ? (
-					<div style={styles.settingsRow}>
-						<ExerciseSetTable {...setTable} />
-					</div>
-				) : (
-					<Weights
-						editState={editState}
-						item={item}
-						setExercises={setExercises}
-						date={date}
-						trainingId={trainingId}
-						BASE_URL={BASE_URL}
-						isExpanded={false}
-					/>
-				)}
+				<Weights
+					editState={editState}
+					item={item}
+					setExercises={setExercises}
+					date={date}
+					trainingId={trainingId}
+					BASE_URL={BASE_URL}
+					isExpanded={isExpanded && !isReordering}
+				/>
 				<ExerciseCurrentCommentSection
 					item={item}
 					setExercises={setExercises}

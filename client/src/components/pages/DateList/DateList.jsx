@@ -122,10 +122,7 @@ export default function DateList() {
 							<div style={dateListStyles.datesList}>
 								{currentDates.length === 0 ? (
 									<div style={dateListStyles.emptyState}>
-										<p style={dateListStyles.emptyStateText}>
-											No workout days yet. Tap "Today" or pick a date to add your first
-											session, then log exercises and sets inside it.
-										</p>
+										<p style={dateListStyles.emptyStateText}>No dates added yet</p>
 									</div>
 								) : (
 									[...currentDates]
