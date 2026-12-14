@@ -106,8 +106,8 @@ export default function ExerciseCurrentCommentSection({
 		}
 	};
 
-	// The "Add a note" button lives next to the rest timer button in the exercise header
-	if (!(normalizedCurrentComment || (canEditComment && isCommentEditingId === item._id))) {
+	// Не показываем компонент, если нет комментария и нельзя редактировать
+	if (!(normalizedCurrentComment || canEditComment)) {
 		return null;
 	}
 
@@ -167,6 +167,23 @@ export default function ExerciseCurrentCommentSection({
 					</>
 				) : (
 					<>
+						{canEditComment && !normalizedCurrentComment && (
+							<button
+								type="button"
+								onClick={handleStartEditing}
+								style={{
+									...styles.exerciseCommentEditButton,
+								}}
+								aria-label="Add a note"
+								title="Add a note"
+							>
+								<span style={styles.exerciseCommentAddIcon}>
+									<BiMessageAdd aria-hidden="true" />
+								</span>
+								<span style={styles.exerciseCommentAddLabel}>Add a note</span>
+								<span style={styles.exerciseCommentAddPlus} aria-hidden="true">+</span>
+							</button>
+						)}
 						{normalizedCurrentComment && <button
 							type="button"
 							onClick={canEditComment ? handleStartEditing : undefined}

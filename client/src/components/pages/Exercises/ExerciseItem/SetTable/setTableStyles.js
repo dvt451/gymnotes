@@ -11,7 +11,8 @@ export const SET_TYPE_COLORS = {
 const tint = (color, percent, base = 'transparent') =>
 	`color-mix(in srgb, ${color} ${percent}%, ${base})`;
 
-export const createSetTableStyles = () => {
+export const createSetTableStyles = (mainColor) => {
+	const accent = mainColor || 'var(--green, #92E33C)';
 	const rowBase = {
 		display: 'grid',
 		gridTemplateColumns: SET_TABLE_COLUMNS,
@@ -46,9 +47,12 @@ export const createSetTableStyles = () => {
 			textTransform: 'uppercase',
 			textAlign: 'center',
 		},
-		row: (index) => ({
+		row: (index, completed) => ({
 			...rowBase,
-			backgroundColor: index % 2 === 0 ? colors.card : colors.raised,
+			backgroundColor: completed
+				? tint(accent, 18, colors.card)
+				: index % 2 === 0 ? colors.card : colors.raised,
+			transition: 'background-color 0.15s ease',
 		}),
 		cell: {
 			display: 'flex',
@@ -94,7 +98,7 @@ export const createSetTableStyles = () => {
 			padding: `0 ${toRem(2)}`,
 			boxSizing: 'border-box',
 			borderRadius: toRem(8),
-			border: `1px solid ${invalid ? '#F43F5E' : colors.border}`,
+			border: `1px solid ${invalid ? '#F43F5E' : completed ? tint(accent, 40) : colors.border}`,
 			backgroundColor: completed ? 'transparent' : colors.control,
 			color: colors.text,
 			fontSize: toRem(16),
@@ -110,13 +114,11 @@ export const createSetTableStyles = () => {
 			alignItems: 'center',
 			justifyContent: 'center',
 			borderRadius: toRem(9),
-			border: `1px solid ${completed ? colors.text : colors.border}`,
-			backgroundColor: completed ? colors.text : colors.control,
-			color: completed ? colors.card : colors.mutedText,
+			border: `1px solid ${completed ? accent : colors.border}`,
+			backgroundColor: completed ? accent : colors.control,
+			color: completed ? colors.accentText : colors.mutedText,
 			fontSize: toRem(14),
 			cursor: 'pointer',
-			outline: 'none',
-			WebkitTapHighlightColor: 'transparent',
 		}),
 		addSetButton: {
 			width: '100%',
