@@ -121,7 +121,9 @@ export default function ExercisesList({
 				)}
 			</div>
 			{exercises.length === 0 && (
-				<p style={styles.noExercises}>No exercises yet. Add a new one below.</p>
+				<p style={styles.noExercises}>
+					No exercises yet. Add one below, or apply a ready-made list from Templates.
+				</p>
 			)}
 			<div style={styles.list}>
 				{Array.isArray(exercises) ? (

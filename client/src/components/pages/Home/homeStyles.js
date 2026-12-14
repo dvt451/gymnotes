@@ -134,6 +134,12 @@ export const createHomeStyle = (mainColor) => ({
 		padding: `${toRem(14)} ${toRem(8)}`,
 		textAlign: 'center',
 	},
+	emptyStateTitle: {
+		margin: `0 0 ${toRem(6)}`,
+		color: 'var(--app-text-color, #fff)',
+		fontSize: toRem(18),
+		fontWeight: 600,
+	},
 	emptyStateText: {
 		margin: 0,
 		color: 'var(--app-muted-text-color, #9aa5b2)',
