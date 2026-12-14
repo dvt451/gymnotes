@@ -203,11 +203,24 @@ export default function Timer() {
 	}, [isRunning, showTimer])
 
 	// Completing a set elsewhere in the app restarts the rest countdown.
-	const handleStartRef = useRef(handleStart)
+	const startWithDuration = (total) => {
+		setMinutes(Math.floor(total / 60))
+		setSeconds(total % 60)
+		setCurrentTime(total)
+		setShowTimer(true)
+		setIsRunning(true)
+		setIsPaused(false)
+		setIsFinished(false)
+		setIsReset(false)
+	}
+	const startWithDurationRef = useRef(startWithDuration)
 	useEffect(() => {
-		handleStartRef.current = handleStart
+		startWithDurationRef.current = startWithDuration
 	})
-	useEffect(() => subscribeToRestTimerStart(() => handleStartRef.current()), [])
+	useEffect(() => subscribeToRestTimerStart((event) => {
+		const total = Number(event.detail?.seconds)
+		if (total > 0) startWithDurationRef.current(total)
+	}), [])
 
 	return (
 		<>

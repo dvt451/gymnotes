@@ -2,6 +2,8 @@ import React, { useContext, useState } from 'react';
 import { createExercisesStyles } from '../ExersicesStyles';
 import Weights from './Weights/Weights';
 import ExerciseSetTable from './SetTable/ExerciseSetTable';
+import { ExerciseActionPills } from './ExerciseActionPills';
+import { useRestSeconds } from './restSettings';
 import useExerciseSets from './SetTable/useExerciseSets';
 import DeleteExerciseItem from './DeleteExerciseItem';
 import Popup from '../../../widgets/Popup';
@@ -24,8 +26,6 @@ export default function ExerciseItem({
 	date,
 	trainingId,
 	BASE_URL,
-	expandedExerciseId,
-	setExpandedExerciseId,
 	setIsCommentEditingId,
 	isCommentEditingId,
 	editState,
@@ -52,6 +52,7 @@ export default function ExerciseItem({
 	const [isRenaming, setIsRenaming] = useState(false);
 	const [showHistory, setShowHistory] = useState(false);
 	const popupStyle = createPopupStyle(mainColor);
+	const [restSeconds, setRestSeconds] = useRestSeconds(item.exerciseUserLibraryId || item._id);
 	const setTable = useExerciseSets({
 		item,
 		setExercises,
@@ -60,17 +61,11 @@ export default function ExerciseItem({
 		BASE_URL,
 		prevHistoryEntries,
 		prevWeights,
+		restSeconds,
 	});
 
-	const toggleExpand = (e) => {
-		e.stopPropagation();
-		if (isReordering) return;
-		if (expandedExerciseId === item._id) return;
-		setExpandedExerciseId(item._id);
-		setIsCommentEditingId(false);
-	};
-
-	const isExpanded = expandedExerciseId === item._id;
+	// Exercises are always open; there is no collapse/expand toggle.
+	const isExpanded = true;
 
 	const openRenamePopup = (e) => {
 		e.stopPropagation();
@@ -135,8 +130,7 @@ export default function ExerciseItem({
 	return (
 		<div style={{ display: 'flex', gap: '10px', position: 'relative' }} >
 			<div
-				style={{ ...styles.exerciseBlock, width: '100%', ...(!isExpanded && { cursor: 'pointer' }) }}
-				onClick={toggleExpand}
+				style={{ ...styles.exerciseBlock, width: '100%' }}
 			>
 				<div style={styles.exerciseHeader}>
 					<span style={styles.exerciseNumber}>{index + 1}</span>
@@ -182,6 +176,14 @@ export default function ExerciseItem({
 								)}
 							</div>
 						</div>
+						{!isReordering && (
+							<ExerciseActionPills
+								restSeconds={restSeconds}
+								onChangeRest={setRestSeconds}
+								hasNote={Boolean((item.comment || '').trim())}
+								onAddNote={() => setIsCommentEditingId(item._id)}
+							/>
+						)}
 						<PreviousData
 							item={item}
 							setExercises={setExercises}
@@ -223,7 +225,6 @@ export default function ExerciseItem({
 					isExpanded={isExpanded}
 					isReordering={isReordering}
 					setIsCommentEditingId={setIsCommentEditingId}
-					setExpandedExerciseId={setExpandedExerciseId}
 					isCommentEditingId={isCommentEditingId}
 				/>
 				<Popup isOpen={showRenamePopup} onClose={closeRenamePopup}>

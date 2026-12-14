@@ -72,6 +72,7 @@ export default function useExerciseSets({
 	BASE_URL,
 	prevHistoryEntries = [],
 	prevWeights = [],
+	restSeconds = 0,
 }) {
 	const exerciseId = item._id;
 	const baseUrl = `${BASE_URL}/api/trainings/${trainingId}/dates/${date}/exercises/${exerciseId}`;
@@ -226,7 +227,7 @@ export default function useExerciseSets({
 					: draft
 			)
 		);
-		startRestTimer();
+		if (restSeconds > 0) startRestTimer(restSeconds);
 
 		enqueue(async () => {
 			try {

@@ -1,5 +1,4 @@
-import React, { useCallback, useContext, useMemo, useState } from 'react';
-import { GlobalContext } from '../../../../../context/GlobalContext';
+import React, { useCallback, useMemo, useState } from 'react';
 import SetRow from './SetRow';
 import SetTypeMenu from './SetTypeMenu';
 import { createSetTableStyles } from './setTableStyles';
@@ -17,8 +16,7 @@ export default function ExerciseSetTable({
 	onRemoveSet,
 	onCopyPrevious,
 }) {
-	const { mainColor } = useContext(GlobalContext);
-	const styles = useMemo(() => createSetTableStyles(mainColor), [mainColor]);
+	const styles = useMemo(() => createSetTableStyles(), []);
 	const [menuSetId, setMenuSetId] = useState(null);
 	const closeMenu = useCallback(() => setMenuSetId(null), []);
 
@@ -40,6 +38,7 @@ export default function ExerciseSetTable({
 						key={set.id}
 						set={set}
 						index={index}
+						isLast={index === sets.length - 1}
 						label={getSetLabel(sets, index)}
 						styles={styles}
 						onUpdateSet={onUpdateSet}
@@ -47,6 +46,7 @@ export default function ExerciseSetTable({
 						onToggleComplete={onToggleComplete}
 						onCopyPrevious={onCopyPrevious}
 						onOpenTypeMenu={setMenuSetId}
+						onRemoveSet={onRemoveSet}
 					/>
 				))}
 			</div>
